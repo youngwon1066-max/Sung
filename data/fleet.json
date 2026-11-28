@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-28T20:11:00+09:00",
+  "updatedAt": "2026-11-29T02:10:00+09:00",
   "updatedBy": "워니 님의 AI 비서 (피클) · 6시간 주기 운항 추적 반영",
   "fleet": [
     {
@@ -213,14 +213,14 @@
       "imo": "9342023",
       "mmsi": "413378960",
       "flag": "중국",
-      "lat": 39.5967,
-      "lon": 120.9917,
+      "lat": 38.6149,
+      "lon": 120.8243,
       "zoom": 6,
-      "speed": 10.6,
-      "course": "219° SW (보하이만 남서진 중 · 다롄 북서 92km)",
+      "speed": 10.8,
+      "course": "118° ESE (보하이 해협 통과 중 · 뤼순 서쪽 30km)",
       "draught": "4.6m (여수 1차 기항 향해 항해 중)",
       "cargo": "2,000 MT ACN (3,452 DWT, Laycan 12/16~20)",
-      "observedAt": "2026-11-28T19:35:00+09:00",
+      "observedAt": "2026-11-29T00:42:00+09:00",
       "origin": {
         "name": "중국 판진항(Panjin)",
         "lat": 40.7388,
@@ -270,16 +270,16 @@
         [
           39.5967,
           120.9917
+        ],
+        [
+          38.6149,
+          120.8243
         ]
       ],
       "futureRoute": [
         [
-          39.5967,
-          120.9917
-        ],
-        [
-          39.2,
-          121.0
+          38.6149,
+          120.8243
         ],
         [
           38.4,
@@ -354,27 +354,27 @@
         {
           "tag": "📍 1. 현재 위치",
           "time": "{observedAt} AIS 수신",
-          "text": "{uName}! 지금 <b>{name}</b>호는 <span class='highlight-cyan'>북위 {lat}°N, 동경 {lon}°E</span> (판진항 내항 부두)에 계류해 화물 작업 중입니다 🚢"
+          "text": "{uName}! 지금 <b>{name}</b>호는 <span class='highlight-cyan'>북위 {lat}°N, 동경 {lon}°E</span> (중국 뤼순 신항 서쪽 30km, 보하이 해협 진입 구간)을 통과해 황해로 향하고 있습니다 🚢"
         },
         {
           "tag": "⚡ 2. 현재 속도 및 침로",
           "time": "{observedAt} 측정",
-          "text": "현재 속력은 <span class='highlight-cyan'>0.0노트</span>, 선수 방향 305°(북서)로 판진항 내항 부두에 <b>계류(Moored)</b>해 작업 중입니다. 11/26 18:41 접안 이후 약 37시간 30분째 머물러 있어요."
+          "text": "{speedAnalysis} 11/28 12:01 판진항 출항 이후 순조롭게 항해 중입니다."
         },
         {
           "tag": "📦 3. 화물 및 흘수 상태",
-          "time": "ACN 선적 중",
+          "time": "여수 1차 기항 이동",
           "text": "화물은 여수공장 투입용 <b>2,000 MT ACN</b>(Laycan 12/16~20)이고, 흘수는 <span class='highlight-amber'>{draught}</span>입니다. 3,452 DWT 케미컬/오일 탱커예요."
         },
         {
           "tag": "⏱️ 4. 여수 1차 도착 예정일 (ETA)",
           "time": "실시간 예측",
-          "text": "판진 출항이 <span class='highlight-amber'>11/27 밤 이후</span>로 늦어지면서 여수 1차 기항(당초 11/29~12/1)은 <span class='highlight-cyan'>11/30~12/2 이후</span>로 1일 이상 순연될 가능성이 큽니다. 최종 여수 입항은 12/19~21입니다."
+          "text": "여수 1차 기항 예상 도착 시각은 <span class='highlight-amber'>{etaShort}</span>(12/1 오전 8시)입니다. 이후 톈진 → 마이랴오 → 롄윈강을 거쳐 최종 여수 입항(12/19~21) 예정이에요."
         },
         {
           "tag": "⚠️ 5. 판진·여수 접안 및 관제 조건",
           "time": "항만 관제",
-          "text": "<span class='highlight-amber'>{pilotRule}</span> 일정을 주시 중입니다. 판진 출항이 늦어지면 여수 1차 기항과 Laycan(12/16~20)에 미치는 영향까지 계산해 바로 알려드릴게요."
+          "text": "<span class='highlight-amber'>{pilotRule}</span> 일정을 주시 중입니다. 여수 입항 전 여수광양항만공사(YGPA) 선석 배정표가 나오면 바로 확인해 알려드릴게요."
         }
       ]
     },
