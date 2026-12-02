@@ -202,7 +202,7 @@
         {
           "tag": "📍 1. 현재 위치",
           "time": "{observedAt} AIS 수신",
-          "text": "{uName}! 지금 <b>{name}</b>호는 <span class='highlight-cyan'>북위 {lat}°N, 동경 {lon}°E</span> (타이중항 북서쪽 약 17.8해리 외해)로 진입해 타이중 입항을 앞두고 있습니다 🚢"
+          "text": "{uName}! 지금 <b>{name}</b>호는 <span class='highlight-cyan'>북위 {lat}°N, 동경 {lon}°E</span> 해역에 있으며, 현재 <b>{course}</b> 상태입니다 🚢"
         },
         {
           "tag": "⚡ 2. 현재 속도 및 침로",
@@ -211,18 +211,18 @@
         },
         {
           "tag": "📦 3. 화물 및 흘수 상태",
-          "time": "만재 출항",
-          "text": "흘수는 <span class='highlight-amber'>{draught}</span>로 웨이팡항에서 선적을 마친 만재 상태입니다. {cargo} 선박이에요."
+          "time": "선적 완료",
+          "text": "흘수는 <span class='highlight-amber'>{draught}</span>입니다. {cargo} 선박이에요."
         },
         {
-          "tag": "⏱️ 4. 대만 타이중 도착 예정일 (ETA)",
+          "tag": "⏱️ 4. {destName} 도착 예정일 (ETA)",
           "time": "{observedAt} 갱신",
-          "text": "타이중 도착 예정은 <span class='highlight-amber'>{etaShort}</span>입니다(여수 12/6~8 예정). 웨이팡 출항 후 보하이 해협 → 산둥반도 동단 → 황해 남하 항로를 순조롭게 내려오고 있어요."
+          "text": "목적지 <b>{destName}</b> 도착 예정은 <span class='highlight-amber'>{eta}</span>입니다."
         },
         {
-          "tag": "⚠️ 5. 타이중·여수 접안 및 관제 조건",
+          "tag": "⚠️ 5. 여수 접안 및 관제 조건",
           "time": "항만 관제",
-          "text": "<span class='highlight-amber'>{pilotRule}</span> 일정으로 진행됩니다. 중간 기항지 일정이 반나절 이상 밀리거나 체선이 생기면 바로 알려드릴게요!"
+          "text": "<span class='highlight-amber'>{pilotRule}</span> 일정으로 진행 중입니다. 여수 입항 전 여수광양항만공사(YGPA) 선석배정표가 나오면 바로 확인해 알려드릴게요!"
         }
       ]
     },
@@ -394,27 +394,27 @@
         {
           "tag": "📍 1. 현재 위치",
           "time": "{observedAt} AIS 수신",
-          "text": "{uName}! 지금 <b>{name}</b>호는 <span class='highlight-cyan'>북위 {lat}°N, 동경 {lon}°E</span> (황해 중앙부 공해상)를 지나 여수 1차 기항을 향해 순항 중입니다 🚢"
+          "text": "{uName}! 지금 <b>{name}</b>호는 <span class='highlight-cyan'>북위 {lat}°N, 동경 {lon}°E</span> 해역에 있으며, 현재 <b>{course}</b> 상태입니다 🚢"
         },
         {
           "tag": "⚡ 2. 현재 속도 및 침로",
           "time": "{observedAt} 측정",
-          "text": "{speedAnalysis} 11/28 12:01 판진항 출항 이후 순조롭게 항해 중입니다."
+          "text": "{speedAnalysis}"
         },
         {
           "tag": "📦 3. 화물 및 흘수 상태",
-          "time": "여수 1차 기항 이동",
-          "text": "화물은 여수공장 투입용 <b>2,000 MT ACN</b>(Laycan 12/16~20)이고, 흘수는 <span class='highlight-amber'>{draught}</span>입니다. 3,452 DWT 케미컬/오일 탱커예요."
+          "time": "공선 항해 중",
+          "text": "흘수는 <span class='highlight-amber'>{draught}</span>이며, 선박 정보는 <b>{cargo}</b>입니다."
         },
         {
-          "tag": "⏱️ 4. 여수 1차 도착 예정일 (ETA)",
-          "time": "실시간 예측",
-          "text": "여수 1차 기항 예상 도착 시각은 <span class='highlight-amber'>{etaShort}</span>(12/1 오전 8시)입니다. 이후 톈진 → 마이랴오 → 롄윈강을 거쳐 최종 여수 입항(12/19~21) 예정이에요."
+          "tag": "⏱️ 4. 톈진·최종 여수 도착 예정일 (ETA)",
+          "time": "{observedAt} 갱신",
+          "text": "다음 기항지 도착 예정은 <span class='highlight-amber'>{eta}</span>입니다."
         },
         {
-          "tag": "⚠️ 5. 판진·여수 접안 및 관제 조건",
+          "tag": "⚠️ 5. 기항지·여수 접안 및 관제 조건",
           "time": "항만 관제",
-          "text": "<span class='highlight-amber'>{pilotRule}</span> 일정을 주시 중입니다. 여수 입항 전 여수광양항만공사(YGPA) 선석 배정표가 나오면 바로 확인해 알려드릴게요."
+          "text": "<span class='highlight-amber'>{pilotRule}</span> 일정으로 진행 중입니다. 중간 기항지 일정이 반나절 이상 밀리거나 체선이 생기면 바로 알려드릴게요!"
         }
       ]
     },
@@ -909,6 +909,33 @@
           37.02,
           126.38
         ]
+      ],
+      "briefings": [
+        {
+          "tag": "📍 1. 현재 위치",
+          "time": "{observedAt} AIS 수신",
+          "text": "{uName}! 지금 <b>{name}</b>호는 <span class='highlight-cyan'>북위 {lat}°N, 동경 {lon}°E</span> 해역에 있으며, 현재 <b>{course}</b> 상태입니다 🚢"
+        },
+        {
+          "tag": "⚡ 2. 현재 속도 및 침로",
+          "time": "{observedAt} 측정",
+          "text": "{speedAnalysis}"
+        },
+        {
+          "tag": "📦 3. 화물 및 흘수 상태",
+          "time": "적재 대기 중",
+          "text": "흘수는 <span class='highlight-amber'>{draught}</span>이며, 선박 정보는 <b>{cargo}</b>입니다."
+        },
+        {
+          "tag": "⏱️ 4. 대산 하역 · 울산 · 여수 일정",
+          "time": "{observedAt} 갱신",
+          "text": "현재 <b>{destName}</b>에서 <span class='highlight-amber'>{eta}</span>입니다. 대산 하역 완료 후 울산 AN 선적 → 여수 입항 순으로 이동합니다."
+        },
+        {
+          "tag": "⚠️ 5. 대산항 도선예보 및 관제 조건",
+          "time": "항만 관제",
+          "text": "<span class='highlight-amber'>{pilotRule}</span> 상태입니다. 대산항도선사회 도선예보에 선명이 올라오면 바로 알려드릴게요!"
+        }
       ]
     }
   ]
