@@ -766,7 +766,7 @@ function buildCsv(){
 
   /* --- 항목별 가격 행 + 바로 아래 전주 대비 행 --- */
   SERIES.forEach(s => {
-    const priceRow = [REGION[s.g].name, s.name + (s.rep ? " (대표)" : ""), s.code, s.unit];
+    const priceRow = [REGION[s.g].name, s.name + (s.rep ? " · 대표" : ""), s.code, s.unit];
     const chgRow = ["", "  ↳ 전주 대비(w/w)", s.code, s.unit];
     idx.forEach(i => {
       priceRow.push(numText(s.v[i], s.unit));
