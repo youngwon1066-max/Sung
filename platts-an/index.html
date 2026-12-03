@@ -734,10 +734,18 @@ function buildCsv(){
   const from = idx[0], to = idx[idx.length - 1];
   const rows = [];
   const head = ["평가일"].concat(SERIES.map(csvColName));
-  const spanOf = s => {                      /* 기간 변동 = 최신 주 값 − 표시 기간 첫 주 값 */
-    const a = s.v[from], b = s.v[to];
-    return (a === null || a === undefined || b === null || b === undefined) ? null : b - a;
+  /* 전주 대비 변동 = 최신 주(LATEST=0) 값 − 직전 주(1) 값.
+     표시 기간(최근 4주/12주/전체)과 무관하게 항상 마지막 두 주를 비교한다.
+     값 배열은 언제나 최신 주가 맨 앞이므로 인덱스 0·1 이 곧 최신·직전 주다.
+     직전 주가 없거나(1주뿐) 둘 중 하나가 비어 있으면 빈 칸. */
+  const hasPrior = NW > 1;
+  const prevI = LATEST + 1;
+  const wwOf = s => {
+    if (!hasPrior) return null;
+    const a = s.v[LATEST], b = s.v[prevI];
+    return (a === null || a === undefined || b === null || b === undefined) ? null : a - b;
   };
+  const prevVal = s => hasPrior ? s.v[prevI] : null;
 
   /* --- 머리말: 출처 · 단위 · 기간 · 최신 평가일 --- */
   rows.push(["Platts AN 주간 가격 평가 — 아크릴로니트릴(AN)"]);
@@ -753,14 +761,15 @@ function buildCsv(){
   idx.forEach(i => {
     rows.push([weekIso(WEEKS[i])].concat(SERIES.map(s => numText(s.v[i], s.unit))));
   });
-  rows.push(["기간 변동"].concat(SERIES.map(s => signedText(spanOf(s), s.unit))));
-  rows.push(["기간 변동률(%)"].concat(SERIES.map(s => pctText(spanOf(s), s.v[from]))));
+  rows.push(["전주 대비 변동"].concat(SERIES.map(s => signedText(wwOf(s), s.unit))));
+  rows.push(["전주 대비 변동률(%)"].concat(SERIES.map(s => pctText(wwOf(s), prevVal(s)))));
 
   /* --- 각주 --- */
   rows.push([]);
   rows.push(["참고", "평가일이 행, 평가 항목이 열입니다. 각 값은 그 주의 평가 중간값입니다."]);
   rows.push(["참고", "빈 칸은 해당 주차 평가가 없음을 뜻합니다."]);
-  rows.push(["참고", "기간 변동 = 최신 주 값 − 표시 기간 첫 주 값, 기간 변동률 = 그 값을 첫 주 값으로 나눈 비율입니다."]);
+  rows.push(["참고", "전주 대비 변동 = 최신 주(" + WEEKS[LATEST].short + ") 값 − 직전 주(" + (hasPrior ? WEEKS[prevI].short : "없음") + ") 값, 전주 대비 변동률 = 그 값을 직전 주 값으로 나눈 비율입니다."]);
+  rows.push(["참고", "전주 대비 행은 표시 기간 설정과 관계없이 늘 마지막 두 주를 비교하며, 직전 주 값이 없으면 빈 칸입니다."]);
   rows.push(["참고", "대표가는 아시아 CFR FE 아시아, 인도 ACN CFR 남아시아, 유럽 ACN CIF ARA, 미국 ACN FOB USG(수출)입니다."]);
 
   return rows.map(r => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
