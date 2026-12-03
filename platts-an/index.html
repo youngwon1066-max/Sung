@@ -334,7 +334,7 @@
     <div class="trow">
       <h1>Platts AN 주간 시황</h1>
       <div class="btnrow">
-        <button type="button" class="printbtn no-print" id="excelbtn" onclick="downloadExcel()" title="지금 고른 기간의 가격·등락을 엑셀(CSV) 파일로 내려받습니다" aria-label="선택한 기간의 AN 가격을 엑셀 파일로 내려받기">📥 엑셀</button>
+        <button type="button" class="printbtn no-print" id="excelbtn" onclick="downloadExcel()" title="지금 고른 기간의 주간 가격을 엑셀(CSV) 파일로 내려받습니다" aria-label="선택한 기간의 AN 가격을 엑셀 파일로 내려받기">📥 엑셀</button>
         <button type="button" class="printbtn" id="printbtn" onclick="window.print()" title="인쇄하거나 PDF로 저장합니다" aria-label="이 화면을 인쇄하거나 PDF로 저장">🖨️ 인쇄</button>
       </div>
     </div>
@@ -725,7 +725,8 @@ function csvColName(s){
 
 /* 선택된 기간 토글(최근 4주 / 최근 12주 / 전체)에 맞춘 CSV 본문
    — 세로(행) = 평가일(오래된 주 → 최신 주), 가로(열) = 평가 항목 9종.
-   주차가 쌓여도 표 1 은 아래로 한 행씩만 늘어나므로 엑셀에서 그대로 시계열 차트를 그릴 수 있다. */
+   주차가 쌓여도 아래로 한 행씩만 늘어나므로 엑셀에서 그대로 시계열 차트를 그릴 수 있다.
+   표는 주간 가격 시계열 하나만 둔다(전주 대비 등락 표는 뺐다). */
 function buildCsv(){
   const k = effRange();
   const idx = [];                            /* 오래된 주 → 최신 주 */
@@ -741,14 +742,13 @@ function buildCsv(){
   /* --- 머리말: 출처 · 단위 · 기간 · 최신 평가일 --- */
   rows.push(["Platts AN 주간 가격 평가 — 아크릴로니트릴(AN)"]);
   rows.push(["출처", "S&P Global Platts Key Page 8종 (아시아 PCA0177/0941 · 인도 PCA3025/2825 · 유럽 PCA0175/1175 · 미국 PCA0176/1504)"]);
-  rows.push(["단위", "$/mt (미국 내수 계약은 cts/lb) · 값은 평가 중간값(Midpoint), 등락은 전주 대비(w/w)"]);
+  rows.push(["단위", "$/mt (미국 내수 계약은 cts/lb) · 값은 평가 중간값(Midpoint)"]);
   rows.push(["최신 평가일", weekDatesIso(WEEKS[LATEST])]);
   rows.push(["표시 기간", weekIso(WEEKS[from]) + " ~ " + weekIso(WEEKS[to]) + "  (" + k + "주 · " + WEEKS[from].label + " ~ " + WEEKS[to].label + ")"]);
   rows.push(["내려받은 날", todayIso()]);
 
-  /* --- 표 1: 주간 가격 시계열 (행 = 평가일, 열 = 평가 항목) --- */
+  /* --- 주간 가격 시계열 (행 = 평가일, 열 = 평가 항목) --- */
   rows.push([]);
-  rows.push(["[표 1] 주간 가격 시계열 — 평가일별 (오래된 주 → 최신 주)"]);
   rows.push(head.slice());
   idx.forEach(i => {
     rows.push([weekIso(WEEKS[i])].concat(SERIES.map(s => numText(s.v[i], s.unit))));
@@ -756,18 +756,9 @@ function buildCsv(){
   rows.push(["기간 변동"].concat(SERIES.map(s => signedText(spanOf(s), s.unit))));
   rows.push(["기간 변동률(%)"].concat(SERIES.map(s => pctText(spanOf(s), s.v[from]))));
 
-  /* --- 표 2: 전주 대비 등락폭(w/w) — 같은 구조로 한 줄 띄우고 아래에 --- */
-  rows.push([]);
-  rows.push(["[표 2] 전주 대비 등락폭 (w/w)"]);
-  rows.push(head.slice());
-  idx.forEach(i => {
-    rows.push([weekIso(WEEKS[i])].concat(SERIES.map(s => signedText(s.c[i], s.unit))));
-  });
-
   /* --- 각주 --- */
   rows.push([]);
-  rows.push(["참고", "표 1 은 가격, 표 2 는 그 주의 전주 대비 등락폭입니다. 두 표 모두 평가일이 행, 평가 항목이 열입니다."]);
-  rows.push(["참고", "표시 기간의 첫 주 등락은 그 직전 주(기간 밖) 대비 값입니다."]);
+  rows.push(["참고", "평가일이 행, 평가 항목이 열입니다. 각 값은 그 주의 평가 중간값입니다."]);
   rows.push(["참고", "빈 칸은 해당 주차 평가가 없음을 뜻합니다."]);
   rows.push(["참고", "기간 변동 = 최신 주 값 − 표시 기간 첫 주 값, 기간 변동률 = 그 값을 첫 주 값으로 나눈 비율입니다."]);
   rows.push(["참고", "대표가는 아시아 CFR FE 아시아, 인도 ACN CFR 남아시아, 유럽 ACN CIF ARA, 미국 ACN FOB USG(수출)입니다."]);
