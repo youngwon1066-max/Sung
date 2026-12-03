@@ -707,15 +707,37 @@ const pick = code => SERIES.filter(s => s.code === code)[0];
 /* ================= 엑셀(CSV) 내려받기 ================= */
 /* 미니앱은 네트워크가 막혀 있어 외부 라이브러리 없이 Blob + <a download> 로 만든다.
    UTF-8 BOM 을 붙여 Excel 에서 한글이 깨지지 않고 바로 열리게 한다. */
-const DATA_YEAR = 2026;   /* 해가 바뀌면 이 값만 고친다 */
 
-function shortToIso(short){            /* "12.01" → "2026-12-01" */
-  const p = String(short).split(".");
-  return DATA_YEAR + "-" + p[0] + "-" + p[1];
+/* 자료에는 월·일만 있으므로 연도는 WEEKS 에서 계산한다 —
+   최신 주의 월이 오늘 달보다 뒤(예: 1월에 본 12월 자료)면 작년으로 보고,
+   뒤로 갈수록 월이 커지면(12월 → 11월 …) 해를 하나씩 내린다.
+   이렇게 두면 1월 첫 주가 올라와도 파일명·머리말의 연도가 저절로 맞는다. */
+function weekYears(list){
+  const now = new Date();
+  const monthOf = w => Number(String(w.short).split(".")[0]);
+  let y = now.getFullYear();
+  const m0 = monthOf(list[0]);
+  if (m0 > now.getMonth() + 1) y -= 1;
+  let prev = m0;
+  return list.map(w => {
+    const m = monthOf(w);
+    if (m > prev) y -= 1;
+    prev = m;
+    return y;
+  });
 }
-function weekIso(w){ return shortToIso(w.short); }
-function weekDatesIso(w){              /* "12.01~12.02 평가" → "2026-12-01 ~ 2026-12-02" */
-  return String(w.dates).replace(" 평가", "").split("~").map(t => shortToIso(t.trim())).join(" ~ ");
+const WEEK_YEARS = weekYears(WEEKS);
+function yearOfWeek(w){
+  const i = WEEKS.indexOf(w);
+  return WEEK_YEARS[i < 0 ? 0 : i];
+}
+function shortToIso(short, year){          /* "12.01" + 2026 → "2026-12-01" */
+  const p = String(short).split(".");
+  return year + "-" + p[0] + "-" + p[1];
+}
+function weekIso(w){ return shortToIso(w.short, yearOfWeek(w)); }
+function weekDatesIso(w){              /* "12.01~12.02 평가" → "2026-05-01 ~ 2026-05-02" */
+  return String(w.dates).replace(" 평가", "").split("~").map(t => shortToIso(t.trim(), yearOfWeek(w))).join(" ~ ");
 }
 function todayIso(){
   const d = new Date(), p = n => (n < 10 ? "0" : "") + n;
