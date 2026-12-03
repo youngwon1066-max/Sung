@@ -1,0 +1,30 @@
+{
+  "name": "Platts AN 주간 시황",
+  "short_name": "Platts AN",
+  "description": "S&P Global Platts Key Page 기반 AN(아크릴로니트릴) 주간 시황 — 4대 권역 대표가와 주간 등락, 주차별 시황 정리",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "/Sung/platts-an/",
+  "start_url": "/Sung/platts-an/",
+  "scope": "/Sung/platts-an/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "background_color": "#f5f6f8",
+  "theme_color": "#0f172a",
+  "categories": ["business", "finance", "productivity"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

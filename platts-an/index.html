@@ -1,0 +1,1245 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Platts AN 주간 시황</title>
+<meta name="description" content="S&amp;P Global Platts Key Page 기반 AN(아크릴로니트릴) 주간 시황 — 4대 권역 대표가·주간 등락·주차별 시황 정리">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f6f8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e1114">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Platts AN">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#ffffff; --ink:#1b1f24; --ink2:#5b6472; --line:#e4e7ec;
+    --up:#cf2f3d; --down:#1f6fd0; --flat:#6f7888;
+    --up-soft:#fdecee; --down-soft:#eaf2fc; --flat-soft:#f0f1f4;
+    --accent:#0f766e; --accent-soft:#e6f4f1;
+    --asia:#0f766e; --asia-soft:#e9f6f3;
+    --india:#b45309; --india-soft:#fdf4e6;
+    --eu:#4338ca; --eu-soft:#edecfc;
+    --us:#be123c; --us-soft:#fdeef1;
+    --shadow:0 1px 2px rgba(16,24,40,.06),0 1px 3px rgba(16,24,40,.08);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0e1114; --card:#171b21; --ink:#e8ebef; --ink2:#9aa4b2; --line:#262c34;
+      --up:#ff6b74; --down:#5aa2f0; --flat:#8b94a3;
+      --up-soft:#391b1f; --down-soft:#152539; --flat-soft:#232830;
+      --accent:#2dd4bf; --accent-soft:#12332f;
+      --asia:#2dd4bf; --asia-soft:#12302c;
+      --india:#f0a34a; --india-soft:#33260f;
+      --eu:#9d99f8; --eu-soft:#222046;
+      --us:#fb7185; --us-soft:#3a1c23;
+      --shadow:0 1px 2px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",Roboto,sans-serif;
+    -webkit-text-size-adjust:100%;
+    padding-bottom:calc(30px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:0 14px}
+  header{padding:22px 0 4px}
+  .kicker{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);font-weight:700;line-height:1.5}
+  .trow{display:flex;align-items:center;justify-content:space-between;gap:8px 12px;flex-wrap:wrap}
+  h1{font-size:24px;line-height:1.25;margin:7px 0 6px;letter-spacing:-.02em}
+  .sub{font-size:13.5px;color:var(--ink2);line-height:1.55}
+  .stamp{margin-top:10px;display:flex;flex-wrap:wrap;gap:6px}
+  .pill{font-size:11.5px;color:var(--ink2);border:1px solid var(--line);background:var(--card);
+        border-radius:999px;padding:4px 10px}
+  .pill.hl{color:var(--accent);border-color:var(--accent);background:var(--accent-soft);font-weight:700}
+  .printbtn{appearance:none;font:inherit;font-size:12.5px;font-weight:800;line-height:1.2;
+            color:var(--accent);background:var(--accent-soft);border:1px solid var(--accent);
+            border-radius:10px;padding:8px 12px;cursor:pointer;white-space:nowrap;flex:0 0 auto;
+            box-shadow:var(--shadow)}
+  .printbtn:active{transform:translateY(1px)}
+
+  /* ---- 홈 화면 앱 설치 배너 (화면 전용 · 인쇄 시 숨김) ---- */
+  .installbar{display:none;align-items:center;justify-content:space-between;gap:10px;
+    background:var(--card);border:1px solid var(--accent);border-radius:14px;
+    padding:9px 11px;margin-top:10px;box-shadow:var(--shadow)}
+  .installbar.on{display:flex}
+  .installbar-l{display:flex;align-items:center;gap:9px;min-width:0}
+  .installbar-icon{width:36px;height:36px;border-radius:9px;flex:0 0 auto;display:block}
+  .installbar-t{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .installbar-t b{font-size:13px;font-weight:800;color:var(--ink);line-height:1.3}
+  .installbar-t span{font-size:11.5px;color:var(--ink2);line-height:1.35;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .installbar-a{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+  .installbtn{appearance:none;font:inherit;font-size:12px;font-weight:800;line-height:1.2;
+    color:var(--card);background:var(--accent);border:1px solid var(--accent);border-radius:10px;
+    padding:7px 11px;cursor:pointer;white-space:nowrap}
+  .installbtn:active{transform:translateY(1px)}
+  .installclose{appearance:none;background:transparent;border:0;color:var(--ink2);
+    font-size:14px;line-height:1;padding:5px 3px;cursor:pointer}
+
+  /* ---- latest week KPI ---- */
+  .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0 4px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px 12px;box-shadow:var(--shadow)}
+  .kpi-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .kpi-r{font-size:11.5px;font-weight:800;letter-spacing:.02em;color:var(--ink2);line-height:1.3;min-width:0;flex:1 1 auto}
+  .kpi-b{font-size:10.5px;font-weight:800;border-radius:999px;padding:2px 7px;white-space:nowrap;border:1px solid transparent;flex:0 0 auto}
+  .kpi-b.up{color:var(--up);background:var(--up-soft);border-color:var(--up-soft)}
+  .kpi-b.down{color:var(--down);background:var(--down-soft);border-color:var(--down-soft)}
+  .kpi-b.flat{color:var(--flat);background:var(--flat-soft);border-color:var(--flat-soft)}
+  .kpi-v{font-size:21px;font-weight:800;margin:7px 0 0;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .kpi-u{font-size:10.5px;font-weight:600;color:var(--ink2);margin-left:4px;letter-spacing:0}
+  .kpi-c{font-size:12.5px;font-weight:800;margin-top:2px;font-variant-numeric:tabular-nums}
+  .kpi-c .wkw{font-weight:600;font-size:10.5px;color:var(--ink2)}
+  .kpi-nm{font-size:10.5px;color:var(--ink2);margin-top:8px;padding-top:7px;border-top:1px dashed var(--line);line-height:1.45}
+  .kpi[data-g="asia"]{border-left:4px solid var(--asia)}
+  .kpi[data-g="india"]{border-left:4px solid var(--india)}
+  .kpi[data-g="eu"]{border-left:4px solid var(--eu)}
+  .kpi[data-g="us"]{border-left:4px solid var(--us)}
+  .up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--flat)}
+
+  /* ---- section heads ---- */
+  .sechead{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:18px 2px 0}
+  .sechead-t{font-size:11.5px;font-weight:800;letter-spacing:.07em;color:var(--accent);text-transform:uppercase}
+  .sechead-s{font-size:11px;color:var(--ink2);font-weight:600}
+  .sechead + .kpis{margin-top:8px}
+  .sechead.picksel{margin:16px 2px 0}
+
+  /* ---- week pane ---- */
+  main#main{display:block;scroll-margin-top:62px}
+  #main > section{animation:fadein .22s ease both}
+  #compare{scroll-margin-top:62px}
+  @keyframes fadein{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+  /* ---- anchor chips ---- */
+  nav.anchors{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid transparent;
+              padding:8px 0 8px;margin:4px 0 6px}
+  .anchorrow{display:flex;gap:7px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px;scrollbar-width:none}
+  .anchorrow::-webkit-scrollbar{display:none}
+  .chip{appearance:none;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink);
+        background:var(--card);border:1px solid var(--line);border-radius:999px;
+        padding:7px 13px;white-space:nowrap;cursor:pointer;box-shadow:var(--shadow)}
+  .chip .d{font-weight:500;color:var(--ink2);font-size:10.5px;margin-left:5px}
+  .chip[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .chip[aria-current="true"] .d{color:rgba(255,255,255,.82)}
+  .chip.nav-chip{color:var(--accent);border-style:dashed;border-color:var(--accent);background:var(--accent-soft)}
+  .chip.nav-chip .d{color:var(--accent);opacity:.72}
+
+  /* ---- week section ---- */
+  section.week{scroll-margin-top:62px;margin:0 0 26px;padding-top:6px}
+  .wkhead{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap;
+          margin:0 2px 10px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+  .wkhead-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .wk-label{font-size:17px;font-weight:800;letter-spacing:-.02em}
+  .wk-dates{font-size:11.5px;color:var(--ink2);margin-left:7px;font-weight:600}
+  .wk-rep{font-size:11.5px;color:var(--ink2);line-height:1.5;margin-top:5px;flex:1 1 100%}
+  .wk-rep b{color:var(--ink);font-weight:700;font-variant-numeric:tabular-nums}
+  .wk-tag{font-size:10.5px;font-weight:800;color:#fff;background:var(--accent);border-radius:999px;padding:3px 9px}
+
+  .regiongrid{display:grid;grid-template-columns:1fr;gap:13px;align-items:start}
+
+  /* ---- region card ---- */
+  .rc{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+  .rc[data-g="asia"]{border-left:4px solid var(--asia)}
+  .rc[data-g="india"]{border-left:4px solid var(--india)}
+  .rc[data-g="eu"]{border-left:4px solid var(--eu)}
+  .rc[data-g="us"]{border-left:4px solid var(--us)}
+  .rc-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:11px 13px 10px;border-bottom:1px solid var(--line)}
+  .rc[data-g="asia"] .rc-head{background:var(--asia-soft)}
+  .rc[data-g="india"] .rc-head{background:var(--india-soft)}
+  .rc[data-g="eu"] .rc-head{background:var(--eu-soft)}
+  .rc[data-g="us"] .rc-head{background:var(--us-soft)}
+  .rc-t{font-size:14px;font-weight:800;letter-spacing:-.01em;display:flex;align-items:center;gap:6px}
+  .rc-t .em{font-size:15px;line-height:1}
+  .rc-tn{display:block;font-size:10.5px;font-weight:600;color:var(--ink2);margin-top:2px;letter-spacing:0}
+  .rc-p{text-align:right;white-space:nowrap}
+  .rc-p .v{font-size:20px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .rc-p .u{font-size:10px;color:var(--ink2);font-weight:600;margin-left:3px}
+  .rc-body{padding:12px 13px 4px}
+  .lab{font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--ink2);margin:0 0 4px}
+  .lab.mt{margin-top:13px}
+  .summary{font-size:14.5px;font-weight:800;line-height:1.5;margin:0;letter-spacing:-.015em}
+  .verdict{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+  .vdi{display:flex;align-items:center;gap:7px;min-width:0}
+  .badge{display:inline-flex;align-items:baseline;gap:5px;font-size:12.5px;font-weight:800;
+         border-radius:999px;padding:4px 10px;border:1px solid transparent;white-space:nowrap}
+  .badge b{font-size:11.5px;font-weight:800;font-variant-numeric:tabular-nums;opacity:.92}
+  .badge.up{color:var(--up);background:var(--up-soft);border-color:var(--up)}
+  .badge.down{color:var(--down);background:var(--down-soft);border-color:var(--down)}
+  .badge.flat{color:var(--flat);background:var(--flat-soft);border-color:var(--flat)}
+  .vdi-note{font-size:10.5px;color:var(--ink2);line-height:1.35}
+  .detail{margin:0;padding-left:15px;font-size:12.5px;line-height:1.62}
+  .detail li{margin:0 0 5px}
+  .detail li:last-child{margin-bottom:0}
+  .detail b{font-weight:700}
+  .dl{font-weight:800;color:var(--ink2);font-size:11px;letter-spacing:.01em}
+
+  .ptable{width:100%;border-collapse:collapse;font-size:12px;margin:10px 0 0}
+  .ptable th{font-size:10px;letter-spacing:.04em;color:var(--ink2);font-weight:700;text-align:right;
+             padding:0 4px 5px;border-bottom:1px solid var(--line);white-space:nowrap}
+  .ptable th:first-child{text-align:left}
+  .ptable td{padding:6px 4px;border-bottom:1px dashed var(--line);text-align:right;
+             font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ptable td:first-child{text-align:left;white-space:normal;font-weight:600}
+  .ptable tr:last-child td{border-bottom:none}
+  .ptable tr.isrep td{font-weight:800}
+  .code{display:block;font-size:9.5px;font-weight:500;color:var(--ink2);letter-spacing:.02em;margin-top:1px;white-space:normal}
+  .tagrep{display:inline-block;font-size:9px;font-weight:800;color:var(--accent);background:var(--accent-soft);
+          border-radius:4px;padding:1px 4px;margin-left:4px;vertical-align:1px}
+  .chg{font-weight:800}
+  .rc-foot{margin:12px 0 0;padding:9px 13px 11px;border-top:1px solid var(--line);
+           background:linear-gradient(rgba(0,0,0,0),rgba(0,0,0,.015));font-size:10px;line-height:1.55;color:var(--ink2)}
+  .rc-foot .kp{font-weight:700;color:var(--ink);font-size:10.5px}
+
+  /* ---- trend / compare ---- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px;margin-bottom:13px}
+  .card h2{font-size:15px;margin:0 0 3px;letter-spacing:-.01em}
+  .card h3{font-size:13px;margin:0 0 8px;font-weight:800;letter-spacing:-.01em}
+  .hint{font-size:11.5px;color:var(--ink2);margin:0 0 12px;line-height:1.55}
+  .hint b{color:var(--ink)}
+  .card.trendcard{margin:14px 0 8px;padding:14px 15px 15px}
+  .cardhead{display:flex;align-items:center;justify-content:space-between;gap:8px 10px;flex-wrap:wrap}
+  .cardhead h2{margin:0}
+  .rangebar{display:inline-flex;align-items:stretch;border:1px solid var(--line);border-radius:10px;
+            overflow:hidden;background:var(--card);flex:0 0 auto;box-shadow:var(--shadow)}
+  .rangebar button{appearance:none;font:inherit;font-size:11.5px;font-weight:700;line-height:1.2;color:var(--ink2);
+                   background:transparent;border:0;padding:6px 10px;cursor:pointer;white-space:nowrap}
+  .rangebar button + button{border-left:1px solid var(--line)}
+  .rangebar button[aria-pressed="true"]{background:var(--accent);color:#fff}
+  .rangebar button:active{opacity:.82}
+  .trendwrap{max-width:720px;margin:2px auto 0}
+  .hint-foot{margin:10px 0 0;font-size:11px}
+  .charts{display:grid;grid-template-columns:1fr;gap:18px}
+  .chartbox{margin:0}
+  .chartbox .lg{display:flex;flex-wrap:wrap;gap:10px;font-size:11px;color:var(--ink2);margin:0 0 3px}
+  .chartbox .lg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px;vertical-align:middle}
+  svg{display:block;width:100%;height:auto;overflow:visible}
+  .ax{font-size:9px;fill:var(--ink2)}
+  .dv{font-size:9.5px;font-weight:800}
+  .cmp-scroll{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;margin:0 -4px}
+  .cmp-scroll table{width:100%;border-collapse:collapse;font-size:12px;min-width:540px}
+  .cmp-scroll th,.cmp-scroll td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;
+                                 white-space:nowrap;font-variant-numeric:tabular-nums}
+  .cmp-scroll th{font-size:10px;color:var(--ink2);font-weight:700;letter-spacing:.03em;vertical-align:bottom;line-height:1.4}
+  .cmp-scroll th:first-child,.cmp-scroll td:first-child{text-align:left;white-space:normal}
+  .cmp-scroll th:first-child,.cmp-scroll td:first-child{position:sticky;left:0;background:var(--card);z-index:1}
+  .cmp-scroll tr.grp td{background:var(--accent-soft);font-weight:800;color:var(--accent);font-size:10.5px;letter-spacing:.04em}
+  .cmp-scroll td .sub2{display:block;font-size:10px;font-weight:700}
+  .flow ul{margin:0;padding-left:16px;font-size:12.5px;line-height:1.65}
+  .flow li{margin:0 0 6px}
+  footer{margin:6px 0 0;font-size:11px;color:var(--ink2);line-height:1.7}
+  footer b{color:var(--ink2)}
+
+  @media (min-width:760px){
+    .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+    h1{font-size:27px}
+    .card{padding:18px 20px}
+    .summary{font-size:15px}
+  }
+  @media (min-width:900px){
+    .regiongrid{grid-template-columns:1fr 1fr}
+    .charts{grid-template-columns:1fr 1fr}
+    .charts .full{grid-column:1/-1}
+  }
+
+  /* ================= print / PDF ================= */
+  @page{ size:A4 portrait; margin:12mm 10mm }
+  @media print{
+    /* 다크 테마에서도 항상 흰 바탕 · 진한 글씨 · 선명한 테두리 */
+    :root{
+      --bg:#ffffff; --card:#ffffff; --ink:#111418; --ink2:#414957; --line:#a9b1bc;
+      --up:#a8121f; --down:#12467f; --flat:#4d5665;
+      --up-soft:#ffffff; --down-soft:#ffffff; --flat-soft:#ffffff;
+      --accent:#0b5a53; --accent-soft:#ffffff;
+      --asia:#0b5a53; --asia-soft:#ffffff;
+      --india:#7d3d07; --india-soft:#ffffff;
+      --eu:#2b2697; --eu-soft:#ffffff;
+      --us:#8f0d2b; --us-soft:#ffffff;
+      --shadow:none;
+    }
+    html,body{background:#ffffff !important;color:#111418 !important}
+    html{scroll-behavior:auto}
+    *{-webkit-print-color-adjust:exact !important;print-color-adjust:exact !important;
+      box-shadow:none !important;text-shadow:none !important}
+    body{padding-bottom:0;font-size:10.5pt;line-height:1.45;
+         -webkit-text-size-adjust:100%}
+    .wrap{max-width:none;margin:0;padding:0}
+
+    /* 인쇄에서 뺄 UI */
+    .printbtn, .rangebar, nav.anchors, .no-print, .hint-foot,
+    .installbar, .installbar.on{display:none !important}
+
+    header{padding:0 0 8pt;border-bottom:1px solid #a9b1bc}
+    .kicker{font-size:7.5pt;color:#414957}
+    h1{font-size:19pt;margin:2pt 0 3pt}
+    .sub{font-size:9pt;color:#333a45}
+    .stamp{gap:4pt;margin-top:6pt}
+    .pill{font-size:8pt;padding:2pt 6pt;border-color:#a9b1bc;color:#222831;background:#fff}
+    .pill.hl{background:#fff;border-color:#0b5a53;color:#0b5a53}
+
+    .sechead{margin:9pt 0 0}
+    .sechead-t{font-size:8.5pt}
+    .sechead-s{font-size:8pt;color:#414957}
+
+    .kpis{grid-template-columns:repeat(4,minmax(0,1fr));gap:5pt;margin:5pt 0 2pt}
+    .kpi{border:1px solid #a9b1bc;border-radius:6pt;padding:5pt 6pt;break-inside:avoid;page-break-inside:avoid}
+    .kpi-r{font-size:8pt;color:#222831}
+    .kpi-b{font-size:7pt;padding:1pt 5pt;border-width:1px;background:#fff}
+    .kpi-v{font-size:14pt;margin-top:4pt}
+    .kpi-u{font-size:7.5pt}
+    .kpi-c{font-size:9pt}
+    .kpi-nm{font-size:7.5pt;margin-top:4pt;padding-top:3pt;border-top:1px dashed #a9b1bc}
+
+    .card{border:1px solid #a9b1bc;border-radius:6pt;padding:9pt 10pt;margin-bottom:7pt;break-inside:auto}
+    .card h2{font-size:11.5pt}
+    .card h3{font-size:10pt}
+    .cardhead h2{font-size:12pt}
+    .hint{font-size:8pt;margin-bottom:6pt}
+    .trendwrap{max-width:none;margin:0}
+    .charts{grid-template-columns:1fr 1fr;gap:8pt 10pt}
+    .chartbox{break-inside:avoid;page-break-inside:avoid}
+    .chartbox .lg{font-size:7.5pt}
+    .ax{font-size:10.5px}
+    .dv{font-size:11.5px}
+
+    section.week{margin-bottom:9pt;padding-top:0;break-inside:auto}
+    .wkhead{margin:0 0 6pt;padding-bottom:4pt;border-bottom:2px solid #111418;break-after:avoid;page-break-after:avoid}
+    .wk-label{font-size:12pt}
+    .wk-dates{font-size:8pt;color:#414957}
+    .wk-rep{font-size:8pt;margin-top:3pt}
+    .wk-tag{font-size:7.5pt;background:#fff;color:#0b5a53;border:1px solid #0b5a53;padding:1pt 6pt}
+
+    /* 지역 카드 4장 — A4 폭에 한 장씩, 잘리지 않게 */
+    .regiongrid{grid-template-columns:1fr;gap:6pt}
+    .rc{border:1px solid #a9b1bc;border-radius:6pt;break-inside:avoid;page-break-inside:avoid}
+    .rc-head{padding:5pt 8pt;background:#f2f3f5 !important;border-bottom:1px solid #a9b1bc}
+    .rc-t{font-size:10pt}
+    .rc-tn{font-size:7.5pt;color:#414957}
+    .rc-p .v{font-size:13pt}
+    .rc-p .u{font-size:7pt}
+    .rc-body{padding:6pt 8pt 2pt}
+    .lab{font-size:7pt;margin-bottom:2pt}
+    .lab.mt{margin-top:6pt}
+    .summary{font-size:9.5pt;line-height:1.4}
+    .verdict{gap:4pt 8pt}
+    .badge{font-size:8.5pt;padding:2pt 6pt;background:#fff !important;border-width:1px}
+    .vdi-note{font-size:7pt;color:#414957}
+    .detail{font-size:8pt;line-height:1.45;padding-left:12pt}
+    .detail li{margin-bottom:2pt}
+    .dl{font-size:7.5pt;color:#222831}
+    .ptable{font-size:8pt;margin-top:5pt}
+    .ptable th{font-size:7pt;border-bottom-color:#a9b1bc}
+    .ptable td{border-bottom:1px dashed #b9c0ca;padding:3pt 3pt}
+    .code{font-size:6.5pt;color:#414957}
+    .tagrep{font-size:6.5pt;background:#fff;border:1px solid #0b5a53}
+    .rc-foot{font-size:6.5pt;padding:4pt 8pt 5pt;background:none;border-top:1px solid #a9b1bc}
+    .rc-foot .kp{font-size:7pt}
+
+    #compare{break-before:page;page-break-before:always}
+    .cmp-scroll{overflow:visible !important;margin:0}
+    .cmp-scroll table{min-width:0;font-size:7.5pt}
+    .cmp-scroll thead{display:table-header-group}
+    .cmp-scroll tr{break-inside:avoid;page-break-inside:avoid}
+    .cmp-scroll th,.cmp-scroll td{padding:3pt 3pt;border-bottom:1px solid #c7ccd4;white-space:normal}
+    .cmp-scroll th:first-child,.cmp-scroll td:first-child{position:static;background:#fff}
+    .cmp-scroll tr.grp td{background:#eef0f3 !important;font-size:7pt}
+    .cmp-scroll td .sub2{font-size:6.5pt}
+    .flow ul{font-size:8.5pt;line-height:1.5}
+    .flow li{margin-bottom:3pt}
+    footer{font-size:7pt;margin-top:8pt;break-inside:avoid;page-break-inside:avoid}
+    #main > section{animation:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="kicker">S&amp;P Global Platts · Key Pages PCA0177/0941 · PCA3025/2825 · PCA0175/1175 · PCA0176/1504</div>
+    <div class="trow">
+      <h1>Platts AN 주간 시황</h1>
+      <button type="button" class="printbtn" id="printbtn" onclick="window.print()" title="인쇄하거나 PDF로 저장합니다" aria-label="이 화면을 인쇄하거나 PDF로 저장">🖨️ 인쇄</button>
+    </div>
+    <div class="sub" id="subline"></div>
+    <div class="stamp">
+      <span class="pill">작성 2026-12-03</span>
+      <span class="pill" id="pilllatest"></span>
+      <span class="pill hl">아시아 대표가 · CFR FE 아시아</span>
+      <span class="pill">단위 $/mt · 미국 계약 cts/lb</span>
+    </div>
+  </header>
+
+  <!-- 홈 화면 앱 설치 배너: beforeinstallprompt 를 받았을 때만 표시, 인쇄 시에는 숨김 -->
+  <div class="installbar no-print" id="installbar">
+    <div class="installbar-l">
+      <img class="installbar-icon" src="icon-192.png" alt="Platts AN 앱 아이콘">
+      <div class="installbar-t">
+        <b>Platts AN 앱으로 설치</b>
+        <span>홈 화면에 추가하면 전체화면 앱처럼 열려요</span>
+      </div>
+    </div>
+    <div class="installbar-a">
+      <button type="button" class="installbtn" id="installbtn">📲 앱 설치</button>
+      <button type="button" class="installclose" id="installclose" aria-label="설치 배너 닫기">✕</button>
+    </div>
+  </div>
+
+  <div class="sechead">
+    <span class="sechead-t">벤치마크 · 4대 권역 대표가</span>
+    <span class="sechead-s" id="heroMeta"></span>
+  </div>
+  <div class="kpis" id="hero"></div>
+
+  <div class="card trendcard">
+    <div class="cardhead">
+      <h2>가격 추이</h2>
+      <div class="rangebar" id="rangetop" role="group" aria-label="그래프 기간"></div>
+    </div>
+    <p class="hint" style="margin-top:6px">굵은 실선이 권역별 <b>대표가</b>입니다. <span id="trendmeta"></span></p>
+    <div class="trendwrap" id="trendchart"></div>
+    <p class="hint hint-foot">권역별 상세 차트와 주간 가격 비교표는 아래 <b>기간 추이 · 비교</b>에 모았습니다.</p>
+  </div>
+
+  <div class="sechead picksel">
+    <span class="sechead-t">주간 시황 선택</span>
+    <span class="sechead-s">좌우로 넘겨 주차를 고르세요</span>
+  </div>
+  <nav class="anchors" id="weeknav" aria-label="주차 선택">
+    <div class="anchorrow" id="anchorrow"></div>
+  </nav>
+
+  <main id="main"></main>
+
+  <div id="comparewrap"></div>
+
+  <footer>
+    <b>출처</b> S&amp;P Global Platts Connect(코어) 주원료 워크스페이스 → Daily News → AN 탭의 Key Page 8종.<br>
+    <b>Key Page</b> 아시아 PCA0177(가격) · PCA0941(시황) / 인도·남아시아 PCA3025(가격) · PCA2825(시황) /
+    유럽 PCA0175(가격) · PCA1175(시황) / 미국 PCA0176(가격) · PCA1504(시황).<br>
+    <b>대표가</b> 아시아는 CFR FE 아시아(PHAOO00)를 대표 가격으로 쓰고 FOB 중국·CFR SE 아시아는 세부 가격표에 함께 표기합니다.
+    등락폭은 Platts가 표시한 전주 대비(week on week) 값이며, 표의 값은 평가 중간값(Midpoint)입니다.<br>
+    <b>구분</b> 상승은 <b>강보합</b>, 보합(0)은 <b>보합</b>, 하락은 <b>약보합</b>으로 표시하고 등락폭을 함께 적었습니다.
+  </footer>
+</div>
+
+<script>
+/* ================= meta ================= */
+/* WEEKS 는 항상 최신 주가 맨 앞. 새 주차가 생기면 배열 맨 앞에 한 줄 추가하고,
+   각 SERIES 의 v·c 배열 맨 앞에도 같은 순서로 값을 넣으면 나머지는 자동으로 맞춰진다. */
+const WEEKS = [
+  { id:"w-12-01", label:"12월 1주차", short:"12.01", dates:"12.01~12.02 평가" },
+  { id:"w-11-24", label:"11월 4주차", short:"11.24", dates:"11.24~11.25 평가" },
+  { id:"w-11-17", label:"11월 3주차", short:"11.17", dates:"11.17~11.18 평가" },
+  { id:"w-11-10", label:"11월 2주차", short:"11.10", dates:"11.10~11.11 평가" }
+];
+const NW = WEEKS.length;          /* 쌓인 주차 수 */
+const LATEST = 0;                 /* 최신 주 인덱스(항상 0) */
+const LABELS = WEEKS.map(w => w.short).reverse().slice();  /* chronological (오래된 → 최신) */
+
+/* values newest-first: [12.01, 11.24, 11.17, 11.10] */
+const SERIES = [
+  { g:"asia", name:"CFR FE 아시아", code:"PHAOO00", unit:"$/mt", rep:true, badge:true, badgeLabel:"아시아 대표가",
+    v:[1670,1700,1730,1800], c:[-30,-30,-70,0] },
+  { g:"asia", name:"FOB 중국", code:"PHFOA04", unit:"$/mt",
+    v:[1570,1640,1670,1760], c:[-70,-30,-90,-20] },
+  { g:"asia", name:"CFR SE 아시아", code:"PHAOQ00", unit:"$/mt",
+    v:[1690,1720,1750,1800], c:[-30,-30,-50,0] },
+
+  { g:"india", name:"ACN CFR 남아시아", code:"AAWWA00", unit:"$/mt", rep:true, badge:true, badgeLabel:"ACN 기준",
+    v:[1720,1740,1770,1820], c:[-20,-30,-50,0] },
+  { g:"india", name:"아세톤 CFR 인도", code:"AAVAT04", unit:"$/mt",
+    v:[1215,1290,1305,1326], c:[-75,-15,-21,0] },
+  { g:"india", name:"페놀 CFR 인도", code:"AAVAS04", unit:"$/mt",
+    v:[1245,1310,1350,1450], c:[-65,-40,-100,0] },
+
+  { g:"eu", name:"ACN CIF ARA", code:"PHASO04", unit:"$/mt", rep:true, badge:true, badgeLabel:"CIF ARA 기준",
+    v:[2000,1990,1995,2010], c:[10,-5,-15,10] },
+
+  { g:"us", name:"ACN FOB USG (수출)", code:"PHARO00", unit:"$/mt", rep:true, badge:true, badgeLabel:"수출 스팟 기준",
+    v:[1680,1690,1690,1700], c:[-10,0,-10,10] },
+  { g:"us", name:"ACN DAP US (내수 계약)", code:"PHARQ00", unit:"cts/lb", badge:true, badgeLabel:"내수 계약 기준",
+    v:[74.50,71.25,71.25,71.25], c:[3.25,0,0,0] }
+];
+
+const REGION = {
+  asia:  { emoji:"🌏", name:"아시아",        kpiName:"아시아",        repName:"CFR FE 아시아", color:"var(--asia)" },
+  india: { emoji:"🇮🇳", name:"인도·남아시아", kpiName:"인도·남아시아", repName:"ACN CFR 남아시아", color:"var(--india)" },
+  eu:    { emoji:"🇪🇺", name:"유럽",          kpiName:"유럽",          repName:"ACN CIF ARA", color:"var(--eu)" },
+  us:    { emoji:"🇺🇸", name:"미국",          kpiName:"미국",          repName:"FOB USG 수출", color:"var(--us)" }
+};
+const GORDER = ["asia","india","eu","us"];
+
+/* 한 줄 요약 · 구분 배지(등락 기준) · 상세내용 */
+const DATA = [
+  { /* ===== 12월 1주차 ===== */
+    asia:{
+      sub:"FOB 중국 1,570 (−70) · CFR SE 1,690 (−30)",
+      summary:"연말 비수와 중국 공급 증가로 아시아 AN 3주 연속 하락 — 대표가 CFR FE 아시아 $1,670(−$30)",
+      key:"PCA0177 · PCA0941",
+      pub:"가격 2026-12-01 18:35 · 코멘터리 20:11 (Charlene Goh)",
+      bullets:[
+        "<span class=\"dl\">가격</span> — CFR FE 아시아 <b>$1,670/mt</b>(−$30), FOB 중국 <b>$1,570</b>(−$70), CFR SE 아시아 <b>$1,690</b>(−$30). 중국 내수도 위안화 <b>250</b> 하락한 <b>11,400~11,600위안</b>.",
+        "<span class=\"dl\">수급</span> — 오히려 공급 증가: Sinochem Quanzhou 26만t/년 12월 가동률 <b>90%</b>(10~11월 80%), Liaoning Kingfa 26만t/년 <b>풀가동</b>(9월부터). 연말 비수로 다운스트림 구매 의욕은 얇음.",
+        "<span class=\"dl\">거래</span> — 중국 생산자 \"이번 주는 수출 물량이 거의 없다\", 한국산은 FE·SE 아시아 논의가 얇고 인도향 일부만 성사. SE 아시아 바이어는 스팟·기간물로 이미 커버.",
+        "<span class=\"dl\">무역</span> — 중국 10월 ACN 수출 <b>38,282t</b>(+14.08% MoM), 최대 구매국 한국 10,131t·터키 10,780t·태국 9,996t. 수입은 2,136t(−49%)로 러시아가 대부분."
+      ]
+    },
+    india:{
+      sub:"아세톤 1,215 (−75) · 페놀 1,245 (−65)",
+      summary:"원료비 완화와 매수 관망으로 CFR 남아시아 ACN $1,720(−$20), 매수·매도 호가 격차만 확대",
+      key:"PCA3025 · PCA2825",
+      pub:"가격 2026-12-01 20:56 · 코멘터리 22:45 (Amrit Prakash)",
+      bullets:[
+        "<span class=\"dl\">가격</span> — CFR 남아시아 ACN <b>$1,720/mt</b>(−$20). 한국산 2,000t 오퍼 <b>$1,820~1,824</b>, 바이어 매수의향 <b>$1,700 이하</b>로 거래 결렬.",
+        "<span class=\"dl\">원료</span> — 프로필렌 하락으로 원가 부담이 완화되며 바이어는 \"프로필렌 하락을 인지하고 있다\"며 추가 하락을 대기.",
+        "<span class=\"dl\">수급</span> — 아크릴섬유(AF) 성수기 종료로 다운스트림 부진·마진 압박. 최근 $1,900에 거래했던 셀러가 12월 선적으로 <b>$1,800</b>까지 낮춰 오퍼.",
+        "<span class=\"dl\">거래</span> — 중국산 경쟁 물량이 바이어 협상력을 높여 최근 고점 대비 '정상화' 국면이라는 평가. 원료(아세톤 −$75, 페놀 −$65)도 동반 약세."
+      ]
+    },
+    eu:{
+      sub:"12월 프로필렌 계약 €1,460 (−€110 MoM)",
+      summary:"공급 타이트와 12월 스팟 매수 관심으로 유럽만 반등 — CIF ARA $2,000(+$10)",
+      key:"PCA0175 · PCA1175",
+      pub:"가격 2026-12-02 02:11 · 코멘터리 03:17 (Emily Wall)",
+      bullets:[
+        "<span class=\"dl\">가격</span> — CIF ARA 스팟 <b>$2,000/mt</b>(+$10). 공급 타이트와 12월 스팟 매수 관심이 프로필렌 약세를 상쇄.",
+        "<span class=\"dl\">원료</span> — 12월 프로필렌 계약 <b>€1,460/mt</b>(−€110 MoM, 나프타 약세·연말 재고 관리). 암모니아는 강세(생산원가·타이트)로 하락폭 일부 상쇄.",
+        "<span class=\"dl\">수급</span> — 수입 물량 제한(높은 저장·운송비, 랙·쇼어탱크 부족)으로 공급 타이트. 국제 셀러는 아시아·터키를 우선.",
+        "<span class=\"dl\">거래</span> — 생산자는 \"12월은 오히려 강한 달\", 유통은 \"수요 부진\"으로 엇갈림. ABS 바이어는 연말 재고 축소에 집중, 주중 <b>€2,070</b> CIF NWE 900t 거래도 들림."
+      ]
+    },
+    us:{
+      sub:"내수 계약 74.50 cts/lb (+3.25)",
+      summary:"연말 비수에 수출 스팟 $1,680(−$10) 약세, 내수 계약은 원료 인상으로 74.50 cts/lb(+3.25) 급등",
+      key:"PCA0176 · PCA1504",
+      pub:"가격 2026-12-02 05:03 · 코멘터리 07:14 (Talissa Gomes)",
+      bullets:[
+        "<span class=\"dl\">가격</span> — 수출 스팟 <b>$1,680/mt</b> FOB USG(−$10). <b>$1,525</b> FOB 수출 딜이 평가를 끌어내림. 내수 계약은 <b>74.50 cts/lb</b>(+3.25).",
+        "<span class=\"dl\">원료</span> — 11월 프로필렌 계약 +2 cts/lb, 11월 암모니아 계약 인상 예상이 내수 계약가를 밀어올림.",
+        "<span class=\"dl\">수급</span> — INEOS Nitriles 그린레이크(텍사스) 54.5만t/년 설비 11월 초부터 <b>2개월 정기보수</b> 진행 중. \"가동 중단 중 스팟 판매가 가능한 게 의외\".",
+        "<span class=\"dl\">거래</span> — 연말 비수로 스팟 거래 부진. 미국 프로필렌 대 중남미 수출은 2026년 <b>+23.7%</b> 증가 전망으로 물량 타이트 지속."
+      ]
+    }
+  },
+  { /* ===== 11월 4주차 ===== */
+    asia:{
+      sub:"FOB 중국 1,640 (−30) · CFR SE 1,720 (−30)",
+      summary:"원료 약세가 주도한 하락 — CFR FE 아시아 $1,700(−$30), 마진 적자로 가동률은 오히려 하향",
+      key:"PCA0177 · PCA0941",
+      pub:"가격 2026-11-24 18:43 · 코멘터리 19:57 (Fumiko Dobashi)",
+      bullets:[
+        "<span class=\"dl\">가격</span> — CFR FE 아시아 <b>$1,700/mt</b>(−$30), FOB 중국 <b>$1,640</b>(−$30), CFR SE 아시아 <b>$1,720</b>(−$30). 중국 내수 <b>11,650~11,850위안</b>(−450).",
+        "<span class=\"dl\">원료</span> — 프로필렌 CFR 중국 <b>$1,190/mt</b>(−$105)로 두 달 만에 최저, WTI 1월물 <b>$88.81/b</b>(−$3.14). 암모니아는 <b>$585/mt</b> 3개월 최고로 보합.",
+        "<span class=\"dl\">수급</span> — 현 원료 기준 아시아 ACN 생산원가 약 <b>$1,900/mt</b>로 마진 적자, 가동률 하향이 지지 요인. 태광산업 25만t/년 설비 <b>90%</b> 가동(11월 18일 확인, 계획보수 후).",
+        "<span class=\"dl\">동향</span> — 아시아 ACN 마진 마이너스 지속. 원료 약세가 가격을 끌어내리는 국면이 이어짐."
+      ]
+    },
+    india:{
+      sub:"아세톤 1,290 (−15) · 페놀 1,310 (−40)",
+      summary:"미국산 저가 선적 오퍼가 스팟을 압박 — CFR 남아시아 ACN $1,740(−$30)",
+      key:"PCA3025 · PCA2825",
+      pub:"가격 2026-11-23 19:40 · 코멘터리 23:27 (Amrit Prakash)",
+      bullets:[
+        "<span class=\"dl\">가격</span> — CFR 남아시아 ACN <b>$1,740/mt</b>(−$30). 최저 오퍼 <b>$1,825~1,850</b>.",
+        "<span class=\"dl\">수급</span> — 미국산 3,000~5,000t(1월 말 도착) <b>$1,650/mt</b> CFR 오퍼가 하방 압력. 선적·물량이 방법론 범위 밖이라 평가에는 미반영.",
+        "<span class=\"dl\">거래</span> — 11월 선적 한국산 <b>$1,880</b> CFR 거래, 바이어 매수의향 <b>$1,827~1,850</b>. AF 성수기 종료로 수요 \"여전히 나쁨\".",
+        "<span class=\"dl\">동향</span> — 10월 1일 시행 중앙살충제국(CIB) 회람으로 ACN 수입허가 의무화 — 서류 취득은 가능하나 불확실성 상존. 운임은 12월 말까지 안정 전망."
+      ]
+    },
+    eu:{
+      sub:"CGP FD NWE €859 (−€79.5, −8.5%)",
+      summary:"재고 부담에 스팟 수요가 실종 — CIF ARA $1,990(−$5), 관심은 계약 협상으로 이동",
+      key:"PCA0175 · PCA1175",
+      pub:"가격 2026-11-25 02:16 · 코멘터리 03:11 (Emily Wall)",
+      bullets:[
+        "<span class=\"dl\">가격</span> — CIF ARA <b>$1,990/mt</b>(−$5). 대형 셀러 한 곳은 계약 대응으로 스팟 부재.",
+        "<span class=\"dl\">원료</span> — CGP FD NWE <b>€859/mt</b>(−€79.5, −8.5%)로 급락, 암모니아 강세가 일부 상쇄.",
+        "<span class=\"dl\">수급</span> — 재고가 넉넉해 스팟 수요 부진. 생산자 \"부족함은 없다, 수요가 생산능력보다 훨씬 낮다\".",
+        "<span class=\"dl\">거래</span> — 수입은 제한적(아시아 원가 상승·유럽 수요 부진으로 셀러들이 아시아·터키로 이동). ABS 다운스트림(건설·자동차) 부진으로 가동률 하향. 계약 협상은 바이어 우위이나 원가 때문에 추가 인하 여력 제한."
+      ]
+    },
+    us:{
+      sub:"내수 계약 71.25 cts/lb (보합)",
+      summary:"추수감사절 비수에 거래가 실종 — 수출 스팟 $1,690 보합, 내수 계약 71.25 cts/lb 보합",
+      key:"PCA0176 · PCA1504",
+      pub:"가격 2026-11-25 05:16 · 코멘터리 06:06 (Talissa Gomes)",
+      bullets:[
+        "<span class=\"dl\">가격</span> — FOB USG <b>$1,690/mt</b> 보합, 내수 계약 <b>71.25 cts/lb</b> 보합.",
+        "<span class=\"dl\">수급</span> — 공급 타이트·원가 상승과 추수감사절 비수가 상쇄. 트레이더 \"11~12월엔 스팟으로 내놓을 물량이 없다\", 가격은 <b>$1,650~1,725</b> FOB US로 상승 추세.",
+        "<span class=\"dl\">원료</span> — 프로필렌·암모니아 10월 대비 상승이 원가를 밀어올림.",
+        "<span class=\"dl\">거래</span> — \"연휴 분위기라 스팟 논의 자체가 거의 없다\"는 셀러 발언. 실거래 없이 호가만 유지."
+      ]
+    }
+  },
+  { /* ===== 11월 3주차 ===== */
+    asia:{
+      sub:"FOB 중국 1,670 (−90) · CFR SE 1,750 (−50)",
+      summary:"프로필렌·유가 급락에 아시아 AN 큰 폭 조정 — CFR FE 아시아 $1,730(−$70)",
+      key:"PCA0177 · PCA0941",
+      pub:"가격 2026-11-17 17:51 · 코멘터리 18:30 (Charlene Goh)",
+      bullets:[
+        "<span class=\"dl\">가격</span> — CFR FE 아시아 <b>$1,730/mt</b>(−$70), FOB 중국 <b>$1,670</b>(−$90), CFR SE 아시아 <b>$1,750</b>(−$50).",
+        "<span class=\"dl\">원료</span> — 프로필렌 CFR 중국 <b>$1,295/mt</b>(−$75), 중국 PDH 재가동으로 공급 증가. 산둥 내수 <b>12,150~12,250위안</b>으로 하락.",
+        "<span class=\"dl\">수급</span> — 거래 얇고 매수 대기. SE 아시아는 단기 커버로 매수 관심이 얇고 태국 일부만 관심.",
+        "<span class=\"dl\">무역</span> — 한국 10월 ACN 수출 <b>28,515t</b>(+7.62%), 터키가 네덜란드를 제치고 최대 목적지(9,996t). 한국 수입은 <b>17,593t</b>(+12.91%)로 중국산 13,093t·대만산 4,500t."
+      ]
+    },
+    india:{
+      sub:"아세톤 1,305 (−21) · 페놀 1,350 (−100)",
+      summary:"FOB 중국 하락에 연동 — CFR 남아시아 ACN $1,770(−$50), 시장은 사실상 '정지' 상태",
+      key:"PCA3025 · PCA2825",
+      pub:"가격 2026-11-17 19:38 · 코멘터리 22:17 (Amrit Prakash)",
+      bullets:[
+        "<span class=\"dl\">가격</span> — CFR 남아시아 ACN <b>$1,770/mt</b>(−$50), FOB 중국 하락(−$90)에 연동. 오퍼 <b>$2,000 이상</b> vs 매수의향 <b>$1,550~1,600</b>으로 격차 확대.",
+        "<span class=\"dl\">동향</span> — 시장은 사실상 '정지' 상태. 에너지 가격 하락에 따른 조정 기대에도 구매 재개는 없음.",
+        "<span class=\"dl\">수급</span> — \"AF 시즌은 끝났고, 이 가격을 감당할 세그먼트가 없다\" — 바이어 재고 충분, 중국 FOB 하락도 매수 유인 부족.",
+        "<span class=\"dl\">거래</span> — 국내 셀러는 재고를 쥐고 가격 방어, 해외 대형사 정기보수·그룹 프라이싱 이야기. 선적 오류로 화물이 선상에 묶인 사례도 보고."
+      ]
+    },
+    eu:{
+      sub:"12월 프로필렌 하락 기대 (나프타 약세)",
+      summary:"정기보수로 물량은 없는데 매수도 없는 장 — CIF ARA $1,995(−$15)",
+      key:"PCA0175 · PCA1175",
+      pub:"가격 2026-11-18 01:58 · 코멘터리 02:32 (Nayana Khosla)",
+      bullets:[
+        "<span class=\"dl\">가격</span> — CIF ARA <b>$1,995/mt</b>(−$15). 정기보수·고장으로 11월 스팟 물량이 제한적.",
+        "<span class=\"dl\">수급</span> — 생산자 \"스팟은 돌 물량이 거의 없다, 이번 달은 계약만 공급\". 추가 물량은 12월 말~1월 이후.",
+        "<span class=\"dl\">원료</span> — 12월 프로필렌 하락 기대(나프타 약세)로 약세 심리. 아시아 ACN 하락(CFR SE $1,750, −$50)도 유럽 심리를 압박.",
+        "<span class=\"dl\">거래</span> — 미국산 대안도 어려움(내수·멕시코·남미 커밋 소진, 운임 약 $200/mt). ABS 부진·연말 자금 부담으로 소량·단기 구매. 계약 협상은 연간 어더·물량 리베이트 중심으로 난항."
+      ]
+    },
+    us:{
+      sub:"내수 계약 71.25 cts/lb (보합)",
+      summary:"연말 진입에 스팟 둔화 — FOB USG $1,690(−$10), 내수 계약은 보합 유지",
+      key:"PCA0176 · PCA1504",
+      pub:"가격 2026-11-18 04:39 · 코멘터리 06:28 (Talissa Gomes)",
+      bullets:[
+        "<span class=\"dl\">가격</span> — FOB USG <b>$1,690/mt</b>(−$10), $1,700 수준 인디케이션.",
+        "<span class=\"dl\">수급</span> — 연말로 가면서 스팟 둔화. \"Spot market is slowing down since we are heading to the end of the year.\"",
+        "<span class=\"dl\">원료</span> — 내수 계약 <b>71.25 cts/lb</b> 보합(10월 CGP 42.5 cts/lb, 암모니아 $640/mt CFR Tampa/USG 포뮬러).",
+        "<span class=\"dl\">거래</span> — 스팟 PGP 11월 12일 <b>44 cts/lb</b> 고점 후 43 cts/lb FD USG(11/17, −0.25). 프로필렌 소식통은 연말로 갈수록 수출가 안정되며 하락 전망."
+      ]
+    }
+  },
+  { /* ===== 11월 2주차 ===== */
+    asia:{
+      sub:"FOB 중국 1,760 (−20) · CFR SE 1,800 (보합)",
+      summary:"원료 하락에 중국만 조정 — FOB 중국 $1,760(−$20), 대표가 CFR FE 아시아는 $1,800 보합",
+      key:"PCA0177 · PCA0941",
+      pub:"가격 2026-11-10 18:34 · 코멘터리 19:56 (Charlene Goh)",
+      bullets:[
+        "<span class=\"dl\">가격</span> — CFR FE 아시아 <b>$1,800/mt</b> 보합, CFR SE 아시아 <b>$1,800</b> 보합. FOB 중국만 <b>$1,760</b>(−$20).",
+        "<span class=\"dl\">원료</span> — 프로필렌 CFR 중국 <b>$1,370/mt</b>(−$30), 산둥 <b>11,100위안</b>(−300). 국제유가·선물 하락이 심리 악화.",
+        "<span class=\"dl\">수급</span> — FE·SE 아시아는 타이트한 공급으로 보합 유지. 한국산 \"스팟 오퍼 제한과 원가 부담으로 높은 오퍼 수준을 유지\".",
+        "<span class=\"dl\">거래</span> — 중국 생산자 \"논의가 얇다, 다운스트림은 이미 구매 완료\". 직전 주 +$230 급등($1,780) 이후 조정."
+      ]
+    },
+    india:{
+      sub:"아세톤 1,326 (보합) · 페놀 1,450 (보합)",
+      summary:"Diwali 연휴로 거래 부진 — CFR 남아시아 ACN $1,820 보합, 원료 아세톤·페놀도 보합",
+      key:"PCA3025 · PCA2825",
+      pub:"가격 2026-11-10 19:14 · 코멘터리 20:49 (Amrit Prakash)",
+      bullets:[
+        "<span class=\"dl\">가격</span> — CFR 남아시아 ACN <b>$1,820/mt</b> 보합.",
+        "<span class=\"dl\">거래</span> — 매수의향 <b>$1,530~1,600</b>, 오퍼 <b>$1,950~2,000</b>으로 거래 미성사.",
+        "<span class=\"dl\">동향</span> — Diwali 기간으로 참여자 관망, 12월 물량 약 3,000t 거래 논의는 미확인.",
+        "<span class=\"dl\">원료</span> — 유가발 업스트림 원가 하락이 다음 주 가격·거래 판단의 변수로 지목."
+      ]
+    },
+    eu:{
+      sub:"11월 프로필렌 계약 +€42 (CGP €919, +€8.5)",
+      summary:"11월 프로필렌 계약 인상이 원가를 밀어올려 — CIF ARA $2,010(+$10)",
+      key:"PCA0175 · PCA1175",
+      pub:"가격 2026-11-11 02:17 · 코멘터리 02:47 (Emily Wall)",
+      bullets:[
+        "<span class=\"dl\">가격</span> — CIF ARA <b>$2,010/mt</b>(+$10). 11월 프로필렌 계약 <b>+€42/mt</b> 인상이 원가를 밀어올림.",
+        "<span class=\"dl\">원료</span> — CGP FD NWE <b>€919/mt</b>(+€8.5), 암모니아 +$20로 생산원가 지지.",
+        "<span class=\"dl\">수급</span> — 한 셀러 \"11월 물량 없음, 시장에 없다\", 다른 생산자 \"장기물은 있지만 즉시물은 부족\". 미국산은 높은 운임·내수 강세로 유럽 유입 없음(반덤핑 조사도 차단 요인).",
+        "<span class=\"dl\">거래</span> — ABS는 공급 과잉·판매 경쟁으로 부진, 연말까지 다운스트림 수요 약세 전망."
+      ]
+    },
+    us:{
+      sub:"내수 계약 71.25 cts/lb (보합)",
+      summary:"타이트한 공급과 원가 상승 — FOB USG $1,700(+$10), 내수 계약은 보합",
+      key:"PCA0176 · PCA1504",
+      pub:"가격 2026-11-11 05:42 · 코멘터리 07:53 (Talissa Gomes)",
+      bullets:[
+        "<span class=\"dl\">가격</span> — FOB USG <b>$1,700/mt</b>(+$10), 호가 범위 $1,700~1,800. 10월 초 이후 <b>$50</b> 상승.",
+        "<span class=\"dl\">수급</span> — INEOS 그린레이크 54.5만t/년 11월 초부터 2개월 정기보수, 한 생산자는 노후 라인 가동 중단(미확인)으로 공급 타이트.",
+        "<span class=\"dl\">원료</span> — 프로필렌·암모니아 상승이 가격 지지. 계약 <b>71.25 cts/lb</b> 보합(10월 CGP 42.5 cts/lb, 암모니아 $640/mt CFR Tampa/USG).",
+        "<span class=\"dl\">거래</span> — 즉시물 가용성 최소, 트레이더는 계약 이행에 집중. 스팟 PGP <b>43.5 cts/lb</b>(+0.5)."
+      ]
+    }
+  }
+];
+
+/* ================= helpers ================= */
+function valText(n, unit){
+  if (n === null || n === undefined || !isFinite(n)) return "–";
+  if (unit === "cts/lb") return n.toFixed(2);
+  return Math.round(n).toLocaleString("en-US");
+}
+function chgLabel(c, unit){
+  if (c === null || c === undefined || !isFinite(c)) return "–";
+  if (!c) return "0";
+  const dec = unit === "cts/lb" ? 2 : 0;
+  const num = Math.abs(c).toLocaleString("en-US", { minimumFractionDigits:dec, maximumFractionDigits:dec });
+  const sign = c > 0 ? "+" : "−";
+  return sign + (unit === "cts/lb" ? num + " cts" : "$" + num);
+}
+function badgeOf(c){
+  if (c === null || c === undefined || !isFinite(c)) return { label:"–", cls:"flat" };
+  if (c > 0) return { label:"강보합", cls:"up" };
+  if (c < 0) return { label:"약보합", cls:"down" };
+  return { label:"보합", cls:"flat" };
+}
+const pick = code => SERIES.filter(s => s.code === code)[0];
+
+/* ================= 기간(범위) 상태 ================= */
+const RANGES = [
+  { v:4,  t:"최근 4주" },
+  { v:12, t:"최근 12주" },
+  { v:0,  t:"전체" }
+];
+let rangeWeeks = 4;
+function effRange(){
+  const k = rangeWeeks === 0 ? NW : rangeWeeks;
+  return Math.min(Math.max(1, k), NW);
+}
+function winLabels(k){ return LABELS.slice(NW - k); }
+function winPts(arr, k){ return arr.slice(0, k).reverse(); }  /* newest-first → 오래된 순 */
+
+/* ================= inline SVG line chart ================= */
+function pathOf(seg, i){
+  return (i ? "L" : "M") + seg[0].toFixed(1) + " " + seg[1].toFixed(1);
+}
+function lineChart(series, opt){
+  opt = opt || {};
+  const labels = opt.labels || LABELS;
+  const W = 360, H = 200, L = 46, R = 16, T = 18, B = 30;
+  const iw = W - L - R, ih = H - T - B;
+  const n = labels.length;
+
+  const nums = [];
+  series.forEach(s => s.pts.forEach(v => { if (v !== null && v !== undefined && isFinite(v)) nums.push(v); }));
+  let mn = nums.length ? Math.min.apply(null, nums) : 0;
+  let mx = nums.length ? Math.max.apply(null, nums) : 1;
+  if (mn === mx){ mn -= 10; mx += 10; }
+  const pad = (mx - mn) * 0.18;
+  mn -= pad; mx += pad;
+
+  const X = i => L + (n === 1 ? iw / 2 : (iw * i) / (n - 1));
+  const Y = v => T + ih - ((v - mn) / (mx - mn)) * ih;
+
+  let grid = "";
+  for (let k = 0; k <= 3; k++){
+    const v = mn + ((mx - mn) * k) / 3;
+    const y = Y(v);
+    grid += `<line x1="${L}" y1="${y.toFixed(1)}" x2="${W-R}" y2="${y.toFixed(1)}" stroke="currentColor" stroke-opacity="0.12" stroke-width="1"/>`;
+    grid += `<text class="ax" x="${L-6}" y="${(y+3).toFixed(1)}" text-anchor="end">${Math.round(v).toLocaleString("en-US")}</text>`;
+  }
+
+  /* X축 라벨 — 주차가 쌓여도 겹치지 않게 최대 8개만 (양 끝은 항상 표시) */
+  const step = Math.max(1, Math.ceil(n / 8));
+  const idxs = [];
+  for (let i = 0; i < n; i += step) idxs.push(i);
+  if (idxs[idxs.length - 1] !== n - 1){
+    if (n - 1 - idxs[idxs.length - 1] < step / 2) idxs.pop();
+    idxs.push(n - 1);
+  }
+  let xlab = "";
+  idxs.forEach(i => {
+    xlab += `<text class="ax" x="${X(i).toFixed(1)}" y="${H-9}" text-anchor="middle">${labels[i]}</text>`;
+  });
+
+  let paths = "";
+  series.forEach(s => {
+    const pts = s.pts.map((v, i) => (v === null || v === undefined || !isFinite(v)) ? null : [X(i), Y(v)]);
+    const lastIdx = pts.reduce((a, p, i) => (p ? i : a), -1);
+    let d = "", seg = [];
+    pts.forEach(p => {
+      if (p){ seg.push(p); }
+      else if (seg.length){ d += seg.map(pathOf).join(" "); seg = []; }
+    });
+    if (seg.length) d += seg.map(pathOf).join(" ");
+    if (d){
+      paths += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.width || 2.2}" stroke-linejoin="round" stroke-linecap="round"${s.dash ? ' stroke-dasharray="5 3"' : ""}${s.opacity ? ` stroke-opacity="${s.opacity}"` : ""}/>`;
+    }
+    pts.forEach((p, i) => {
+      if (!p) return;
+      paths += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="${s.rep ? 3.2 : 2.6}" fill="var(--card)" stroke="${s.color}" stroke-width="${s.rep ? 2.2 : 1.7}"/>`;
+      if (i === lastIdx && s.labelLast){
+        paths += `<text class="dv" x="${(p[0]-5).toFixed(1)}" y="${(p[1]-9).toFixed(1)}" text-anchor="end" fill="${s.color}">${Math.round(s.pts[i]).toLocaleString("en-US")}</text>`;
+      }
+    });
+  });
+
+  const lg = series.length > 1
+    ? `<div class="lg">${series.map(s => `<span><i style="background:${s.color}"></i>${s.name}</span>`).join("")}</div>`
+    : "";
+  return `<div class="chartbox">
+    ${lg}
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${opt.aria || "가격 추이"}">
+      ${grid}${xlab}${paths}
+    </svg>
+  </div>`;
+}
+
+/* ---------- charts ---------- */
+function chartAsia(k){
+  const rep = pick("PHAOO00"), fob = pick("PHFOA04"), sea = pick("PHAOQ00");
+  return lineChart([
+    { name:"FOB 중국", color:"var(--ink2)", pts:winPts(fob.v, k), dash:true, width:1.6, opacity:.85 },
+    { name:"CFR SE 아시아", color:"var(--india)", pts:winPts(sea.v, k), dash:true, width:1.6, opacity:.9 },
+    { name:"CFR FE 아시아 (대표)", color:"var(--asia)", pts:winPts(rep.v, k), rep:true, width:2.8, labelLast:true }
+  ], { labels:winLabels(k), aria:"아시아 AN 가격 추이 — CFR FE 아시아 대표" });
+}
+function chartIndia(k){
+  const a = pick("AAWWA00"), ac = pick("AAVAT04"), ph = pick("AAVAS04");
+  return lineChart([
+    { name:"아세톤 CFR 인도", color:"var(--flat)", pts:winPts(ac.v, k), dash:true, width:1.6, opacity:.9 },
+    { name:"페놀 CFR 인도", color:"var(--accent)", pts:winPts(ph.v, k), dash:true, width:1.6, opacity:.9 },
+    { name:"ACN CFR 남아시아", color:"var(--india)", pts:winPts(a.v, k), rep:true, width:2.8, labelLast:true }
+  ], { labels:winLabels(k), aria:"인도 남아시아 ACN·아세톤·페놀 가격 추이" });
+}
+function chartEu(k){
+  const r = pick("PHASO04");
+  return lineChart([{ name:"ACN CIF ARA", color:"var(--eu)", pts:winPts(r.v, k), rep:true, width:2.6, labelLast:true }],
+    { labels:winLabels(k), aria:"유럽 ACN 가격 추이" });
+}
+function chartUs(k){
+  const r = pick("PHARO00");
+  return lineChart([{ name:"ACN FOB USG 수출 ($/mt)", color:"var(--us)", pts:winPts(r.v, k), rep:true, width:2.6, labelLast:true }],
+    { labels:winLabels(k), aria:"미국 ACN 수출 가격 추이" });
+}
+function chartUsContract(k){
+  const r = pick("PHARQ00");
+  return lineChart([{ name:"ACN DAP US 계약 (cts/lb)", color:"var(--accent)", pts:winPts(r.v, k), rep:true, width:2.4, labelLast:true }],
+    { labels:winLabels(k), aria:"미국 ACN 내수 계약 가격 추이" });
+}
+function chartCompare(k){
+  const list = [pick("PHAOO00"), pick("AAWWA00"), pick("PHASO04"), pick("PHARO00")];
+  const cols = ["var(--asia)","var(--india)","var(--eu)","var(--us)"];
+  return lineChart(list.map((r,i) => ({
+      name: r.name, color: cols[i], pts: winPts(r.v, k), width: 2.6, labelLast: true
+    })), { labels: winLabels(k), aria:"권역별 ACN 대표가 비교" });
+}
+
+/* ================= render: hero KPI (최신 주) ================= */
+function heroKpi(g, wIdx){
+  const rows = SERIES.filter(s => s.g === g);
+  const rep = rows.filter(s => s.rep)[0] || rows[0];
+  if (!rep) return "";
+  const b = badgeOf(rep.c[wIdx]);
+  const D = (DATA[wIdx] && DATA[wIdx][g]) || {};
+  return `<div class="kpi" data-g="${g}">
+    <div class="kpi-top">
+      <span class="kpi-r">${REGION[g].emoji} ${REGION[g].kpiName}</span>
+      <span class="kpi-b ${b.cls}">${b.label}</span>
+    </div>
+    <div class="kpi-v">${valText(rep.v[wIdx], rep.unit)}<span class="kpi-u">${rep.unit}</span></div>
+    <div class="kpi-c ${b.cls}">${chgLabel(rep.c[wIdx], rep.unit)} <span class="wkw">w/w</span></div>
+    <div class="kpi-nm"><b>${rep.name}</b><br>${D.sub || "–"}</div>
+  </div>`;
+}
+
+/* ================= render: region card ================= */
+function priceTable(g, wIdx){
+  const rows = SERIES.filter(s => s.g === g);
+  const body = rows.map(s => {
+    const b = badgeOf(s.c[wIdx]);
+    return `<tr class="${s.rep ? "isrep" : ""}">
+      <td>${s.name}${s.rep ? '<span class="tagrep">대표</span>' : ""}<span class="code">${s.code} · ${s.unit}</span></td>
+      <td>${valText(s.v[wIdx], s.unit)}</td>
+      <td class="chg ${b.cls}">${chgLabel(s.c[wIdx], s.unit)}</td>
+    </tr>`;
+  }).join("");
+  return `<table class="ptable">
+    <thead><tr><th>가격 평가</th><th>값</th><th>등락(w/w)</th></tr></thead>
+    <tbody>${body}</tbody>
+  </table>`;
+}
+
+function regionCard(g, wIdx){
+  const R = REGION[g], D = (DATA[wIdx] && DATA[wIdx][g]) || {};
+  const rows = SERIES.filter(s => s.g === g);
+  const rep = rows.filter(s => s.rep)[0] || rows[0];
+  if (!rep) return "";
+  const repB = badgeOf(rep.c[wIdx]);
+  const badges = rows.filter(s => s.badge).map(s => {
+    const b = badgeOf(s.c[wIdx]);
+    return `<div class="vdi">
+      <span class="badge ${b.cls}">${b.label}<b>${chgLabel(s.c[wIdx], s.unit)}</b></span>
+      <span class="vdi-note">${s.badgeLabel}</span>
+    </div>`;
+  }).join("");
+  const bullets = (D.bullets || []).map(t => `<li>${t}</li>`).join("")
+    || `<li>이 주차의 ${R.name} 코멘터리가 아직 입력되지 않았습니다.</li>`;
+  return `<article class="rc" data-g="${g}">
+    <div class="rc-head">
+      <div>
+        <div class="rc-t"><span class="em">${R.emoji}</span>${R.name}</div>
+        <span class="rc-tn">${rep.name} · ${rep.code}</span>
+      </div>
+      <div class="rc-p">
+        <span class="v">${valText(rep.v[wIdx], rep.unit)}</span><span class="u">${rep.unit}</span>
+        <div class="kpi-c ${repB.cls}" style="text-align:right">${chgLabel(rep.c[wIdx], rep.unit)}</div>
+      </div>
+    </div>
+    <div class="rc-body">
+      <p class="lab">한 줄 요약</p>
+      <p class="summary">${D.summary || "–"}</p>
+
+      <p class="lab mt">지난주 대비 구분</p>
+      <div class="verdict">${badges}</div>
+
+      <p class="lab mt">상세내용</p>
+      <ul class="detail">${bullets}</ul>
+
+      ${priceTable(g, wIdx)}
+    </div>
+    <div class="rc-foot"><span class="kp">Key Page</span> ${D.key || "–"}<br>${D.pub || ""}</div>
+  </article>`;
+}
+
+/* ================= render: week section ================= */
+function weekSection(wIdx){
+  const W = WEEKS[wIdx];
+  const reps = GORDER.map(g => {
+    const r = SERIES.filter(s => s.g === g && s.rep)[0];
+    if (!r) return "";
+    const t = valText(r.v[wIdx], r.unit);
+    return `${REGION[g].kpiName} <b>${r.unit === "cts/lb" ? t + " cts/lb" : "$" + t}</b>`;
+  }).filter(Boolean).join(" · ");
+  return `<section class="week" id="${W.id}">
+    <div class="wkhead">
+      <div style="flex:1 1 100%">
+        <div><span class="wk-label">${W.label}</span><span class="wk-dates">${W.dates}</span>${wIdx === LATEST ? '<span class="wk-tag" style="margin-left:8px">최신</span>' : ""}</div>
+        <div class="wk-rep">주간 대표가 — ${reps}</div>
+      </div>
+    </div>
+    <div class="regiongrid">
+      ${GORDER.map(g => regionCard(g, wIdx)).join("")}
+    </div>
+  </section>`;
+}
+
+/* ================= render: 비교표 · 기간 요약 ================= */
+function compareTable(k){
+  const w = k;
+  const cols = WEEKS.slice(0, w).slice().reverse();  /* 오래된 주 → 최신 주 */
+  const head = `<tr><th>가격 평가</th><th>단위</th>${cols.map(c => `<th>${c.label}<span class="code">${c.dates.replace(" 평가", "")}</span></th>`).join("")}<th>${w}주 변동</th></tr>`;
+  const colspan = 2 + w + 1;
+  let body = "", lastG = "";
+  SERIES.forEach(s => {
+    if (s.g !== lastG){
+      body += `<tr class="grp"><td colspan="${colspan}">${REGION[s.g].emoji} ${REGION[s.g].name}</td></tr>`;
+      lastG = s.g;
+    }
+    const a = s.v[w - 1], b = s.v[0];
+    const span = (a === null || a === undefined || b === null || b === undefined) ? null : b - a;
+    const sb = badgeOf(span);
+    body += `<tr>
+      <td>${s.name}${s.rep ? '<span class="tagrep">대표</span>' : ""}<span class="code">${s.code}</span></td>
+      <td style="color:var(--ink2);font-size:10.5px">${s.unit}</td>
+      ${cols.map((c, j) => {
+        const i = w - 1 - j;
+        const ch = s.c[i];
+        const cb = badgeOf(ch);
+        return `<td>${valText(s.v[i], s.unit)}${ch === null || ch === undefined ? "" : `<span class="sub2 chg ${cb.cls}">${chgLabel(ch, s.unit)}</span>`}</td>`;
+      }).join("")}
+      <td class="chg ${sb.cls}">${chgLabel(span, s.unit)}</td>
+    </tr>`;
+  });
+  return `<div class="cmp-scroll"><table><thead>${head}</thead><tbody>${body}</tbody></table></div>`;
+}
+
+function flowBullets(k){
+  const w = k;
+  const from = LABELS[NW - w], to = LABELS[NW - 1];
+  const out = [];
+
+  /* 권역 대표가 — 기간 시작값 → 최신값, 기간 중 등락 주수 */
+  GORDER.forEach(g => {
+    const rep = SERIES.filter(s => s.g === g && s.rep)[0];
+    if (!rep) return;
+    const a = rep.v[w - 1], b = rep.v[0];
+    if (a === null || a === undefined || b === null || b === undefined) return;
+    const cs = rep.c.slice(0, Math.max(0, w - 1)).filter(c => c !== null && c !== undefined && isFinite(c));
+    const up = cs.filter(c => c > 0).length;
+    const dn = cs.filter(c => c < 0).length;
+    const fl = cs.length - up - dn;
+    const counts = [`상승 ${up}주`, `하락 ${dn}주`].concat(fl ? [`보합 ${fl}주`] : []).join(" · ");
+    out.push(`<b>${REGION[g].emoji} ${REGION[g].name}</b> — ${rep.name} <b>${valText(a, rep.unit)} → ${valText(b, rep.unit)}</b> (${chgLabel(b - a, rep.unit)}), 기간 중 ${counts}`);
+  });
+
+  /* 인도 원료(아세톤·페놀) */
+  const ac = pick("AAVAT04"), ph = pick("AAVAS04");
+  const seg = s => {
+    const a = s.v[w - 1], b = s.v[0];
+    if (a === null || a === undefined || b === null || b === undefined) return null;
+    return `${s.name} ${valText(a, s.unit)} → ${valText(b, s.unit)} (${chgLabel(b - a, s.unit)})`;
+  };
+  const parts = [ac, ph].filter(Boolean).map(seg).filter(Boolean);
+  if (parts.length) out.push(`<b>원료(인도)</b> — ${parts.join(", ")}`);
+
+  /* 기간 중 가장 큰 주간 상승·하락 */
+  let up1 = null, dn1 = null;
+  SERIES.forEach(s => {
+    for (let i = 0; i < Math.max(0, w - 1); i++){
+      const c = s.c[i], base = s.v[i + 1];
+      if (c === null || c === undefined || base === null || base === undefined || !base || !c) continue;
+      const pct = (c / base) * 100;
+      const rec = { s, i, pct, c };
+      if (pct > 0 && (!up1 || pct > up1.pct)) up1 = rec;
+      if (pct < 0 && (!dn1 || pct < dn1.pct)) dn1 = rec;
+    }
+  });
+  const fmt = r => `<b>${r.s.name}</b> · ${WEEKS[r.i].label} ${chgLabel(r.c, r.s.unit)} (${r.pct > 0 ? "+" : "−"}${Math.abs(r.pct).toFixed(1)}%)`;
+  if (dn1) out.push(`<b>최대 주간 하락</b> — ${fmt(dn1)}`);
+  if (up1) out.push(`<b>최대 주간 상승</b> — ${fmt(up1)}`);
+
+  out.push(`<b>표시 범위</b> — ${from} → ${to}, ${w}주치 평가입니다. 위 <b>가격 추이</b> 그래프·<b>주간 가격 비교표</b>와 같은 기간입니다.`);
+  return out.map(t => `<li>${t}</li>`).join("");
+}
+
+function compareSection(){
+  return `<section class="week" id="compare">
+    <div class="wkhead">
+      <div style="flex:1 1 100%">
+        <div class="wkhead-row">
+          <div><span class="wk-label">기간 추이 · 비교</span><span class="wk-dates" id="cmpdates"></span></div>
+          <div class="rangebar" id="rangecmp" role="group" aria-label="비교 기간"></div>
+        </div>
+        <div class="wk-rep" id="cmpnote"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>권역별 추이</h2>
+      <p class="hint">굵은 실선이 각 권역의 <b>대표가</b>입니다. 아시아는 <b>CFR FE 아시아</b>가 대표가이고, FOB 중국·CFR SE 아시아는 점선으로 함께 표시했습니다.</p>
+      <div class="charts" id="cmpcharts"></div>
+    </div>
+
+    <div class="card">
+      <h2>주간 가격 비교표</h2>
+      <p class="hint" id="tblnote"></p>
+      <div id="comparetbl"></div>
+    </div>
+
+    <div class="card flow">
+      <h2>기간 흐름 정리</h2>
+      <ul id="flowlist"></ul>
+    </div>
+  </section>`;
+}
+
+/* ================= 각 부분 렌더 ================= */
+const anchorrow = document.getElementById("anchorrow");
+const mainEl = document.getElementById("main");
+let activeWeek = LATEST;
+
+/* 1) 상단 문구 — 주차 수·최신 주에서 자동 생성 */
+document.getElementById("subline").textContent =
+  "아크릴로니트릴(AN) 4대 권역 주간 가격 평가와 시황 코멘터리 — 최신 주 벤치마크와 기간별 추이를 먼저 보고, 아래에서 주차를 골라 확인하세요";
+document.getElementById("pilllatest").textContent = "최신 평가 " + WEEKS[LATEST].short;
+document.getElementById("heroMeta").textContent = "최신 주 · " + WEEKS[LATEST].label + " (" + WEEKS[LATEST].dates + ")";
+
+/* 2) 벤치마크 KPI — 항상 최신 주(WEEKS[0]) 기준 */
+document.getElementById("hero").innerHTML = GORDER.map(g => heroKpi(g, LATEST)).join("");
+
+/* 3) 비교 섹션 뼈대 + 기간 토글 */
+document.getElementById("comparewrap").innerHTML = compareSection();
+
+const rangeHosts = [document.getElementById("rangetop"), document.getElementById("rangecmp")];
+rangeHosts.forEach(host => {
+  if (!host) return;
+  RANGES.forEach(r => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.dataset.range = String(r.v);
+    b.textContent = r.t;
+    b.setAttribute("aria-pressed", "false");
+    b.addEventListener("click", () => setRange(r.v));
+    host.appendChild(b);
+  });
+});
+
+function paintRangeButtons(){
+  Array.prototype.forEach.call(document.querySelectorAll(".rangebar button"), b => {
+    b.setAttribute("aria-pressed", Number(b.dataset.range) === rangeWeeks ? "true" : "false");
+  });
+}
+function setRange(v){
+  if (v === rangeWeeks) return;
+  rangeWeeks = v;
+  renderRange();
+}
+function renderRange(){
+  const k = effRange();
+  const labels = winLabels(k);
+  const from = labels[0], to = labels[labels.length - 1];
+
+  document.getElementById("trendchart").innerHTML = chartCompare(k);
+  document.getElementById("trendmeta").innerHTML = `<b>${from} → ${to}</b> · 표시 ${k}주 (${WEEKS[0].label} 기준)`;
+
+  document.getElementById("cmpdates").textContent = `${from} → ${to}`;
+  document.getElementById("cmpnote").innerHTML =
+    `권역별 ${k}주 흐름과 ${k}주 변동, 그리고 기간 요약입니다. 맨 위 <b>가격 추이</b> 그래프와 대표가 기준이 같습니다.`;
+  document.getElementById("cmpcharts").innerHTML = `
+    <div><h3>🌏 아시아</h3>${chartAsia(k)}</div>
+    <div><h3>🇮🇳 인도·남아시아</h3>${chartIndia(k)}</div>
+    <div><h3>🇪🇺 유럽</h3>${chartEu(k)}</div>
+    <div><h3>🇺🇸 미국 — 수출 스팟 / 내수 계약</h3>${chartUs(k)}${chartUsContract(k)}</div>`;
+  document.getElementById("tblnote").innerHTML =
+    `각 칸 위가 평가 중간값, 아래가 전주 대비 등락입니다. 오른쪽은 ${from} 대비 ${to} 변동(${k}주)입니다.`;
+  document.getElementById("comparetbl").innerHTML = compareTable(k);
+  document.getElementById("flowlist").innerHTML = flowBullets(k);
+
+  paintRangeButtons();
+}
+
+/* 4) 주간 선택 바 — 가로 스크롤 칩 */
+const targets = WEEKS.map((w, i) => ({ week:i, id:w.id, label:w.label, d:w.dates.replace(" 평가", "") }))
+  .concat([{ week:null, id:"compare", label:"비교표", d:"추이·비교표" }]);
+targets.forEach(t => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "chip" + (t.week === null ? " nav-chip" : "");
+  if (t.week === null){
+    b.dataset.goto = t.id;
+  } else {
+    b.dataset.week = String(t.week);
+    b.setAttribute("aria-pressed", "false");
+  }
+  b.innerHTML = `${t.label}<span class="d">${t.d}</span>`;
+  anchorrow.appendChild(b);
+});
+
+function paintChips(){
+  Array.prototype.forEach.call(anchorrow.querySelectorAll(".chip[data-week]"), c => {
+    const on = Number(c.dataset.week) === activeWeek;
+    if (on){
+      c.setAttribute("aria-current", "true");
+      c.setAttribute("aria-pressed", "true");
+    } else {
+      c.removeAttribute("aria-current");
+      c.setAttribute("aria-pressed", "false");
+    }
+  });
+}
+function chipOf(i){
+  return anchorrow.querySelector('.chip[data-week="' + i + '"]');
+}
+/* 선택한 주간이 화면 밖 위쪽에 있으면 그 위치로 되돌린다 */
+function revealPane(){
+  const nav = document.getElementById("weeknav");
+  if (mainEl.getBoundingClientRect().top < nav.offsetHeight + 4){
+    mainEl.scrollIntoView({ behavior:"smooth", block:"start" });
+  }
+}
+function showWeek(i){
+  activeWeek = i;
+  mainEl.innerHTML = weekSection(i);
+  paintChips();
+  const c = chipOf(i);
+  if (c) c.scrollIntoView({ behavior:"smooth", inline:"center", block:"nearest" });
+  revealPane();
+}
+
+/* 5) 기본 선택 = 최신 주(WEEKS[0]) — 그래프·비교표도 같은 기간으로 먼저 그림 */
+renderRange();
+mainEl.innerHTML = weekSection(LATEST);
+paintChips();
+
+anchorrow.addEventListener("click", e => {
+  const b = e.target.closest(".chip");
+  if (!b) return;
+  if (b.dataset.week != null){
+    const i = Number(b.dataset.week);
+    if (i === activeWeek){
+      b.scrollIntoView({ behavior:"smooth", inline:"center", block:"nearest" });
+      revealPane();
+    } else {
+      showWeek(i);
+    }
+  } else if (b.dataset.goto){
+    const el = document.getElementById(b.dataset.goto);
+    if (el) el.scrollIntoView({ behavior:"smooth", block:"start" });
+  }
+});
+
+/* 6) 데이터 정합성 자가 점검 — 주차 수와 시계열 길이가 다르면 콘솔에 알린다 */
+SERIES.forEach(s => {
+  if (s.v.length !== NW || s.c.length !== NW){
+    console.warn("[platts-an] " + s.name + " 시계열 길이 불일치: v=" + s.v.length + ", c=" + s.c.length + ", WEEKS=" + NW);
+  }
+});
+</script>
+
+<script>
+/* ===== PWA: 서비스 워커 등록 + 홈 화면 앱 설치 ===== */
+(function () {
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {});
+    });
+  }
+
+  var bar = document.getElementById('installbar');
+  var btn = document.getElementById('installbtn');
+  var closeBtn = document.getElementById('installclose');
+  if (!bar || !btn || !closeBtn) return;
+
+  var DISMISS_KEY = 'plattsan_install_dismissed';
+  var deferred = null;
+  var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+                   window.navigator.standalone === true;
+
+  function hideBar() { bar.classList.remove('on'); }
+  function wasDismissed() {
+    try { return localStorage.getItem(DISMISS_KEY) === '1'; } catch (e) { return false; }
+  }
+  function rememberDismiss() {
+    try { localStorage.setItem(DISMISS_KEY, '1'); } catch (e) {}
+  }
+
+  if (standalone) {
+    hideBar();
+  } else {
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferred = e;
+      if (!wasDismissed()) bar.classList.add('on');
+    });
+    window.addEventListener('appinstalled', function () {
+      deferred = null;
+      hideBar();
+    });
+  }
+
+  btn.addEventListener('click', function () {
+    if (!deferred) {
+      alert('브라우저 오른쪽 위 ⋮ 메뉴에서\n“앱 설치” 또는 “홈 화면에 추가”를 누르면\nPlatts AN 앱이 홈 화면에 추가됩니다.');
+      return;
+    }
+    deferred.prompt();
+    deferred.userChoice.then(function (choice) {
+      if (choice && choice.outcome === 'accepted') hideBar();
+      deferred = null;
+    }).catch(function () { deferred = null; });
+  });
+
+  closeBtn.addEventListener('click', function () {
+    hideBar();
+    rememberDismiss();
+  });
+})();
+</script>
+</body>
+</html>
