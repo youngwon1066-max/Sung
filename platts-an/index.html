@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Platts AN 주간 시황</title>
+<meta name="description" content="S&amp;P Global Platts Key Page 기반 AN(아크릴로니트릴) 주간 시황 — 4대 권역 대표가·주간 등락·주차별 시황 정리">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f6f8">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0e1114">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Platts AN">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
   :root{
     --bg:#f5f6f8; --card:#ffffff; --ink:#1b1f24; --ink2:#5b6472; --line:#e4e7ec;
@@ -55,6 +66,25 @@
   .printbtn:active{transform:translateY(1px)}
   .btnrow{display:flex;align-items:center;gap:6px;flex:0 0 auto;flex-wrap:wrap}
 
+  /* ---- 홈 화면 앱 설치 배너 (화면 전용 · 인쇄 시 숨김) ---- */
+  .installbar{display:none;align-items:center;justify-content:space-between;gap:10px;
+    background:var(--card);border:1px solid var(--accent);border-radius:14px;
+    padding:9px 11px;margin-top:10px;box-shadow:var(--shadow)}
+  .installbar.on{display:flex}
+  .installbar-l{display:flex;align-items:center;gap:9px;min-width:0}
+  .installbar-icon{width:36px;height:36px;border-radius:9px;flex:0 0 auto;display:block}
+  .installbar-t{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .installbar-t b{font-size:13px;font-weight:800;color:var(--ink);line-height:1.3}
+  .installbar-t span{font-size:11.5px;color:var(--ink2);line-height:1.35;overflow-wrap:anywhere}
+  .installbar-a{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+  .installbtn{appearance:none;font:inherit;font-size:12px;font-weight:800;line-height:1.2;
+    color:var(--card);background:var(--accent);border:1px solid var(--accent);border-radius:10px;
+    padding:7px 11px;cursor:pointer;white-space:nowrap}
+  .installbtn:active{transform:translateY(1px)}
+  .installclose{appearance:none;background:transparent;border:0;color:var(--ink2);
+    font-size:14px;line-height:1;padding:5px 3px;cursor:pointer}
+
+
   /* ---- latest week KPI ---- */
   .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0 4px}
   .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px 12px;box-shadow:var(--shadow)}
@@ -88,19 +118,32 @@
   #compare{scroll-margin-top:62px}
   @keyframes fadein{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
 
-  /* ---- anchor chips ---- */
+  /* ---- week picker: 드롭다운(select) + 이전/다음 주 ---- */
   nav.anchors{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid transparent;
               padding:8px 0 8px;margin:4px 0 6px}
-  .anchorrow{display:flex;gap:7px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px;scrollbar-width:none}
-  .anchorrow::-webkit-scrollbar{display:none}
-  .chip{appearance:none;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink);
-        background:var(--card);border:1px solid var(--line);border-radius:999px;
-        padding:7px 13px;white-space:nowrap;cursor:pointer;box-shadow:var(--shadow)}
-  .chip .d{font-weight:500;color:var(--ink2);font-size:10.5px;margin-left:5px}
-  .chip[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
-  .chip[aria-current="true"] .d{color:rgba(255,255,255,.82)}
-  .chip.nav-chip{color:var(--accent);border-style:dashed;border-color:var(--accent);background:var(--accent-soft)}
-  .chip.nav-chip .d{color:var(--accent);opacity:.72}
+  .weekpicksel{display:flex;align-items:center;gap:6px;min-width:0}
+  .wkstep{appearance:none;font:inherit;font-size:12.5px;font-weight:800;line-height:1.2;color:var(--accent);
+          background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 11px;
+          cursor:pointer;white-space:nowrap;flex:0 0 auto;box-shadow:var(--shadow);
+          display:inline-flex;align-items:center;gap:4px;font-variant-numeric:tabular-nums}
+  .wkstep:active:not(:disabled){transform:translateY(1px)}
+  .wkstep:disabled{opacity:.35;cursor:default;box-shadow:none}
+  .wkselwrap{position:relative;flex:1 1 170px;min-width:0;max-width:380px}
+  select.wksel{appearance:none;-webkit-appearance:none;font:inherit;font-size:13px;font-weight:800;
+        color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;
+        padding:8px 30px 8px 12px;width:100%;cursor:pointer;box-shadow:var(--shadow);line-height:1.3}
+  select.wksel:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+  .wkselwrap::after{content:"▾";position:absolute;right:11px;top:50%;transform:translateY(-50%);
+        font-size:10px;color:var(--accent);pointer-events:none}
+  .cmplink{appearance:none;font:inherit;font-size:12px;font-weight:800;line-height:1.2;color:var(--ink2);
+        background:transparent;border:1px dashed var(--line);border-radius:10px;padding:8px 10px;
+        cursor:pointer;white-space:nowrap;flex:0 0 auto;margin-left:auto}
+  .cmplink:active{opacity:.7}
+  @media (max-width:560px){
+    .wkstep{padding:8px 9px;font-size:13px}
+    .wkstep .t{display:none}
+    .cmplink{margin-left:0;font-size:11.5px;padding:8px 8px}
+  }
 
   /* ---- week section ---- */
   section.week{scroll-margin-top:62px;margin:0 0 26px;padding-top:6px}
@@ -243,7 +286,8 @@
     .wrap{max-width:none;margin:0;padding:0}
 
     /* 인쇄에서 뺄 UI */
-    .printbtn, .rangebar, nav.anchors, .no-print, .hint-foot{display:none !important}
+    .printbtn, .rangebar, nav.anchors, .picksel, .no-print, .hint-foot,
+    .installbar, .installbar.on{display:none !important}
 
     header{padding:0 0 8pt;border-bottom:1px solid #a9b1bc}
     .kicker{font-size:7.5pt;color:#414957}
@@ -348,6 +392,21 @@
     </div>
   </header>
 
+  <!-- 홈 화면 앱 설치 배너: beforeinstallprompt 를 받았을 때만 표시, 인쇄 시에는 숨김 -->
+  <div class="installbar no-print" id="installbar">
+    <div class="installbar-l">
+      <img class="installbar-icon" src="icon-192.png" alt="Platts AN 앱 아이콘">
+      <div class="installbar-t">
+        <b>Platts AN 앱으로 설치</b>
+        <span>홈 화면에 추가하면 앱처럼 열려요</span>
+      </div>
+    </div>
+    <div class="installbar-a">
+      <button type="button" class="installbtn" id="installbtn">📲 앱 설치</button>
+      <button type="button" class="installclose" id="installclose" aria-label="설치 배너 닫기">✕</button>
+    </div>
+  </div>
+
   <div class="sechead">
     <span class="sechead-t">벤치마크 · 4대 권역 대표가</span>
     <span class="sechead-s" id="heroMeta"></span>
@@ -366,10 +425,17 @@
 
   <div class="sechead picksel">
     <span class="sechead-t">주간 시황 선택</span>
-    <span class="sechead-s">좌우로 넘겨 주차를 고르세요</span>
+    <span class="sechead-s">목록에서 주차를 고르거나 이전·다음 버튼으로 이동하세요</span>
   </div>
   <nav class="anchors" id="weeknav" aria-label="주차 선택">
-    <div class="anchorrow" id="anchorrow"></div>
+    <div class="weekpicksel">
+      <button type="button" class="wkstep" id="prevweek" aria-label="이전 주" title="이전 주(더 과거)로 이동">◀<span class="t"> 이전 주</span></button>
+      <div class="wkselwrap">
+        <select class="wksel" id="weekselect" aria-label="주차 선택"></select>
+      </div>
+      <button type="button" class="wkstep" id="nextweek" aria-label="다음 주" title="다음 주(더 최근)로 이동"><span class="t">다음 주 </span>▶</button>
+      <button type="button" class="cmplink" id="cmplink" aria-label="기간 추이·비교표로 이동" title="기간 추이·비교표로 이동">비교표 ↓</button>
+    </div>
   </nav>
 
   <main id="main"></main>
@@ -1160,7 +1226,6 @@ function compareSection(){
 }
 
 /* ================= 각 부분 렌더 ================= */
-const anchorrow = document.getElementById("anchorrow");
 const mainEl = document.getElementById("main");
 let activeWeek = LATEST;
 
@@ -1224,37 +1289,24 @@ function renderRange(){
   paintRangeButtons();
 }
 
-/* 4) 주간 선택 바 — 가로 스크롤 칩 */
-const targets = WEEKS.map((w, i) => ({ week:i, id:w.id, label:w.label, d:w.dates.replace(" 평가", "") }))
-  .concat([{ week:null, id:"compare", label:"비교표", d:"추이·비교표" }]);
-targets.forEach(t => {
-  const b = document.createElement("button");
-  b.type = "button";
-  b.className = "chip" + (t.week === null ? " nav-chip" : "");
-  if (t.week === null){
-    b.dataset.goto = t.id;
-  } else {
-    b.dataset.week = String(t.week);
-    b.setAttribute("aria-pressed", "false");
-  }
-  b.innerHTML = `${t.label}<span class="d">${t.d}</span>`;
-  anchorrow.appendChild(b);
+/* 4) 주간 선택 — 세로 목록 드롭다운(최신 주가 맨 위) + 이전·다음 주 버튼 */
+const weekselect = document.getElementById("weekselect");
+const prevBtn = document.getElementById("prevweek");
+const nextBtn = document.getElementById("nextweek");
+const cmplink = document.getElementById("cmplink");
+
+WEEKS.forEach((w, i) => {
+  const o = document.createElement("option");
+  o.value = String(i);
+  o.textContent = w.label + " · " + w.dates.replace(" 평가", "");
+  weekselect.appendChild(o);
 });
 
-function paintChips(){
-  Array.prototype.forEach.call(anchorrow.querySelectorAll(".chip[data-week]"), c => {
-    const on = Number(c.dataset.week) === activeWeek;
-    if (on){
-      c.setAttribute("aria-current", "true");
-      c.setAttribute("aria-pressed", "true");
-    } else {
-      c.removeAttribute("aria-current");
-      c.setAttribute("aria-pressed", "false");
-    }
-  });
-}
-function chipOf(i){
-  return anchorrow.querySelector('.chip[data-week="' + i + '"]');
+function paintSelect(){
+  weekselect.value = String(activeWeek);
+  /* 최신 주가 0번 — 이전 주 = 더 과거(인덱스 +1), 다음 주 = 더 최근(인덱스 -1) */
+  prevBtn.disabled = activeWeek >= NW - 1;
+  nextBtn.disabled = activeWeek <= LATEST;
 }
 /* 선택한 주간이 화면 밖 위쪽에 있으면 그 위치로 되돌린다 */
 function revealPane(){
@@ -1264,34 +1316,24 @@ function revealPane(){
   }
 }
 function showWeek(i){
+  if (i < 0 || i >= NW) return;
   activeWeek = i;
   mainEl.innerHTML = weekSection(i);
-  paintChips();
-  const c = chipOf(i);
-  if (c) c.scrollIntoView({ behavior:"smooth", inline:"center", block:"nearest" });
+  paintSelect();
   revealPane();
 }
 
 /* 5) 기본 선택 = 최신 주(WEEKS[0]) — 그래프·비교표도 같은 기간으로 먼저 그림 */
 renderRange();
 mainEl.innerHTML = weekSection(LATEST);
-paintChips();
+paintSelect();
 
-anchorrow.addEventListener("click", e => {
-  const b = e.target.closest(".chip");
-  if (!b) return;
-  if (b.dataset.week != null){
-    const i = Number(b.dataset.week);
-    if (i === activeWeek){
-      b.scrollIntoView({ behavior:"smooth", inline:"center", block:"nearest" });
-      revealPane();
-    } else {
-      showWeek(i);
-    }
-  } else if (b.dataset.goto){
-    const el = document.getElementById(b.dataset.goto);
-    if (el) el.scrollIntoView({ behavior:"smooth", block:"start" });
-  }
+weekselect.addEventListener("change", () => showWeek(Number(weekselect.value)));
+prevBtn.addEventListener("click", () => showWeek(activeWeek + 1));
+nextBtn.addEventListener("click", () => showWeek(activeWeek - 1));
+cmplink.addEventListener("click", () => {
+  const el = document.getElementById("compare");
+  if (el) el.scrollIntoView({ behavior:"smooth", block:"start" });
 });
 
 /* 6) 데이터 정합성 자가 점검 — 주차 수와 시계열 길이가 다르면 콘솔에 알린다 */
@@ -1300,6 +1342,66 @@ SERIES.forEach(s => {
     console.warn("[platts-an] " + s.name + " 시계열 길이 불일치: v=" + s.v.length + ", c=" + s.c.length + ", WEEKS=" + NW);
   }
 });
+</script>
+
+<script>
+/* ===== PWA: 서비스 워커 등록 + 홈 화면 앱 설치 ===== */
+(function () {
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {});
+    });
+  }
+
+  var bar = document.getElementById('installbar');
+  var btn = document.getElementById('installbtn');
+  var closeBtn = document.getElementById('installclose');
+  if (!bar || !btn || !closeBtn) return;
+
+  var DISMISS_KEY = 'plattsan_install_dismissed';
+  var deferred = null;
+  var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+                   window.navigator.standalone === true;
+
+  function hideBar() { bar.classList.remove('on'); }
+  function wasDismissed() {
+    try { return localStorage.getItem(DISMISS_KEY) === '1'; } catch (e) { return false; }
+  }
+  function rememberDismiss() {
+    try { localStorage.setItem(DISMISS_KEY, '1'); } catch (e) {}
+  }
+
+  if (standalone) {
+    hideBar();
+  } else {
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferred = e;
+      if (!wasDismissed()) bar.classList.add('on');
+    });
+    window.addEventListener('appinstalled', function () {
+      deferred = null;
+      hideBar();
+    });
+  }
+
+  btn.addEventListener('click', function () {
+    if (!deferred) {
+      alert('브라우저 오른쪽 위 ⋮ 메뉴에서\n“앱 설치” 또는 “홈 화면에 추가”를 누르면\nPlatts AN 앱이 홈 화면에 추가됩니다.');
+      return;
+    }
+    deferred.prompt();
+    deferred.userChoice.then(function (choice) {
+      if (choice && choice.outcome === 'accepted') hideBar();
+      deferred = null;
+    }).catch(function () { deferred = null; });
+  });
+
+  closeBtn.addEventListener('click', function () {
+    hideBar();
+    rememberDismiss();
+  });
+})();
 </script>
 </body>
 </html>

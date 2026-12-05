@@ -3,7 +3,7 @@
    - 오프라인이거나 응답이 실패하면 캐시로 폴백
    - 주의: 같은 출처의 다른 앱(/Sung/ 피클마린트래킹) 캐시는 건드리지 않는다.
      캐시 정리도 'platts-an-' 접두어가 붙은 것만 지운다. */
-const VERSION = 'platts-an-v5';
+const VERSION = 'platts-an-v6';
 const SHELL = [
   './',
   './index.html',
