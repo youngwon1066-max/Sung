@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-08T08:10:00+09:00",
-  "updatedBy": "워니 님의 AI 비서 (피클) · 유란 호 황해 중남부 남하 갱신",
+  "updatedAt": "2026-12-08T13:02:00+09:00",
+  "updatedBy": "워니 님의 AI 비서 (피클) · 거영 드림 1 호 신규 추가",
   "fleet": [
     {
       "id": "du-juan",
@@ -1048,6 +1048,98 @@
           "tag": "⚠️ 5. 운항 경과 및 다음 단계",
           "time": "항해 관제",
           "text": "<span class='highlight-amber'>{pilotRule}</span> 상태입니다. 울산 입항 및 선적 완료 후 출항하면 바로 알려드릴게요!"
+        }
+      ]
+    },
+    {
+      "id": "keoyoung-dream-1",
+      "name": "MT KEOYOUNG DREAM 1",
+      "nameKo": "거영 드림 1",
+      "imo": "9764192",
+      "mmsi": "351688000",
+      "flag": "파나마",
+      "lat": 37.8181,
+      "lon": 121.0975,
+      "zoom": 7,
+      "speed": 0.0,
+      "course": "중국 옌타이 외항 투묘 대기 중 (차기 1/15~16 마이랴오 선적 예정)",
+      "draught": "4.6m (옌타이 외항 대기)",
+      "cargo": "AN 2,500 MT (5% MOLCO · 3,496 DWT 케미컬 탱커, 거영해운 · Laycan 1/15~20)",
+      "observedAt": "2026-12-08T12:49:00+09:00",
+      "origin": {
+        "name": "중국 옌타이(Yantai) 외항",
+        "lat": 37.8181,
+        "lon": 121.0975,
+        "time": "12/6 18:36 도착·대기"
+      },
+      "dest": {
+        "name": "대만 마이랴오(Mailiao) → 여수(1/19~20)",
+        "lat": 23.8,
+        "lon": 120.17,
+        "eta": "2027-01-15~16 마이랴오 선적 → 01-19~20 여수 양하 예정",
+        "etaShort": "1/19~20 여수 ETA"
+      },
+      "pilotRule": "1/15~16 마이랴오 AN 2,500 MT 선적 → 1/19~20 여수 양하 (Laycan 1/15~20, Laytime 64h FAP SHINC, Demurrage $7,000/일)",
+      "yeosuInbound": true,
+      "yeosuPlan": "<b>[신규 배정 · 1월 항차]</b> 현재 중국 옌타이 외항에 투묘 대기 중입니다. <b>2027년 1월 15~16일 대만 마이랴오(Mailiao)에서 AN 2,500 MT 선적</b> 후 <b>1월 19~20일 여수 입항·양하</b> 예정입니다. (화주: 롯데케미칼 / 선주: 거영해운)",
+      "status": "tracking",
+      "pastRoute": [
+        [
+          37.0141,
+          126.3374
+        ],
+        [
+          29.982,
+          121.7577
+        ],
+        [
+          37.8442,
+          121.1319
+        ],
+        [
+          37.8181,
+          121.0975
+        ]
+      ],
+      "futureRoute": [
+        [
+          37.8181,
+          121.0975
+        ],
+        [
+          23.8,
+          120.17
+        ],
+        [
+          34.8428,
+          127.675
+        ]
+      ],
+      "briefings": [
+        {
+          "tag": "📍 1. 현재 위치",
+          "time": "{observedAt} AIS 수신",
+          "text": "{uName}! 지금 <b>{name}</b>호는 <span class='highlight-cyan'>북위 {lat}°N, 동경 {lon}°E</span> 해역에 있으며, 현재 <b>{course}</b> 상태입니다 🚢"
+        },
+        {
+          "tag": "⚡ 2. 현재 속도 및 침로",
+          "time": "{observedAt} 측정",
+          "text": "{speedAnalysis}"
+        },
+        {
+          "tag": "📦 3. 화물 및 흘수 상태",
+          "time": "차기 항차 대기",
+          "text": "흘수는 <span class='highlight-amber'>{draught}</span>이며, 선박 정보는 <b>{cargo}</b>입니다."
+        },
+        {
+          "tag": "⏱️ 4. 마이랴오·여수 도착 예정일 (ETA)",
+          "time": "{observedAt} 갱신",
+          "text": "차기 일정은 <span class='highlight-amber'>{eta}</span>입니다."
+        },
+        {
+          "tag": "⚠️ 5. 선적·여수 접안 및 관제 조건",
+          "time": "항만 관제",
+          "text": "<span class='highlight-amber'>{pilotRule}</span> 일정으로 진행 예정입니다. 마이랴오 선적과 여수 입항 전 선석배정표가 나오면 바로 확인해 알려드릴게요!"
         }
       ]
     }
