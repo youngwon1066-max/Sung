@@ -664,21 +664,12 @@
     var ABS_MP4 = "https://youngwon1066-max.github.io/Sung/platts-an/videos/briefing-2026-12-16.mp4";
     var ABS_PNG = "https://youngwon1066-max.github.io/Sung/platts-an/videos/poster-2026-12-16.png";
     var LOC_PNG = "videos/poster-2026-12-16.png";
-
-    /* 포스터가 막히면 함께 올린 포스터로 */
-    var probe = new Image();
-    probe.onerror = function () {
-      if (v.getAttribute("poster") === ABS_PNG) v.setAttribute("poster", LOC_PNG);
-    };
-    probe.src = ABS_PNG;
-
-    /* 영상 재생이 막히면 플레이어 대신 포스터 + 열기 링크 */
     var fell = false;
+
+    /* 플레이어 대신 포스터 + 열기 링크로 대체 */
     function fallback() {
-      if (fell) return;
+      if (fell || !v.parentNode) return;
       fell = true;
-      var box = v.parentNode;
-      if (!box) return;
       var a = document.createElement("a");
       a.className = "vfall";
       a.href = ABS_MP4;
@@ -695,15 +686,19 @@
       cap.textContent = "▶ 영상 열기 (1분 12초)";
       a.appendChild(img);
       a.appendChild(cap);
-      box.replaceChild(a, v);
+      v.parentNode.replaceChild(a, v);
     }
+
     v.addEventListener("error", fallback);
 
-    /* 네트워크가 조용히 막혀 오류도 없이 멈추는 화면 대비 —
-       포스터가 먼저 오면 그대로 두고, 6초 뒤에도 메타데이터가 없으면 대체한다. */
-    setTimeout(function () {
-      if (!fell && v.readyState === 0 && v.parentNode) fallback();
-    }, 6000);
+    /* 포스터(절대 주소)가 안 열리는 화면 = 바깥 자원이 막힌 화면이다.
+       그런 화면에서는 영상도 못 열리므로 바로 대체한다(느린 회선에서는 플레이어를 걷지 않는다). */
+    var probe = new Image();
+    probe.onerror = function () {
+      if (v.getAttribute("poster") === ABS_PNG) v.setAttribute("poster", LOC_PNG);
+      fallback();
+    };
+    probe.src = ABS_PNG;
   })();
   </script>
 
