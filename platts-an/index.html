@@ -698,6 +698,12 @@
       box.replaceChild(a, v);
     }
     v.addEventListener("error", fallback);
+
+    /* 네트워크가 조용히 막혀 오류도 없이 멈추는 화면 대비 —
+       포스터가 먼저 오면 그대로 두고, 6초 뒤에도 메타데이터가 없으면 대체한다. */
+    setTimeout(function () {
+      if (!fell && v.readyState === 0 && v.parentNode) fallback();
+    }, 6000);
   })();
   </script>
 
