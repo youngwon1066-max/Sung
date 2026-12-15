@@ -395,6 +395,14 @@
     border:1px solid var(--accent);border-radius:10px;padding:8px 12px}
   .dlbtn:active{transform:translateY(1px)}
   .vcard-note{font-size:11px;color:var(--ink2);line-height:1.5}
+  /* 재생이 막힌 화면(피클 미니앱 등)에서는 포스터 + 열기 링크로 대체 */
+  .vfall{display:block;position:relative;width:100%;max-width:320px;text-decoration:none;
+    border-radius:14px;overflow:hidden;background:#071426}
+  .vfall img{display:block;width:100%;height:auto}
+  .vfall-cap{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);
+    display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:#fff;
+    background:rgba(7,20,38,.82);border:1px solid rgba(255,255,255,.55);border-radius:999px;
+    padding:7px 14px;white-space:nowrap}
   @media (min-width:760px){
     .videocard{flex-direction:row;align-items:flex-start;gap:18px}
     .vcard-v{flex:0 0 300px}
@@ -648,28 +656,48 @@
   </section>
 
   <script>
-  /* 영상 카드: GitHub Pages 절대 주소가 막히는 곳(피클 미니앱 등)에서는
-     같은 폴더에 함께 올린 영상·포스터로 자동 전환한다. */
+  /* 영상 카드: GitHub Pages 절대 주소가 막히는 화면(피클 미니앱 등)에서는
+     함께 올린 포스터로 바꾸고, 재생이 막히면 열기 링크로 대신한다. */
   (function () {
     var v = document.getElementById("briefVideo");
     if (!v) return;
+    var ABS_MP4 = "https://youngwon1066-max.github.io/Sung/platts-an/videos/briefing-2026-12-16.mp4";
     var ABS_PNG = "https://youngwon1066-max.github.io/Sung/platts-an/videos/poster-2026-12-16.png";
-    var LOC_MP4 = "videos/briefing-2026-12-16.mp4";
     var LOC_PNG = "videos/poster-2026-12-16.png";
-    var swapped = false;
-    function toLocal() {
-      if (swapped) return;
-      swapped = true;
-      if (v.getAttribute("poster") === ABS_PNG) v.setAttribute("poster", LOC_PNG);
-      v.setAttribute("src", LOC_MP4);
-      try { v.load(); } catch (e) {}
-    }
-    v.addEventListener("error", toLocal);
+
+    /* 포스터가 막히면 함께 올린 포스터로 */
     var probe = new Image();
     probe.onerror = function () {
       if (v.getAttribute("poster") === ABS_PNG) v.setAttribute("poster", LOC_PNG);
     };
     probe.src = ABS_PNG;
+
+    /* 영상 재생이 막히면 플레이어 대신 포스터 + 열기 링크 */
+    var fell = false;
+    function fallback() {
+      if (fell) return;
+      fell = true;
+      var box = v.parentNode;
+      if (!box) return;
+      var a = document.createElement("a");
+      a.className = "vfall";
+      a.href = ABS_MP4;
+      a.target = "_blank";
+      a.rel = "noopener";
+      var img = document.createElement("img");
+      img.alt = "12월 3주차 AN 시황 브리핑 영상 포스터";
+      img.src = ABS_PNG;
+      img.onerror = function () {
+        if (img.getAttribute("src") !== LOC_PNG) img.setAttribute("src", LOC_PNG);
+      };
+      var cap = document.createElement("span");
+      cap.className = "vfall-cap";
+      cap.textContent = "▶ 영상 열기 (1분 12초)";
+      a.appendChild(img);
+      a.appendChild(cap);
+      box.replaceChild(a, v);
+    }
+    v.addEventListener("error", fallback);
   })();
   </script>
 
