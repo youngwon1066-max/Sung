@@ -355,6 +355,13 @@
     .rc-foot{font-size:6.5pt;padding:4pt 8pt 5pt;background:none;border-top:1px solid #a9b1bc}
     .rc-foot .kp{font-size:7pt}
 
+    #outlook{margin-bottom:9pt;padding-top:0;break-inside:auto}
+    .obadges{gap:4pt;margin:0 0 6pt}
+    .obadge{font-size:8pt;padding:2pt 6pt;background:#fff !important;border-width:1px;color:#111418 !important}
+    .obadge .r{font-size:7.5pt}
+    .opcard .opb{font-size:8.5pt;padding:2pt 6pt;background:#fff !important}
+    .opcard .opsub{font-size:7.5pt}
+    .opnote{font-size:7pt}
     #compare{break-before:page;page-break-before:always}
     .cmp-scroll{overflow:visible !important;margin:0}
     .cmp-scroll table{min-width:0;font-size:7.5pt}
@@ -369,6 +376,50 @@
     footer{font-size:7pt;margin-top:8pt;break-inside:avoid;page-break-inside:avoid}
     #main > section{animation:none}
   }
+  /* ================= 🎬 이번 주 시황 브리핑 영상 카드 ================= */
+  .videocard{display:flex;flex-direction:column;gap:12px;margin:14px 0 10px;padding:14px 15px}
+  .vcard-v{display:flex;justify-content:center}
+  .vcard-v video{display:block;width:100%;max-width:320px;aspect-ratio:9/16;border-radius:14px;background:#071426}
+  .vcard-c{min-width:0;flex:1 1 auto}
+  .vcard-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .vcard-head h2{font-size:15px;margin:0;letter-spacing:-.01em}
+  .vcard-len{font-size:11px;font-weight:800;color:var(--accent);background:var(--accent-soft);
+    border:1px solid var(--accent);border-radius:999px;padding:2px 9px;white-space:nowrap}
+  .vcard-meta{font-size:11.5px;color:var(--ink2);line-height:1.6;margin:0 0 8px}
+  .vcard-list{margin:0 0 10px;padding-left:15px;font-size:12.5px;line-height:1.62}
+  .vcard-list li{margin:0 0 4px}
+  .vcard-list li:last-child{margin-bottom:0}
+  .vcard-act{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:2px}
+  .dlbtn{display:inline-flex;align-items:center;gap:5px;text-decoration:none;
+    font-size:12.5px;font-weight:800;color:var(--accent);background:var(--accent-soft);
+    border:1px solid var(--accent);border-radius:10px;padding:8px 12px}
+  .dlbtn:active{transform:translateY(1px)}
+  .vcard-note{font-size:11px;color:var(--ink2);line-height:1.5}
+  @media (min-width:760px){
+    .videocard{flex-direction:row;align-items:flex-start;gap:18px}
+    .vcard-v{flex:0 0 300px}
+  }
+
+  /* ================= 🔮 다음 주 시황 전망 ================= */
+  #outlook{margin:0 0 26px;padding-top:6px}
+  .obadges{display:flex;flex-wrap:wrap;gap:7px;margin:2px 0 12px}
+  .obadge{display:inline-flex;align-items:baseline;gap:6px;font-size:12px;font-weight:800;
+    border:1px solid var(--line);border-radius:999px;padding:5px 11px;background:var(--card);color:var(--ink)}
+  .obadge .r{font-size:11px;font-weight:700;color:var(--ink2)}
+  .obadge.up{color:var(--up);border-color:var(--up);background:var(--up-soft)}
+  .obadge.down{color:var(--down);border-color:var(--down);background:var(--down-soft)}
+  .obadge.flat{color:var(--flat);border-color:var(--flat);background:var(--flat-soft)}
+  .obadge.up .r,.obadge.down .r,.obadge.flat .r{color:inherit;opacity:.8}
+  .opcard .rc-p{max-width:58%;white-space:normal}
+  .opcard .opb{display:inline-block;font-size:12px;font-weight:800;line-height:1.35;
+    border-radius:8px;padding:4px 9px;border:1px solid var(--line);background:var(--card)}
+  .opcard .opb.up{color:var(--up);border-color:var(--up);background:var(--up-soft)}
+  .opcard .opb.down{color:var(--down);border-color:var(--down);background:var(--down-soft)}
+  .opcard .opb.flat{color:var(--flat);border-color:var(--flat);background:var(--flat-soft)}
+  .opcard .opsub{display:block;font-size:10.5px;color:var(--ink2);font-weight:700;margin-top:4px;line-height:1.4}
+  .opcard .detail{font-size:12.5px;line-height:1.6}
+  .opnote{margin:10px 0 0;font-size:11px}
+
 </style>
 </head>
 <body>
@@ -413,6 +464,30 @@
   </div>
   <div class="kpis" id="hero"></div>
 
+  <!-- 🎬 이번 주 시황 브리핑 영상 — 인쇄에서는 .no-print 로 숨긴다 -->
+  <div class="card videocard no-print" id="briefcard">
+    <div class="vcard-v">
+      <video id="briefVideo" controls playsinline preload="metadata" poster="https://youngwon1066-max.github.io/Sung/platts-an/videos/poster-2026-12-16.png" src="https://youngwon1066-max.github.io/Sung/platts-an/videos/briefing-2026-12-16.mp4" style="width:100%;max-width:320px;aspect-ratio:9/16;border-radius:14px;background:#071426"></video>
+    </div>
+    <div class="vcard-c">
+      <div class="vcard-head">
+        <h2>🎬 12월 3주차 AN 시황 브리핑 영상</h2>
+        <span class="vcard-len">1분 12초</span>
+      </div>
+      <p class="vcard-meta">2026-12-15 평가 기준 · 세로형 9:16(1080×1920) · 음성 해설 포함 · 소리 켜고 보세요</p>
+      <ul class="vcard-list">
+        <li><b>오프닝</b> — 이번 주 한 줄 요약과 4대 권역 등락률</li>
+        <li><b>4대 권역 비교표</b> — 가격·변동폭·등락률을 한 화면에</li>
+        <li><b>권역별 분석</b> — 아시아 · 인도·남아시아 · 유럽 · 미국 (전주 대비와 배경 한 줄씩)</li>
+        <li><b>4주 누적 정리</b> — 11.24 → 12.15 권역별 누적 등락</li>
+      </ul>
+      <div class="vcard-act">
+        <a class="dlbtn" href="https://youngwon1066-max.github.io/Sung/platts-an/videos/briefing-2026-12-16.mp4" download="Platts_AN_Briefing_2026-12-16.mp4">⬇︎ MP4 다운로드</a>
+        <span class="vcard-note">휴대폰에서는 영상 오른쪽 아래 <b>전체 화면</b>으로 크게 볼 수 있습니다.</span>
+      </div>
+    </div>
+  </div>
+
   <div class="card trendcard">
     <div class="cardhead">
       <h2>가격 추이</h2>
@@ -439,6 +514,164 @@
   </nav>
 
   <main id="main"></main>
+
+  <!-- 🔮 다음 주(12월 4주차) 시황 전망 — 12.15 평가 8개 Key Page 원문 사실 + 6주 시계열 근거 -->
+  <section class="week" id="outlook">
+    <div class="wkhead">
+      <div style="flex:1 1 100%">
+        <div><span class="wk-label">🔮 다음 주(12월 4주차) 시황 전망</span><span class="wk-dates">12.15 평가 · 6주 시계열 11.10 → 12.15 · Key Page 8종</span></div>
+        <div class="wk-rep">방향 배지는 이번 주 원문 사실과 최근 6주 흐름을 근거로 한 전망입니다.</div>
+      </div>
+    </div>
+
+    <div class="obadges">
+      <span class="obadge down"><span class="r">🌏 아시아</span>약보합 지속</span>
+      <span class="obadge down"><span class="r">🇮🇳 인도·남아시아</span>약보합 · 조정 경계</span>
+      <span class="obadge up"><span class="r">🇪🇺 유럽</span>강보합 · 공급 타이트</span>
+      <span class="obadge flat"><span class="r">🇺🇸 미국</span>수출 강보합 / 내수 보합</span>
+    </div>
+
+    <div class="regiongrid">
+      <article class="rc opcard" data-g="asia">
+        <div class="rc-head">
+          <div>
+            <div class="rc-t"><span class="em">🌏</span>아시아</div>
+            <span class="rc-tn">CFR FE 아시아 · PHAOO00</span>
+          </div>
+          <div class="rc-p">
+            <span class="opb down">약보합 지속 예상</span>
+            <span class="opsub">하단 지지 변수 혼재</span>
+          </div>
+        </div>
+        <div class="rc-body">
+          <p class="lab">핵심 근거</p>
+          <ul class="detail">
+            <li><b>원료 약세</b> — 프로필렌 CFR 중국 <b>$1,180</b>(−$20). 유가 하락과 중국 국내 공급 증가로 ACN 원가의 하방이 열린 상태입니다.</li>
+            <li><b>물량·수요</b> — 중국 생산자가 수출을 하지 않고 아크릴섬유·ABS 수요가 매우 약한 데다 연말 비수까지 겹쳐 매수 의향이 얇습니다.</li>
+            <li><b>실물 확인</b> — 한국 11월 ACN 수출 <b>13,259t</b>(−53.5% MoM)으로 두 달 연속 증가 뒤 감소, 수요 축소가 실물로 확인됐습니다.</li>
+            <li><b>가격 흐름</b> — CFR FE 아시아 5주 연속 하락(<b>$1,570</b>, −$55)으로 주간 낙폭 $50 안팎이 이어지고 있습니다.</li>
+          </ul>
+          <p class="lab mt">체크 포인트</p>
+          <ul class="detail">
+            <li>저장석화 자싱 13만t/년 라인의 재가동 시점 — 크래커 문제로 <b>일정 없이 연기</b>된 상태라, 확정되면 공급 축소가 하단을 지지합니다.</li>
+            <li>중국 내수 <b>10,500~10,600위안</b> 보합이 유지되는지(내수까지 내리면 수출 압력이 커집니다).</li>
+            <li>시노펙 안칭 21만t/년 12월 22일 재가동 등 신규 공급이 다시 늘어나는지.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="rc opcard" data-g="india">
+        <div class="rc-head">
+          <div>
+            <div class="rc-t"><span class="em">🇮🇳</span>인도·남아시아</div>
+            <span class="rc-tn">ACN CFR 남아시아 · AAWWA00</span>
+          </div>
+          <div class="rc-p">
+            <span class="opb down">약보합 · 추가 조정 경계</span>
+            <span class="opsub">바이어 $1,500 관망</span>
+          </div>
+        </div>
+        <div class="rc-body">
+          <p class="lab">핵심 근거</p>
+          <ul class="detail">
+            <li><b>기준점 하향</b> — 중국 FOB <b>$1,445</b>(−$50) 급락이 인접 시장의 약세 앵커로 작용하고 있습니다.</li>
+            <li><b>매수 관망</b> — 바이어들이 아크릴섬유 다운스트림 개선이 <b>1월 중순 $1,500</b> 수준에서야 나타날 것으로 보고 기다리는 중입니다.</li>
+            <li><b>호가 균열</b> — CFR 남아시아 <b>$1,600</b>(−$50)에 한 셀러는 <b>$1,550</b> 공급 가능성을 언급해 시세보다 크게 낮은 수준이 나왔습니다.</li>
+            <li><b>원료 동반 약세</b> — 아세톤 CFR 인도 <b>$1,150</b>(−$40), 페놀 <b>$1,155</b>(−$40).</li>
+          </ul>
+          <p class="lab mt">체크 포인트</p>
+          <ul class="detail">
+            <li>$1,500 근접 시 실제 매수 전환(문의 → 계약)이 나오는지, 그 아래로 추가 조정이 열리는지.</li>
+            <li>12월 말 선적 극동산 풀관세 오퍼 <b>$1,650</b>이 성사되는지(성사되면 하단 확인 신호).</li>
+            <li>중국이 수출을 재개할 경우 인도향 공급 압박이 커지는지.</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="rc opcard" data-g="eu">
+        <div class="rc-head">
+          <div>
+            <div class="rc-t"><span class="em">🇪🇺</span>유럽</div>
+            <span class="rc-tn">ACN CIF ARA · PHASO04</span>
+          </div>
+          <div class="rc-p">
+            <span class="opb up">강보합 · 공급 타이트</span>
+            <span class="opsub">계약 문의 확대</span>
+          </div>
+        </div>
+        <div class="rc-body">
+          <p class="lab">핵심 근거</p>
+          <ul class="detail">
+            <li><b>공급 제약</b> — 가동률을 낮춘 셀러가 고객 요구를 다 맞추지 못하고, 북서유럽 운송 지연으로 "선적은 최대 3개월 전에 확약"해야 하는 상황입니다.</li>
+            <li><b>계약 수요</b> — 연말 재고 축소로 스팟은 부진하지만 12월·1월 <b>계약 물량 확대 요청</b>이 여러 건 들어왔습니다.</li>
+            <li><b>원가 상승</b> — 암모니아 CFR NWE <b>$850/mt</b>(+$105, <b>+14.1% MoM</b>)가 상방 압력. 다만 12월 프로필렌 계약 <b>€110</b> 하락이 일부 상쇄합니다.</li>
+            <li><b>가격 흐름</b> — CIF ARA <b>$2,000</b>(+$10)로 6주 박스(1,990~2,010) 상단을 다시 시험했습니다.</li>
+          </ul>
+          <p class="lab mt">체크 포인트</p>
+          <ul class="detail">
+            <li>계약 물량 확대 요청이 실제 계약으로 이어지는지(스팟보다 계약이 먼저 움직이는 국면).</li>
+            <li>재고를 채우기 위한 12월 말 가동률 상향이 공급 타이트를 풀어놓는지.</li>
+            <li>운송 지연·물류비 정상화 시점(중국산은 리드타임 약 80일로 당장 영향은 제한적).</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="rc opcard" data-g="us">
+        <div class="rc-head">
+          <div>
+            <div class="rc-t"><span class="em">🇺🇸</span>미국</div>
+            <span class="rc-tn">FOB USG 수출 · 내수 DAP</span>
+          </div>
+          <div class="rc-p">
+            <span class="opb up">수출 강보합</span>
+            <span class="opsub">내수 보합권</span>
+          </div>
+        </div>
+        <div class="rc-body">
+          <p class="lab">핵심 근거</p>
+          <ul class="detail">
+            <li><b>공급사 제약</b> — 공급사 한 곳이 제약을 겪으며 시장 공급이 줄어 현지 바이어 스팟 문의가 오히려 늘었습니다(수출 <b>$1,690</b>, +$10).</li>
+            <li><b>내수 포뮬러</b> — 11월 CGP <b>44.50 cts/lb</b>·암모니아 <b>$690/mt</b> 기준으로 내수 계약 <b>74.50 cts/lb</b> 보합, 새 지표가 나올 때까지 유지됩니다.</li>
+            <li><b>원료비</b> — 참가자는 "원료비 상승으로 추가 인상 가능"을 언급했고, 수요는 계절 수준에서 안정적입니다.</li>
+          </ul>
+          <p class="lab mt">체크 포인트</p>
+          <ul class="detail">
+            <li>1월 CGP·암모니아 신규 지표 발표 — 포뮬러가 어느 방향으로 조정되는지.</li>
+            <li>INEOS 그린레이크 정기보수 종료 뒤 공급이 정상화되는지.</li>
+            <li>연말 비수를 지나 수출 스팟 문의가 계속 유지되는지(유지되면 인상 여지).</li>
+          </ul>
+        </div>
+      </article>
+    </div>
+
+    <p class="hint opnote">근거: 2026-12-15 평가 8개 Key Page 원문(PCA0177·0941·3025·2825·0175·1175·0176·1504)과 11.10 → 12.15 6주 시계열. 방향 배지는 전망이며 다음 주 실제 평가와 다를 수 있습니다.</p>
+  </section>
+
+  <script>
+  /* 영상 카드: GitHub Pages 절대 주소가 막히는 곳(피클 미니앱 등)에서는
+     같은 폴더에 함께 올린 영상·포스터로 자동 전환한다. */
+  (function () {
+    var v = document.getElementById("briefVideo");
+    if (!v) return;
+    var ABS_PNG = "https://youngwon1066-max.github.io/Sung/platts-an/videos/poster-2026-12-16.png";
+    var LOC_MP4 = "videos/briefing-2026-12-16.mp4";
+    var LOC_PNG = "videos/poster-2026-12-16.png";
+    var swapped = false;
+    function toLocal() {
+      if (swapped) return;
+      swapped = true;
+      if (v.getAttribute("poster") === ABS_PNG) v.setAttribute("poster", LOC_PNG);
+      v.setAttribute("src", LOC_MP4);
+      try { v.load(); } catch (e) {}
+    }
+    v.addEventListener("error", toLocal);
+    var probe = new Image();
+    probe.onerror = function () {
+      if (v.getAttribute("poster") === ABS_PNG) v.setAttribute("poster", LOC_PNG);
+    };
+    probe.src = ABS_PNG;
+  })();
+  </script>
 
   <div id="comparewrap"></div>
 
