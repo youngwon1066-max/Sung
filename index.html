@@ -608,6 +608,10 @@
     .port-marker-dest .dest-name {
       color: #f87171;
       font-weight: 800;
+      max-width: 44vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .port-marker-dest .dest-badge {
       background: #dc2626;
@@ -617,6 +621,10 @@
       font-size: 10px;
       font-weight: 800;
       margin-left: 2px;
+      max-width: 34vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     /* 지도 하단 간결 버튼 바 */
@@ -1211,8 +1219,8 @@
   <!-- 오프라인·네트워크 실패 시에만 쓰는 data/fleet.json 내장 사본 (tools/sync_fallback.py 가 자동 동기화) -->
   <script type="application/json" id="fleetFallbackData">
 {
-  "updatedAt": "2026-12-17T08:08:00+09:00",
-  "updatedBy": "scheduled-action:yu-lan",
+  "updatedAt": "2026-12-17T10:44:00+09:00",
+  "updatedBy": "assistant",
   "fleet": [
     {
       "id": "du-juan",
@@ -2392,7 +2400,7 @@
       "speed": 12.9,
       "course": "황해 한국 EEZ 진입 · 울산으로 남동진 중 (12.9kn, 침로 130°)",
       "draught": "4.3m (울산 항해 중)",
-      "cargo": "AN 2,500 MT (5% MOLCO · 3,496 DWT 케미컬 탱커, 거영해운 · Laycan 1/15~20)",
+      "cargo": "AN 2,500 MT (5% MOLCO · 3,496 DWT 케미컬 탱커, 거영해운 · CP 2026-12-10 · Laycan 1/15~20)",
       "observedAt": "2026-12-17T05:42:00+09:00",
       "origin": {
         "name": "중국 옌타이(Yantai) 외항",
@@ -2401,15 +2409,15 @@
         "time": "12/6 18:36 도착·대기"
       },
       "dest": {
-        "name": "울산(Ulsan) → 마이랴오 → 여수(1/19~20)",
+        "name": "울산(12/18) → 마이랴오(1/16~17) → 여수(1/21)",
         "lat": 35.55,
         "lon": 129.37,
-        "eta": "12-18 09:30 울산 도착 예정 → 2027-01-15~16 마이랴오 선적 → 01-19~20 여수 양하",
-        "etaShort": "12/18 울산 ETA"
+        "eta": "12-18 17:30 울산 ETA → 요코하마(12/22) → 미즈시마(12/24) → 톈진(12/28~29) → 옌타이(12/30~31) → 평택(1/1~2) → 옌타이(1/3~4) → 평택(1/5~6) → 미즈시마(1/9~10) → 타이중(1/14~15) → 마이랴오 선적(1/16~17) → 여수 양하(1/21)",
+        "etaShort": "12/18 17:30 울산 · 1/21 여수"
       },
-      "pilotRule": "12/16 17:28 옌타이 출항 → 울산(12/18 09:30) → 1/15~16 마이랴오 AN 2,500 MT 선적 → 1/19~20 여수 양하 (Laycan 1/15~20, Laytime 64h FAP SHINC, Demurrage $7,000/일)",
+      "pilotRule": "12/18 17:30 울산 → 요코하마(12/22) → 미즈시마(12/24) → 톈진(12/28~29) → 옌타이(12/30~31) → 평택(1/1~2) → 옌타이(1/3~4) → 평택(1/5~6) → 미즈시마(1/9~10) → 타이중(1/14~15) → 마이랴오(1/16~17) AN 2,500 MT 선적 → 여수 양하(1/21) (Laycan 1/15~20, Laytime 64h FAP SHINC, Demurrage $7,000/일)",
       "yeosuInbound": true,
-      "yeosuPlan": "<b>[울산으로 항해 중]</b> 12/16 17:28 옌타이를 출항해 황해 한국 EEZ를 지나 울산으로 향하고 있습니다(12.9kn, 울산 ETA 12/18 09:30). 이어 <b>2027년 1월 15~16일 대만 마이랴오(Mailiao)에서 AN 2,500 MT 선적</b> 후 <b>1월 19~20일 여수 입항·양하</b> 예정입니다. (화주: 롯데케미칼 / 선주: 거영해운)",
+      "yeosuPlan": "<b>[전체 운항 일정 확정 반영]</b> 12/16 17:28 옌타이 출항 후 <b>12/18 17:30 울산</b> 도착을 시작으로 아래 순서로 기항한 뒤, <b>2027년 1월 16~17일 대만 마이랴오에서 AN 2,500 MT 선적</b>, <b>1월 21일 여수 입항·양하</b> 예정입니다.<br>· 12/18 17:30 울산(ULSAN)<br>· 12/22 요코하마(YOKOHAMA)<br>· 12/24 미즈시마(MIZUSHIMA)<br>· 12/28~29 톈진(TIANJIN)<br>· 12/30~31 옌타이(YANTAI)<br>· 1/1~2 평택(PYEONGTAEK)<br>· 1/3~4 옌타이(YANTAI)<br>· 1/5~6 평택(PYEONGTAEK)<br>· 1/9~10 미즈시마(MIZUSHIMA)<br>· 1/14~15 타이중(TAICHUNG)<br>· <b>1/16~17 마이랴오(MAILIAO) AN 2,500 MT 선적</b><br>· <b>1/21 여수(YOSU) AN 2,500 MT 양하</b><br>(화주: 롯데케미칼 / 선주: 거영해운 / CP 2026-12-10 · Laycan 1/15~20 · Laytime 64h FAP SHINC · Demurrage $7,000/일)",
       "status": "tracking",
       "pastRoute": [
         [
@@ -2476,14 +2484,14 @@
           "text": "흘수는 <span class='highlight-amber'>{draught}</span>이며, 선박 정보는 <b>{cargo}</b>입니다."
         },
         {
-          "tag": "⏱️ 4. 마이랴오·여수 도착 예정일 (ETA)",
+          "tag": "⏱️ 4. 전체 기항 일정 (ETA)",
           "time": "{observedAt} 갱신",
-          "text": "차기 일정은 <span class='highlight-amber'>{eta}</span>입니다."
+          "text": "차기 도착은 <span class='highlight-amber'>{etaShort}</span>입니다. 이후 <b>요코하마 → 미즈시마 → 톈진 → 옌타이 → 평택 → 옌타이 → 평택 → 미즈시마 → 타이중</b> 순으로 기항한 뒤 <b>1/16~17 마이랴오 선적 → 1/21 여수 양하</b> 예정입니다. 전체 기항 일정표는 아래 <b>6번 항목</b>에서 확인하실 수 있어요."
         },
         {
           "tag": "⚠️ 5. 선적·여수 접안 및 관제 조건",
           "time": "항만 관제",
-          "text": "<span class='highlight-amber'>{pilotRule}</span> 일정으로 진행 예정입니다. 마이랴오 선적과 여수 입항 전 선석배정표가 나오면 바로 확인해 알려드릴게요!"
+          "text": "현재는 <b>12/18 17:30 울산 도착 전 순항</b> 단계입니다. 마이랴오 선적과 여수 입항 전 선석배정표가 나오면 바로 확인해 알려드릴게요! (Laycan 1/15~20 · Laytime 64h FAP SHINC · Demurrage $7,000/일)"
         }
       ]
     }
@@ -3157,7 +3165,7 @@
 
         const destIcon = L.divIcon({
           className: 'port-marker',
-          html: `<div class="port-marker-dest">🏁 <span class="dest-name">${currentVessel.dest.name}</span> <span class="dest-badge">${currentVessel.dest.eta || '도착'}</span></div>`,
+          html: `<div class="port-marker-dest">🏁 <span class="dest-name">${currentVessel.dest.name}</span> <span class="dest-badge">${currentVessel.dest.etaShort || currentVessel.dest.eta || '도착'}</span></div>`,
           iconAnchor: [30, 20]
         });
         L.marker([dLat, dLon], { icon: destIcon }).addTo(routeLayerGroup);
