@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-17T10:44:00+09:00",
-  "updatedBy": "assistant",
+  "updatedAt": "2026-12-17T14:08:00+09:00",
+  "updatedBy": "scheduled-action:yu-lan",
   "fleet": [
     {
       "id": "du-juan",
@@ -247,7 +247,7 @@
       "course": "12/17 롄윈강(Lianyungang) 부두 계류 지속 · 작업 중 (0.0kn, 선수 218°)",
       "draught": "5.2m (롄윈강 부두 접안)",
       "cargo": "2,000 MT ACN (3,452 DWT, Laycan 12/16~20) · 1차 여수 양하 완료",
-      "observedAt": "2026-12-17T07:07:00+09:00",
+      "observedAt": "2026-12-17T13:53:00+09:00",
       "origin": {
         "name": "대만 마이랴오(Mailiao)",
         "lat": 23.7991,
