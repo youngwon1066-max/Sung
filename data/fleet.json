@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22T10:43:38+09:00",
+  "updatedAt": "2026-12-22T16:42:30+09:00",
   "updatedBy": "scheduled-action:keoyoung-dream-1",
   "fleet": [
     {
@@ -1216,7 +1216,7 @@
       "course": "요코하마항 계류 중 (12/22 10:00 KST 입항 · 10:34 계류 · 다음 기항 미즈시마 12/24)",
       "draught": "5.1m",
       "cargo": "AN 2,500 MT (5% MOLCO · 3,496 DWT 케미컬 탱커, 거영해운 · CP 2026-12-10 · Laycan 1/15~20)",
-      "observedAt": "2026-12-22T10:34:00+09:00",
+      "observedAt": "2026-12-22T16:40:00+09:00",
       "origin": {
         "name": "울산항 (Ulsan)",
         "lat": 35.5171,
