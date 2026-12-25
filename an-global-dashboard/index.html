@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>AN Global Dashboard</title>
+<meta name="description" content="AN(아크릴로니트릴) 글로벌 가동현황·Loss·Capa 대시보드 — 중국 SCI99 · 해외 Platts/ICIS/CMA 기준">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f172a">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F6F7F9">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101114">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="AN 대시보드">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+  :root{
+    --ground:#F6F7F9; --card:#FFFFFF; --fill:#F3F4F6;
+    --text:#111214; --quiet:#6B7078; --faint:#9AA0A8;
+    --key:#000000; --on-key:#FFFFFF;
+    --ok:#166534; --ok-bg:#E8F5EC;
+    --maint:#8A4B06; --maint-bg:#FBEFD9;
+    --down:#B3261E; --down-bg:#FBEAE9;
+    --red:#1E40AF; --red-bg:#E9EFFC;
+    --c-neasia:#0F766E; --c-nam:#2563EB; --c-eu:#7C3AED; --c-sam:#B45309; --c-sea:#BE123C;
+    --chart-bar:#5B8DEF; --chart-line:#C2410C;
+    --grid:#E3E5E8;
+    --heat1:#FFF1CC; --heat1t:#4A3200;
+    --heat2:#FCD98C; --heat2t:#3F2700;
+    --heat3:#F2A64C; --heat3t:#331B00;
+    --heat4:#C2410C; --heat4t:#FFFFFF;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --ground:#101114; --card:#1B1D22; --fill:rgb(255 255 255 / .07);
+      --text:#F4F5F7; --quiet:#B6BAC4; --faint:#7E8490;
+      --key:#F4F5F7; --on-key:#111214;
+      --ok:#6FDD9A; --ok-bg:rgb(111 221 154 / .14);
+      --maint:#F3B45C; --maint-bg:rgb(243 180 92 / .16);
+      --down:#FF9292; --down-bg:rgb(255 146 146 / .16);
+      --red:#8CB4FF; --red-bg:rgb(140 180 255 / .16);
+      --c-neasia:#4FD1C5; --c-nam:#7AA7FF; --c-eu:#B69CFF; --c-sam:#F3B45C; --c-sea:#FF8FA3;
+      --chart-bar:#5B8DEF; --chart-line:#F3A15C;
+      --grid:rgb(255 255 255 / .10);
+      --heat1:rgb(243 180 92 / .20); --heat1t:#F4E2C2;
+      --heat2:rgb(243 160 70 / .38); --heat2t:#FFEFD9;
+      --heat3:rgb(240 130 50 / .58); --heat3t:#FFFFFF;
+      --heat4:rgb(200 70 30 / .82); --heat4t:#FFFFFF;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--ground);color:var(--text);
+    font-family:Pretendard,system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+    font-variant-numeric:tabular-nums;word-break:keep-all;overflow-wrap:break-word;
+    -webkit-tap-highlight-color:transparent;font-size:14.5px;line-height:1.45;
+  }
+  button,input{font:inherit;color:inherit}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 14px 40px;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+  header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px 16px;flex-wrap:wrap;padding:20px 0 4px}
+  h1{margin:0;font-size:24px;line-height:1.15;letter-spacing:-.02em;font-weight:800;text-wrap:balance}
+  .headline{flex:1 1 230px;min-width:0}
+  .sub{margin:8px 0 0;font-size:12.5px;color:var(--quiet);line-height:1.5}
+  .sub b{color:var(--text);font-weight:700}
+  .sheetlink{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;background:var(--card);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap;flex:0 0 auto;transition:transform .12s ease-out}
+  .sheetlink:active{transform:scale(.97)}
+
+  .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:12px 0 2px}
+  @media (min-width:720px){.tabs{grid-template-columns:repeat(6,minmax(0,1fr))}}
+  .tab{appearance:none;border:0;min-height:44px;padding:0 4px;border-radius:999px;background:var(--fill);color:var(--quiet);font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;transition:transform .12s ease-out}
+  .tab:active{transform:scale(.97)}
+  .tab[aria-selected="true"]{background:var(--key);color:var(--on-key)}
+
+  .panel{display:flex;flex-direction:column;gap:12px;padding-top:12px;min-width:0}
+  .panel[hidden]{display:none}
+  .card{background:var(--card);border-radius:20px;padding:16px;min-width:0}
+  .cardhead{display:flex;align-items:center;justify-content:space-between;gap:6px 12px;flex-wrap:wrap;margin-bottom:10px}
+  h3{margin:0;font-size:15.5px;font-weight:800;letter-spacing:-.01em;line-height:1.35}
+  h3 .cap{font-size:12.5px;font-weight:600;margin-left:3px}
+  .cap{margin:0;font-size:12.5px;color:var(--quiet);line-height:1.5}
+  .note{margin-top:10px}
+
+  .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  @media (min-width:860px){.kpis{grid-template-columns:repeat(5,minmax(0,1fr))}}
+  .kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  @media (min-width:860px){.kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  .kpi{background:var(--card);border-radius:20px;padding:14px 15px 13px;min-width:0;display:flex;flex-direction:column;gap:3px}
+  .kpi.hero{grid-column:1/-1}
+  @media (min-width:860px){.kpi.hero{grid-column:auto}}
+  .klabel{font-size:12.5px;color:var(--quiet);line-height:1.35}
+  .kval{font-size:27px;font-weight:800;line-height:1.12;letter-spacing:-.02em}
+  .kpi.hero .kval{font-size:34px}
+  .kpis.k4 .kval{font-size:24px}
+  .kunit{font-size:.58em;font-weight:700;color:var(--quiet);margin-left:3px;letter-spacing:0}
+  .ksub{font-size:12.5px;color:var(--quiet);line-height:1.42}
+
+  .seg{display:inline-flex;gap:2px;background:var(--fill);border-radius:999px;padding:3px;max-width:100%;flex-wrap:wrap}
+  .seg button{appearance:none;border:0;background:transparent;min-height:44px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:700;color:var(--quiet);cursor:pointer;white-space:nowrap;transition:transform .12s ease-out}
+  .seg button:active{transform:scale(.97)}
+  .seg button[aria-pressed="true"]{background:var(--key);color:var(--on-key)}
+
+  .legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--quiet);margin:0 0 4px}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .legend b{color:var(--text);font-weight:700}
+  .swbar{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--chart-bar)}
+  .swline{display:inline-block;width:14px;height:3px;border-radius:2px;background:currentColor}
+  .chart{max-width:460px;margin:0 auto}
+  .chart svg{display:block;width:100%;height:auto}
+  .chart text{font-family:inherit}
+  .xt{fill:var(--quiet);font-size:10px;font-weight:600}
+  .yt{fill:var(--quiet);font-size:8.5px;font-weight:600}
+  .gline{stroke:var(--grid);stroke-width:1}
+  .base{stroke-width:1.3}
+  .bar{fill:var(--chart-bar)}
+  .rateLine{fill:none;stroke:var(--chart-line);stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+  .rateDot{fill:var(--card);stroke:var(--chart-line);stroke-width:2}
+
+  .mgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+  @media (min-width:720px){.mgrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+  .mgrid.mgrid7{grid-template-columns:repeat(2,minmax(0,1fr))}
+  @media (min-width:560px){.mgrid.mgrid7{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  @media (min-width:860px){.mgrid.mgrid7{grid-template-columns:repeat(7,minmax(0,1fr))}}
+  .mcell{background:var(--fill);border-radius:12px;padding:7px 9px 8px;min-width:0}
+  .mmonth{font-size:11.5px;color:var(--quiet);font-weight:600}
+  .mloss{font-size:15px;font-weight:800;line-height:1.3}
+  .mrate{font-size:11.5px;color:var(--quiet)}
+  .track{height:8px;border-radius:999px;background:var(--fill);overflow:hidden}
+  .track i{display:block;height:100%;border-radius:999px}
+  .mcell .track{background:var(--card);height:5px;margin-top:6px}
+
+  .share{display:flex;flex-direction:column;gap:12px}
+  .srow{display:flex;flex-direction:column;gap:5px;min-width:0}
+  .stop{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .sname{font-size:13.5px;font-weight:700}
+  .sval{font-size:12.5px;color:var(--quiet);white-space:nowrap}
+  .sval b{color:var(--text);font-weight:700}
+
+  .list{display:flex;flex-direction:column;gap:14px}
+  .item{min-width:0}
+  .itop{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .iname{font-size:14.5px;font-weight:700;min-width:0;line-height:1.4}
+  .idate{font-size:12.5px;color:var(--quiet);flex:0 0 auto}
+  .imeta{font-size:12.5px;color:var(--quiet);margin-top:2px}
+  .irm{font-size:13px;margin-top:3px}
+  .icoord{font-size:12px;color:var(--quiet);margin-top:1px}
+  .icapa{font-size:14.5px;font-weight:800;white-space:nowrap}
+  .proc{display:inline-block;font-size:11px;font-weight:700;color:var(--quiet);background:var(--fill);border-radius:999px;padding:2px 7px;vertical-align:1px;margin-left:2px;line-height:1.35}
+  .badge{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;padding:3px 8px;border-radius:999px;line-height:1.25;white-space:nowrap;vertical-align:1.5px;margin-left:4px}
+  .badge i{display:block;width:6px;height:6px;border-radius:50%;background:currentColor}
+  .badge.ok{color:var(--ok);background:var(--ok-bg)}
+  .badge.maint{color:var(--maint);background:var(--maint-bg)}
+  .badge.down{color:var(--down);background:var(--down-bg)}
+  .badge.red{color:var(--red);background:var(--red-bg)}
+
+  .filters{display:flex;flex-direction:column;gap:6px}
+  .frow{display:flex;align-items:center;gap:8px;min-width:0}
+  .flabel{flex:0 0 30px;font-size:12px;color:var(--quiet);font-weight:600}
+  .chips{display:flex;gap:6px;overflow-x:auto;min-width:0;flex:1;padding:2px 0;scrollbar-width:none;-ms-overflow-style:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{appearance:none;border:0;flex:0 0 auto;min-height:44px;padding:0 12px;border-radius:999px;background:var(--fill);font-size:12.5px;font-weight:700;color:var(--quiet);cursor:pointer;white-space:nowrap;transition:transform .12s ease-out}
+  .chip:active{transform:scale(.97)}
+  .chip[aria-pressed="true"]{background:var(--key);color:var(--on-key)}
+  .chip small{font-weight:600;font-size:11.5px;margin-left:3px;opacity:.78}
+
+  .search{display:flex;align-items:center;background:var(--fill);border-radius:12px;padding:0 12px;min-height:44px}
+  .search:focus-within{box-shadow:0 0 0 2px var(--key)}
+  .search input{flex:1;min-width:0;border:0;background:transparent;outline:none;font-size:14px;padding:10px 0;appearance:none;-webkit-appearance:none}
+  .search input::placeholder{color:var(--faint)}
+  .count{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--quiet)}
+  .btn{appearance:none;border:0;min-height:44px;padding:0 16px;border-radius:999px;background:var(--fill);font-size:13px;font-weight:700;cursor:pointer;transition:transform .12s ease-out}
+  .btn:active{transform:scale(.97)}
+  .btn.primary{background:var(--key);color:var(--on-key)}
+  .btn.reset{font-size:12.5px;padding:0 12px}
+
+  .tscroll{overflow-x:auto;min-width:0;-webkit-overflow-scrolling:touch}
+  table{border-collapse:separate;border-spacing:3px 2px;font-size:12.5px;width:max-content;min-width:100%}
+  th,td{padding:6px 7px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  thead th{font-weight:700;color:var(--quiet);font-size:11.5px;vertical-align:bottom}
+  .sumtable td{color:var(--text)}
+  .sumtable td.strong{font-weight:700}
+  .sumtable .tot{font-weight:700}
+  .sumtable tr.grp th,.sumtable tr.grp td{padding-top:14px}
+  th.lab,td.lab{text-align:left;position:sticky;left:0;background:var(--card);z-index:2}
+  thead th.lab{z-index:3}
+  .sumtable th.lab{font-size:12.5px;color:var(--text);font-weight:700;padding-right:10px}
+  .sumtable th.tot,.sumtable td.tot{padding-left:10px}
+
+  .heatlegend{display:flex;gap:5px;flex-wrap:wrap;font-size:11.5px;font-weight:700;margin-top:2px}
+  .hl{padding:3px 7px;border-radius:7px}
+  .hl.h1{background:var(--heat1);color:var(--heat1t)}
+  .hl.h2{background:var(--heat2);color:var(--heat2t)}
+  .hl.h3{background:var(--heat3);color:var(--heat3t)}
+  .hl.h4{background:var(--heat4);color:var(--heat4t)}
+  .heattable{border-spacing:2px}
+  .heattable th.lab{font-weight:700;font-size:12.5px;padding-right:8px;min-width:128px;white-space:normal}
+  .hname{display:block;line-height:1.3}
+  .hmeta{display:block;font-weight:600;font-size:11px;color:var(--quiet);line-height:1.3}
+  .heattable thead th{text-align:center;font-size:11px}
+  .heattable thead th.lab{text-align:left}
+  td.hc{text-align:center;font-size:11.5px;font-weight:700;padding:0;width:32px;height:30px;border-radius:7px}
+  td.heat.h0{color:var(--faint)}
+  td.heat.h1{background:var(--heat1);color:var(--heat1t)}
+  td.heat.h2{background:var(--heat2);color:var(--heat2t)}
+  td.heat.h3{background:var(--heat3);color:var(--heat3t)}
+  td.heat.h4{background:var(--heat4);color:var(--heat4t)}
+  td.heat.htotal{width:44px;font-weight:800;color:var(--text)}
+
+  .ytable thead th{min-width:44px}
+  .ytable th.lab{font-weight:700;font-size:12.5px;color:var(--text);padding-right:10px}
+  .ytable .tot,.ytable th.tot{font-weight:700;padding-left:10px}
+  .yrank{display:inline-block;min-width:18px;color:var(--quiet);font-weight:600;font-size:11.5px}
+
+  details.card > summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+  details.card > summary::-webkit-details-marker{display:none}
+  details.card > summary .stitle{font-size:15.5px;font-weight:800}
+  .chev{display:inline-block;width:20px;text-align:center;font-size:17px;line-height:1;font-weight:600;color:var(--quiet)}
+  details.card[open] > summary .chev::before{content:"−"}
+  details.card:not([open]) > summary .chev::before{content:"+"}
+  .sgroup + .sgroup{margin-top:16px}
+  .sghead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+  .sgname{font-size:13.5px;font-weight:800}
+  .stable th,.stable td{text-align:left;padding:5px 8px}
+  .stable td:last-child,.stable th:last-child{text-align:right}
+  .stable thead th{font-size:11.5px}
+  .stable tr td:first-child{font-weight:600}
+  footer{margin-top:18px;font-size:11.5px;color:var(--quiet);line-height:1.6}
+
+  /* ---- 홈 화면 앱 설치 배너 (화면 전용 · 인쇄 시 숨김) ---- */
+  .installbar{display:none;align-items:center;justify-content:space-between;gap:10px;
+    background:var(--card);border:1px solid var(--grid);border-radius:14px;
+    padding:9px 11px;margin:10px 0 0}
+  .installbar.on{display:flex}
+  .installbar-l{display:flex;align-items:center;gap:9px;min-width:0}
+  .installbar-icon{width:36px;height:36px;border-radius:9px;flex:0 0 auto;display:block}
+  .installbar-t{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .installbar-t b{font-size:13px;font-weight:800;color:var(--text);line-height:1.3}
+  .installbar-t span{font-size:11.5px;color:var(--quiet);line-height:1.35;overflow-wrap:anywhere}
+  .installbar-a{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+  .installbtn{appearance:none;font:inherit;font-size:12px;font-weight:800;line-height:1.2;
+    color:var(--on-key);background:var(--key);border:1px solid var(--key);border-radius:10px;
+    padding:7px 11px;cursor:pointer;white-space:nowrap}
+  .installbtn:active{transform:translateY(1px)}
+  .installclose{appearance:none;background:transparent;border:0;color:var(--quiet);
+    font-size:14px;line-height:1;padding:5px 3px;cursor:pointer}
+  @media print{.installbar,.installbar.on{display:none !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="headline">
+      <h1>AN Global Dashboard</h1>
+      <p class="sub">최종 갱신 <b>2026-12-25</b> · 중국 SCI99 제48기 · 해외 Platts/ICIS/CMA 기준</p>
+    </div>
+    <a class="sheetlink" href="https://docs.google.com/spreadsheets/d/1vp0XdMM2AUbZtY-r3g3jHzJephCBANRfezjTYYipS7I/edit" target="_blank" rel="noopener">시트 원본 열기</a>
+  </header>
+
+  <!-- 홈 화면 앱 설치 배너: beforeinstallprompt 를 받았을 때만 표시 (standalone·설치 후 숨김) -->
+  <div class="installbar" id="installbar">
+    <div class="installbar-l">
+      <img class="installbar-icon" src="icon-192.png" alt="AN Global Dashboard 앱 아이콘">
+      <div class="installbar-t">
+        <b>AN Global Dashboard 앱으로 설치</b>
+        <span>홈 화면에 추가하면 앱처럼 열려요</span>
+      </div>
+    </div>
+    <div class="installbar-a">
+      <button type="button" class="installbtn" id="installbtn">📲 앱 설치</button>
+      <button type="button" class="installclose" id="installclose" aria-label="설치 배너 닫기">✕</button>
+    </div>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="시트 선택">
+    <button type="button" class="tab" role="tab" data-tab="summary" aria-selected="true">요약</button>
+    <button type="button" class="tab" role="tab" data-tab="ops" aria-selected="false">가동현황</button>
+    <button type="button" class="tab" role="tab" data-tab="monthly" aria-selected="false">월별 Loss</button>
+    <button type="button" class="tab" role="tab" data-tab="plant" aria-selected="false">플랜트</button>
+    <button type="button" class="tab" role="tab" data-tab="yearly" aria-selected="false">연도별 Capa</button>
+    <button type="button" class="tab" role="tab" data-tab="schedule" aria-selected="false">스케줄</button>
+  </nav>
+
+  <main>
+    <section class="panel" id="panel-summary" data-panel="summary" role="tabpanel" aria-label="요약">
+      <div class="kpis" id="kpis"></div>
+      <section class="card">
+        <div class="cardhead">
+          <h3>2026년 월별 Loss</h3>
+          <div class="seg" id="lossSeg" role="group" aria-label="권역 선택">
+            <button type="button" data-series="global" aria-pressed="true">Global</button>
+            <button type="button" data-series="neAsia" aria-pressed="false">NE Asia</button>
+          </div>
+        </div>
+        <div class="legend" id="lossLegend"></div>
+        <div class="chart" id="lossChart"></div>
+        <div class="mgrid" id="lossMonths"></div>
+      </section>
+      <section class="card">
+        <div class="cardhead"><h3>권역별 Capa 비중</h3><span class="cap" id="regionTotal"></span></div>
+        <div class="share" id="regionShare"></div>
+      </section>
+      <section class="card">
+        <div class="cardhead"><h3>최근 가동 변동 TOP 10</h3><span class="cap">Operation_AN · 최신순</span></div>
+        <div class="list" id="recentList"></div>
+      </section>
+    </section>
+
+    <section class="panel" id="panel-ops" data-panel="ops" role="tabpanel" aria-label="가동현황" hidden>
+      <div class="card">
+        <div class="cardhead"><h3>가동현황<span class="cap">Operation_AN · 130건</span></h3></div>
+        <div class="filters">
+          <div class="frow"><span class="flabel">지역</span><div class="chips" id="opRegion"></div></div>
+          <div class="frow"><span class="flabel">국가</span><div class="chips" id="opCountry"></div></div>
+          <div class="frow"><span class="flabel">상태</span><div class="chips" id="opStatus"></div></div>
+        </div>
+        <div class="search" style="margin-top:10px">
+          <input id="opQ" type="search" inputmode="search" autocomplete="off" placeholder="업체·라인·비고 검색" aria-label="업체·라인·비고 검색">
+        </div>
+        <div class="count" id="opCount" style="margin-top:10px"></div>
+        <div class="list" id="opList" style="margin-top:12px"></div>
+        <div id="opMore" style="margin-top:14px"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-monthly" data-panel="monthly" role="tabpanel" aria-label="월별 Loss" hidden>
+      <section class="card">
+        <div class="cardhead"><h3>2026년 월별 Loss 요약</h3><span class="cap">KT · Loss율 %</span></div>
+        <div class="tscroll" id="monthSummary"></div>
+      </section>
+      <section class="card">
+        <div class="cardhead">
+          <h3>라인별 월별 손실일수</h3>
+          <div class="seg" id="lossRowsSeg" role="group" aria-label="라인 범위">
+            <button type="button" data-rows="loss" aria-pressed="true">손실 라인</button>
+            <button type="button" data-rows="all" aria-pressed="false">전체 64라인</button>
+          </div>
+        </div>
+        <div class="heatlegend" aria-hidden="true"><span class="hl h1">1–7일</span><span class="hl h2">8–15일</span><span class="hl h3">16–24일</span><span class="hl h4">25–31일</span></div>
+        <div class="tscroll" id="heatTable" style="margin-top:10px"></div>
+      </section>
+    </section>
+
+    <section class="panel" id="panel-plant" data-panel="plant" role="tabpanel" aria-label="플랜트" hidden>
+      <div class="card">
+        <div class="cardhead">
+          <h3>플랜트</h3>
+          <div class="seg" id="plantSeg" role="group" aria-label="플랜트 보기">
+            <button type="button" data-mode="site" aria-pressed="true">사이트별 37</button>
+            <button type="button" data-mode="line" aria-pressed="false">라인·적용일별 64</button>
+          </div>
+        </div>
+        <div class="filters">
+          <div class="frow"><span class="flabel">권역</span><div class="chips" id="plantRegion"></div></div>
+        </div>
+        <div class="search" style="margin-top:10px">
+          <input id="plantQ" type="search" inputmode="search" autocomplete="off" placeholder="업체·사이트·국가 검색" aria-label="업체·사이트·국가 검색">
+        </div>
+        <div class="count" id="plantCount" style="margin-top:10px"></div>
+        <div class="list" id="plantList" style="margin-top:12px"></div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-yearly" data-panel="yearly" role="tabpanel" aria-label="연도별 Capa" hidden>
+      <section class="card">
+        <div class="cardhead"><h3>연도별 Capa 추이<span class="cap">2020~2032 · KT</span></h3></div>
+        <div class="legend" id="yearlyLegend"></div>
+        <div class="chart" id="yearlyChart"></div>
+        <p class="cap" id="yearlyStat" style="margin-top:8px"></p>
+      </section>
+      <section class="card">
+        <div class="cardhead">
+          <h3>연도별 Capa 랭킹</h3>
+          <div class="seg" id="yearlySeg" role="group" aria-label="랭킹 구분">
+            <button type="button" data-kind="region" aria-pressed="true">권역별</button>
+            <button type="button" data-kind="country" aria-pressed="false">국가별</button>
+            <button type="button" data-kind="company" aria-pressed="false">업체별 랭킹</button>
+          </div>
+        </div>
+        <div class="tscroll" id="yearlyTable"></div>
+        <p class="cap note">단위 KT · 2027~2032년은 2026년과 동일(증설 계획 없음) · 출처: Yearly_Capa_AN</p>
+      </section>
+    </section>
+
+    <section class="panel" id="panel-schedule" data-panel="schedule" role="tabpanel" aria-label="스케줄" hidden>
+      <div class="kpis k4" id="schedKpis"></div>
+      <section class="card">
+        <div class="cardhead"><h3>월별 Loss 요약<span class="cap">2026-02 ~ 2026-08</span></h3></div>
+        <div class="mgrid mgrid7" id="schedMonthly"></div>
+        <p class="cap note">※ Schedule_AN 주차별 셀(2~8월 1W~5W)은 시트에 입력값이 없어 월 합계만 표시합니다.</p>
+      </section>
+      <section class="card">
+        <div class="cardhead"><h3>진행 중 라인<span class="cap">Operation_AN 최신 상태</span></h3></div>
+        <p class="cap" id="liveSummary" style="margin-bottom:12px"></p>
+        <div class="list" id="liveList"></div>
+      </section>
+      <details class="card" id="schedDetails">
+        <summary><span class="stitle">Schedule_AN 라인 목록 <span class="cap">64라인 · 10,021 KT</span></span><span class="chev" aria-hidden="true"></span></summary>
+        <div id="schedLines" style="margin-top:8px"></div>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    원본: AN Global Dashboard (Google Sheets) · 6개 시트 Plant_AN · Operation_AN · Schedule_AN · Capa_AN · Monthly_AN · Yearly_Capa_AN<br>
+    최종 갱신 2026-12-25 · 중국 SCI99 제48기 · 해외 Platts/ICIS/CMA 기준
+  </footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+const D = {"meta":{"title":"AN Global Dashboard","updated":"2026-12-25","basis":"중국 SCI99 제48기 · 해외 Platts/ICIS/CMA 기준","sheetUrl":"https://docs.google.com/spreadsheets/d/1vp0XdMM2AUbZtY-r3g3jHzJephCBANRfezjTYYipS7I/edit"},"plant":[["S. America","Brazil","Acrinor(Unigal)","Camaçari","BP",100,-12.6741,-38.3385],["NE Asia","China","Anqing","Anqing, Anhui","Other",210,30.5241,117.0254],["Europe","Netherland","AnQore","Geleen","Nitto",280,50.9715,5.8236],["NE Asia","Japan","Asahi Kasei","Mizushima1","Other",200,34.4857,133.7638],["N. America","USA","Ascend","Chocolate Bayou","Other",600,29.2155,-95.2105],["NE Asia","China","CNOOC Dongfang","Dongfang, Hainan","Other",200,19.0621,108.6125],["NE Asia","Taiwan","CPDC","Ta-Sheh","BP",230,22.7285,120.3541],["NE Asia","China","Daqing","Daqing, Heilongjiang","Other",160,46.5458,125.1322],["NE Asia","Taiwan","FPC","Mai Liao","BP",280,23.7915,120.1842],["NE Asia","China","Fushun PC","Fushun, Liaoning","Other",92,41.8542,123.8824],["NE Asia","China","Haili","Zibo1, Shandong","Other",130,36.9631,118.0125],["N. America","USA","INEOS Nitriles","Green Lake","BP",545,28.5147,-96.7905],["N. America","USA","INEOS Nitriles","Lima","BP",190,40.7124,-84.1253],["Europe","Germany","INEOS Nitriles","Worringen, Köln","BP",320,51.0664,6.8831],["NE Asia","China","Jilin","Jieyang, Guangdong","Other",130,22.9542,116.2145],["NE Asia","China","Jilin","Jilin, Jilin","Other",712,43.9142,126.5125],["NE Asia","China","Lanzhou","Lanzhou, Gansu","Other",32,36.1245,103.6214],["NE Asia","China","Liaoning Kingfa","Panjin, Liaoning","Other",260,40.8724,121.9542],["NE Asia","China","Lihuayi","Dongying1, Shandong","Other",260,37.7942,118.4214],["Europe","Russia","Lukoil","Saratov","Other",190,51.458507,45.933125],["NE Asia","Japan","Mitsubishi","Mizushima2","Nitto",120,34.5153,133.7281],["Europe","Turkey","Petkim","Aliaga, Izmir","BP",110,38.7942,26.9321],["Europe","Belarus","Polymir","Novopolotsk, BEL","BP",90,55.5125,28.6214],["SE/S Asia","India","Reliance","Vadodara","BP",40,22.3542,73.1254],["NE Asia","Japan","Resonac","Kawasaki","BP",60,35.5124,139.7542],["NE Asia","China","Sailboat","Lianyungang, Jiangsu","Other",1040,34.556285,119.607636],["NE Asia","China","SECCO","Caojing, Shanghai","BP",520,30.781629,121.430486],["NE Asia","China","Sinochem Quanzhou","Quanzhou, Fujian","Other",260,25.1842,118.9125],["NE Asia","China","Sinopec Ineos(Tianjin)","Tianjin, Tianjin","BP",130,38.7319,117.5348],["NE Asia","China","Sinopec Keluer","Dongying2, Shandong","Other",260,38.0825,118.9214],["NE Asia","Japan","Sumitomo","Niihama","Nitto",70,33.9742,133.2754],["NE Asia","Korea","Tae Kwang","Ulsan1","BP",290,35.503073,129.338348],["NE Asia","China","Tianchen Qixiang","Zibo2, Shandong","Other",130,36.8324,118.1254],["NE Asia","Korea","Tong Suh","Ulsan2","Other",600,35.4958,129.3311],["NE Asia","China","Yulong","Yantai, Shandong","Other",260,37.7214,120.3842],["NE Asia","China","Zhenhai","Ningbo, Zhejiang","Other",400,29.9842,121.6542],["NE Asia","China","ZPC","Zhoushan, Zhejiang","Other",520,30.3125,121.9542]],"capa":[["S. America","Brazil","Acrinor(Unigal)","Camaçari","BP","No1","2000-01",100],["NE Asia","China","Anqing","Anqing, Anhui","Other","No1","2000-01",80],["NE Asia","China","Anqing","Anqing, Anhui","Other","No2","2013-01",130],["Europe","Netherland","AnQore","Geleen","Nitto","No1","2015-01",140],["Europe","Netherland","AnQore","Geleen","Nitto","No2","2015-01",140],["NE Asia","Japan","Asahi Kasei","Mizushima1","Other","No1","2000-01",200],["N. America","USA","Ascend","Chocolate Bayou","Other","No2","2009-06",140],["N. America","USA","Ascend","Chocolate Bayou","Other","No3","2009-06",140],["N. America","USA","Ascend","Chocolate Bayou","Other","No7","2009-06",320],["NE Asia","China","CNOOC Dongfang","Dongfang, Hainan","Other","No1","2023-02",200],["NE Asia","Taiwan","CPDC","Ta-Sheh","BP","No1","2000-01",115],["NE Asia","Taiwan","CPDC","Ta-Sheh","BP","No2","2000-01",115],["NE Asia","China","Daqing","Daqing, Heilongjiang","Other","No1","2000-01",80],["NE Asia","China","Daqing","Daqing, Heilongjiang","Other","No2","2000-01",80],["NE Asia","Taiwan","FPC","Mai Liao","BP","No1","2000-01",280],["NE Asia","China","Fushun PC","Fushun, Liaoning","Other","No1","2000-01",92],["NE Asia","China","Haili","Zibo1, Shandong","Other","No1","2018-08",130],["N. America","USA","INEOS Nitriles","Green Lake","BP","No1","2000-01",460],["N. America","USA","INEOS Nitriles","Green Lake","BP","No2","2000-01",85],["N. America","USA","INEOS Nitriles","Lima","BP","No1","2000-01",190],["Europe","Germany","INEOS Nitriles","Worringen, Köln","BP","No2","2000-01",100],["Europe","Germany","INEOS Nitriles","Worringen, Köln","BP","No3","2000-01",220],["NE Asia","China","Jilin","Jieyang, Guangdong","Other","No1","2023-02",130],["NE Asia","China","Jilin","Jilin, Jilin","Other","No1","2000-09",106],["NE Asia","China","Jilin","Jilin, Jilin","Other","No2","2003-01",106],["NE Asia","China","Jilin","Jilin, Jilin","Other","No3","2010-07",120],["NE Asia","China","Jilin","Jilin, Jilin","Other","No4","2010-07",120],["NE Asia","China","Jilin","Jilin, Jilin","Other","No5","2025-08",260],["NE Asia","China","Lanzhou","Lanzhou, Gansu","Other","No1","2000-01",32],["NE Asia","China","Liaoning Kingfa","Panjin, Liaoning","Other","No1","2022-11",130],["NE Asia","China","Liaoning Kingfa","Panjin, Liaoning","Other","No2","2023-03",130],["NE Asia","China","Lihuayi","Dongying1, Shandong","Other","No1","2022-01",130],["NE Asia","China","Lihuayi","Dongying1, Shandong","Other","No2","2022-01",130],["Europe","Russia","Lukoil","Saratov","Other","No1","2000-01",190],["NE Asia","Japan","Mitsubishi","Mizushima2","Nitto","No1","2000-01",90],["NE Asia","Japan","Mitsubishi","Mizushima2","Nitto","No2","2000-01",30],["Europe","Turkey","Petkim","Aliaga, Izmir","BP","No1","2000-01",110],["Europe","Belarus","Polymir","Novopolotsk, BEL","BP","No1","2000-01",90],["SE/S Asia","India","Reliance","Vadodara","BP","No1","2000-01",40],["NE Asia","Japan","Resonac","Kawasaki","BP","No1","2000-01",60],["NE Asia","China","Sailboat","Lianyungang, Jiangsu","Other","No1","2015-12",260],["NE Asia","China","Sailboat","Lianyungang, Jiangsu","Other","No2","2019-10",260],["NE Asia","China","Sailboat","Lianyungang, Jiangsu","Other","No3","2022-01",260],["NE Asia","China","Sailboat","Lianyungang, Jiangsu","Other","No4","2023-12",260],["NE Asia","China","SECCO","Caojing, Shanghai","BP","No1","2005-04",130],["NE Asia","China","SECCO","Caojing, Shanghai","BP","No2","2005-04",130],["NE Asia","China","SECCO","Caojing, Shanghai","BP","No3","2018-08",130],["NE Asia","China","SECCO","Caojing, Shanghai","BP","No4","2018-08",130],["NE Asia","China","Sinochem Quanzhou","Quanzhou, Fujian","Other","No1","2025-05",130],["NE Asia","China","Sinochem Quanzhou","Quanzhou, Fujian","Other","No2","2025-05",130],["NE Asia","China","Sinopec Ineos(Tianjin)","Tianjin, Tianjin","BP","No1","2026-10",130],["NE Asia","China","Sinopec Keluer","Dongying2, Shandong","Other","No1","2014-12",130],["NE Asia","China","Sinopec Keluer","Dongying2, Shandong","Other","No2","2021-10",130],["NE Asia","Japan","Sumitomo","Niihama","Nitto","No1","2000-01",70],["NE Asia","Korea","Tae Kwang","Ulsan1","BP","No1","2000-01",290],["NE Asia","China","Tianchen Qixiang","Zibo2, Shandong","Other","No1","2022-04",130],["NE Asia","Korea","Tong Suh","Ulsan2","Other","No2","2000-01",70],["NE Asia","Korea","Tong Suh","Ulsan2","Other","No3","2003-03",265],["NE Asia","Korea","Tong Suh","Ulsan2","Other","No4","2013-12",265],["NE Asia","China","Yulong","Yantai, Shandong","Other","No1","2025-04",130],["NE Asia","China","Yulong","Yantai, Shandong","Other","No2","2026-01",130],["NE Asia","China","Zhenhai","Ningbo, Zhejiang","Other","No1","2025-07",400],["NE Asia","China","ZPC","Zhoushan, Zhejiang","Other","No1","2020-06",260],["NE Asia","China","ZPC","Zhoushan, Zhejiang","Other","No2","2021-07",260]],"op":[["49.0","NE Asia","China","Sinochem Quanzhou","Quanzhou, Fujian","Other","No1",130,"2025-09-10","Shutdown",0,"25.9.10~미정"],["a86bcef4","NE Asia","China","Sinochem Quanzhou","Quanzhou, Fujian","Other","No2",130,"2025-09-10","Shutdown",0,"25.9.10~미정"],["1.0","S. America","Brazil","Acrinor(Unigal)","Camaçari","BP","No1",100,"2026-01-01","Shutdown",0,"장기 가동정지"],["2.0","NE Asia","China","Anqing","Anqing, Anhui","Other","No1",80,"2026-01-01","Normal",100,"정상가동 중"],["3.0","NE Asia","China","Anqing","Anqing, Anhui","Other","No2",130,"2026-01-01","Normal",100,"정상가동 중"],["4.0","Europe","Netherland","AnQore","Geleen","Nitto","No1",140,"2026-01-01","Normal",100,"정상가동 중"],["5.0","Europe","Netherland","AnQore","Geleen","Nitto","No2",140,"2026-01-01","Normal",100,"정상가동 중"],["6.0","NE Asia","Japan","Asahi Kasei","Mizushima1","Other","No1",200,"2026-01-01","Reduced",50,"감산"],["7.0","N. America","USA","Ascend","Chocolate Bayou","Other","No2",140,"2026-01-01","Normal",100,"정상가동 중"],["8.0","N. America","USA","Ascend","Chocolate Bayou","Other","No3",140,"2026-01-01","Normal",100,"정상가동 중"],["9.0","N. America","USA","Ascend","Chocolate Bayou","Other","No7",320,"2026-01-01","Normal",100,"정상가동 중"],["10.0","NE Asia","China","CNOOC Dongfang","Dongfang, Hainan","Other","No1",200,"2026-01-01","Normal",100,"정상가동 중"],["11.0","NE Asia","Taiwan","CPDC","Ta-Sheh","BP","No1",115,"2026-01-01","Reduced",50,"감산"],["12.0","NE Asia","Taiwan","CPDC","Ta-Sheh","BP","No2",115,"2026-01-01","Reduced",50,"감산"],["13.0","NE Asia","China","Daqing","Daqing, Heilongjiang","Other","No1",80,"2026-01-01","Normal",100,"정상가동 중"],["14.0","NE Asia","China","Daqing","Daqing, Heilongjiang","Other","No2",80,"2026-01-01","Normal",100,"정상가동 중"],["15.0","NE Asia","Taiwan","FPC","Mai Liao","BP","No1",280,"2026-01-01","Maintenance",0,"정기보수"],["16.0","NE Asia","China","Fushun PC","Fushun, Liaoning","Other","No1",92,"2026-01-01","Normal",100,"정상가동 중"],["17.0","NE Asia","China","Haili","Zibo1, Shandong","Other","No1",130,"2026-01-01","Maintenance",0,"11/20~1/23"],["18.0","N. America","USA","INEOS Nitriles","Green Lake","BP","No1",460,"2026-01-01","Normal",100,"정상가동 중"],["19.0","N. America","USA","INEOS Nitriles","Green Lake","BP","No2",85,"2026-01-01","Normal",100,"정상가동 중"],["20.0","N. America","USA","INEOS Nitriles","Lima","BP","No1",190,"2026-01-01","Normal",100,"정상가동 중"],["21.0","Europe","Germany","INEOS Nitriles","Worringen, Köln","BP","No2",100,"2026-01-01","Normal",100,"정상가동 중"],["22.0","Europe","Germany","INEOS Nitriles","Worringen, Köln","BP","No3",220,"2026-01-01","Normal",100,"정상가동 중"],["23.0","NE Asia","China","Jilin","Jieyang, Guangdong","Other","No1",130,"2026-01-01","Maintenance",0,"정기보수"],["24.0","NE Asia","China","Jilin","Jilin, Jilin","Other","No1",106,"2026-01-01","Normal",100,"정상가동 중"],["25.0","NE Asia","China","Jilin","Jilin, Jilin","Other","No2",106,"2026-01-01","Normal",100,"정상가동 중"],["26.0","NE Asia","China","Jilin","Jilin, Jilin","Other","No3",120,"2026-01-01","Normal",100,"정상가동 중"],["27.0","NE Asia","China","Jilin","Jilin, Jilin","Other","No4",120,"2026-01-01","Normal",100,"정상가동 중"],["28.0","NE Asia","China","Jilin","Jilin, Jilin","Other","No5",260,"2026-01-01","Normal",100,"정상가동 중"],["29.0","NE Asia","China","Lanzhou","Lanzhou, Gansu","Other","No1",32,"2026-01-01","Normal",100,"정상가동 중"],["30.0","NE Asia","China","Liaoning Kingfa","Panjin, Liaoning","Other","No1",130,"2026-01-01","Normal",100,"정상가동 중"],["31.0","NE Asia","China","Liaoning Kingfa","Panjin, Liaoning","Other","No2",130,"2026-01-01","Normal",100,"정상가동 중"],["32.0","NE Asia","China","Lihuayi","Dongying1, Shandong","Other","No1",130,"2026-01-01","Normal",100,"정상가동 중"],["33.0","NE Asia","China","Lihuayi","Dongying1, Shandong","Other","No2",130,"2026-01-01","Normal",100,"정상가동 중"],["34.0","Europe","Russia","Lukoil","Saratov","Other","No1",190,"2026-01-01","Normal",100,"정상가동 중"],["35.0","NE Asia","Japan","Mitsubishi","Mizushima2","Nitto","No1",90,"2026-01-01","Normal",100,"정상가동 중"],["36.0","NE Asia","Japan","Mitsubishi","Mizushima2","Nitto","No2",30,"2026-01-01","Normal",100,"정상가동 중"],["37.0","Europe","Turkey","Petkim","Aliaga, Izmir","BP","No1",110,"2026-01-01","Maintenance",0,"정기보수"],["38.0","Europe","Belarus","Polymir","Novopolotsk, BEL","BP","No1",90,"2026-01-01","Normal",100,"정상가동 중"],["39.0","SE/S Asia","India","Reliance","Vadodara","BP","No1",40,"2026-01-01","Normal",100,"정상가동 중"],["40.0","NE Asia","Japan","Resonac","Kawasaki","BP","No1",60,"2026-01-01","Normal",100,"정상가동 중"],["41.0","NE Asia","China","Sailboat","Lianyungang, Jiangsu","Other","No1",260,"2026-01-01","Normal",100,"정상가동 중"],["42.0","NE Asia","China","Sailboat","Lianyungang, Jiangsu","Other","No2",260,"2026-01-01","Maintenance",0,"정기보수"],["43.0","NE Asia","China","Sailboat","Lianyungang, Jiangsu","Other","No3",260,"2026-01-01","Maintenance",0,"정기보수"],["44.0","NE Asia","China","Sailboat","Lianyungang, Jiangsu","Other","No4",260,"2026-01-01","Normal",100,"정상가동 중"],["45.0","NE Asia","China","SECCO","Caojing, Shanghai","BP","No1",130,"2026-01-01","Shutdown",0,"채산성 문제로 정지"],["46.0","NE Asia","China","SECCO","Caojing, Shanghai","BP","No2",130,"2026-01-01","Shutdown",0,"채산성 문제로 정지"],["47.0","NE Asia","China","SECCO","Caojing, Shanghai","BP","No3",130,"2026-01-01","Normal",100,"정상가동 중"],["48.0","NE Asia","China","SECCO","Caojing, Shanghai","BP","No4",130,"2026-01-01","Normal",100,"정상가동 중"],["50.0","NE Asia","China","Sinopec Keluer","Dongying2, Shandong","Other","No1",130,"2026-01-01","Normal",100,"정상가동 중"],["51.0","NE Asia","China","Sinopec Keluer","Dongying2, Shandong","Other","No2",130,"2026-01-01","Normal",100,"정상가동 중"],["52.0","NE Asia","Japan","Sumitomo","Niihama","Nitto","No1",70,"2026-01-01","Normal",100,"정상가동 중"],["53.0","NE Asia","Korea","Tae Kwang","Ulsan1","BP","No1",290,"2026-01-01","Normal",100,"정상가동 중"],["54.0","NE Asia","China","Tianchen Qixiang","Zibo2, Shandong","Other","No1",130,"2026-01-01","Normal",100,"정상가동 중"],["55.0","NE Asia","Korea","Tong Suh","Ulsan2","Other","No2",70,"2026-01-01","Shutdown",0,"장기 가동정지"],["56.0","NE Asia","Korea","Tong Suh","Ulsan2","Other","No3",265,"2026-01-01","Normal",100,"정상가동 중"],["57.0","NE Asia","Korea","Tong Suh","Ulsan2","Other","No4",265,"2026-01-01","Normal",100,"정상가동 중"],["58.0","NE Asia","China","Yulong","Yantai, Shandong","Other","No1",130,"2026-01-01","Normal",100,"정상가동 중"],["59.0","NE Asia","China","Yulong","Yantai, Shandong","Other","No2",130,"2026-01-01","Normal",100,"정상가동 중"],["60.0","NE Asia","China","Zhenhai","Ningbo, Zhejiang","Other","No1",400,"2026-01-01","Normal",100,"정상가동 중"],["61.0","NE Asia","China","ZPC","Zhoushan, Zhejiang","Other","No1",260,"2026-01-01","Normal",100,"정상가동 중"],["62.0","NE Asia","China","ZPC","Zhoushan, Zhejiang","Other","No2",260,"2026-01-01","Normal",100,"정상가동 중"],["9b65a9da","NE Asia","China","ZPC","Zhoushan, Zhejiang","Other","No2",260,"2026-01-23","Shutdown",0,"Trouble"],["67.0","NE Asia","Taiwan","FPC","Mai Liao","BP","No1",280,"2026-01-24","Normal",100,"정상가동 중"],["68.0","NE Asia","Japan","Resonac","Kawasaki","Nitto","No1",60,"2026-02-01","Maintenance",0,"정기보수"],["63.0","NE Asia","China","Haili","Zibo1, Shandong","Other","No1",130,"2026-02-12","Normal",100,"정상가동 중"],["64.0","NE Asia","China","Jilin","Jieyang, Guangdong","Other","No1",130,"2026-02-12","Normal",100,"정상가동 중"],["ab1e3847","NE Asia","China","ZPC","Zhoushan, Zhejiang","Other","No2",260,"2026-02-20","Normal",100,"정상가동"],["9f675f90","NE Asia","China","Fushun PC","Fushun, Liaoning","Other","No1",92,"2026-03-01","Maintenance",0,"정기보수"],["2abe0e0e","NE Asia","Korea","Tong Suh","Ulsan2","Other","No4",265,"2026-03-07","Shutdown",0,"전기 Trouble"],["ba0242dd","NE Asia","Korea","Tong Suh","Ulsan2","Other","No4",265,"2026-03-07","Shutdown",0,"전기 Trouble"],["69.0","NE Asia","Japan","Resonac","Kawasaki","Nitto","No1",60,"2026-03-31","Normal",100,"정상가동 중"],["811dc73a","NE Asia","China","CNOOC Dongfang","Dongfang, Hainan","Other","No1",200,"2026-04-01","Maintenance",0,"정기보수"],["8286148a","NE Asia","China","ZPC","Zhoushan, Zhejiang","Other","No2",260,"2026-04-01","Shutdown",0,"Trouble"],["a5127345","NE Asia","China","Sailboat","Lianyungang, Jiangsu","Other","No3",260,"2026-04-02","Normal",100,"정상가동"],["f65b7c67","NE Asia","China","Sinopec Keluer","Dongying2, Shandong","Other","No1",130,"2026-04-23","Maintenance",0,"정기보수"],["c4e1abe7","NE Asia","China","Sinopec Keluer","Dongying2, Shandong","Other","No2",130,"2026-04-23","Maintenance",0,"정기보수"],["5fd813c7","NE Asia","China","CNOOC Dongfang","Dongfang, Hainan","Other","No1",200,"2026-04-30","Normal",100,"정상가동"],["56ac3f75","NE Asia","China","ZPC","Zhoushan, Zhejiang","Other","No2",260,"2026-05-14","Normal",100,"정상가동"],["e0064f44","NE Asia","China","Sailboat","Lianyungang, Jiangsu","Other","No3",260,"2026-06-01","Maintenance",0,"정기보수"],["185b3fb2","NE Asia","Korea","Tong Suh","Ulsan2","Other","No3",265,"2026-06-03","Maintenance",0,"정기보수"],["1d3e246a","NE Asia","Korea","Tong Suh","Ulsan2","Other","No4",265,"2026-06-15","Normal",100,"정상가동"],["75860d50","NE Asia","China","Sinopec Keluer","Dongying2, Shandong","Other","No1",130,"2026-06-25","Normal",100,"정상가동"],["1e4b88b3","NE Asia","China","Sinopec Keluer","Dongying2, Shandong","Other","No2",130,"2026-06-25","Normal",100,"정상가동"],["f3db761a","NE Asia","China","Sinochem Quanzhou","Quanzhou, Fujian","Other","No1",130,"2026-06-25","Normal",100,"정상가동"],["fee6019e","NE Asia","China","Sinochem Quanzhou","Quanzhou, Fujian","Other","No2",130,"2026-06-25","Normal",100,"정상가동"],["37197bcf","NE Asia","China","Sailboat","Lianyungang, Jiangsu","Other","No1",260,"2026-06-29","Maintenance",0,"정기보수"],["c02a04c2","NE Asia","China","Tianchen Qixiang","Zibo2, Shandong","Other","No1",130,"2026-07-06","Maintenance",0,"정기보수"],["24b9b2fa","NE Asia","Korea","Tong Suh","Ulsan2","Other","No3",265,"2026-07-13","Normal",100,"정상가동"],["9e22f820","NE Asia","China","Lihuayi","Dongying1, Shandong","Other","No1",130,"2026-07-28","Shutdown",0,"Trouble"],["f5704985","NE Asia","China","Lihuayi","Dongying1, Shandong","Other","No2",130,"2026-07-28","Shutdown",0,"Trouble"],["217401c9","NE Asia","China","Lihuayi","Dongying1, Shandong","Other","No1",130,"2026-08-04","Normal",100,"정상가동"],["6f20d44e","NE Asia","China","Lihuayi","Dongying1, Shandong","Other","No2",130,"2026-08-04","Normal",100,"정상가동"],["897c93fc","NE Asia","China","Liaoning Kingfa","Panjin, Liaoning","Other","No1",130,"2026-08-10","Maintenance",0,"정기보수"],["c77490f9","NE Asia","China","Liaoning Kingfa","Panjin, Liaoning","Other","No2",130,"2026-08-10","Maintenance",0,"정기보수"],["b791c374","NE Asia","China","Haili","Zibo1, Shandong","Other","No1",130,"2026-08-19","Shutdown",0,"Trouble"],["be065e77","NE Asia","China","Tianchen Qixiang","Zibo2, Shandong","Other","No1",130,"2026-08-20","Normal",100,"정상가동"],["2266cd90","NE Asia","China","Haili","Zibo1, Shandong","Other","No1",130,"2026-08-22","Normal",100,"정상가동"],["e576d51d","NE Asia","Japan","Sumitomo","Niihama","Nitto","No1",70,"2026-08-31","Maintenance",0,"정기보수"],["bbc53245","NE Asia","China","Liaoning Kingfa","Panjin, Liaoning","Other","No1",130,"2026-08-31","Normal",100,"정상가동"],["5f75dde3","NE Asia","China","Liaoning Kingfa","Panjin, Liaoning","Other","No2",130,"2026-08-31","Normal",100,"정상가동"],["df88227a","NE Asia","China","Sailboat","Lianyungang, Jiangsu","Other","No3",260,"2026-09-02","Normal",100,"정상가동"],["10fed666","NE Asia","China","Anqing","Anqing, Anhui","Other","No1",80,"2026-09-02","Maintenance",0,"정기보수"],["e039e8b5","NE Asia","China","Sailboat","Lianyungang, Jiangsu","Other","No2",260,"2026-09-08","Normal",100,"정상가동"],["681deff5","NE Asia","China","Anqing","Anqing, Anhui","Other","No2",130,"2026-09-08","Maintenance",0,"정기보수"],["d4525668","NE Asia","China","Haili","Zibo1, Shandong","Other","No1",130,"2026-09-17","Shutdown",0,"Trouble"],["2733f767","NE Asia","China","Sailboat","Lianyungang, Jiangsu","Other","No4",260,"2026-09-23","Maintenance",0,"정기보수"],["6b271a00","NE Asia","China","Haili","Zibo1, Shandong","Other","No1",130,"2026-09-27","Normal",100,"정상가동"],["8a7d66cd","NE Asia","Taiwan","CPDC","Ta-Sheh","BP","No1",115,"2026-10-05","Maintenance",0,"정기보수"],["1e16f15e","NE Asia","Taiwan","CPDC","Ta-Sheh","BP","No2",115,"2026-10-05","Maintenance",0,"정기보수"],["b7d334c8","NE Asia","China","Sinopec Ineos(Tianjin)","Tianjin, Tianjin","BP","No1",130,"2026-10-15","Normal",100,"정상가동"],["69964009","NE Asia","Korea","Tae Kwang","Ulsan1","BP","No1",290,"2026-10-15","Maintenance",0,"정기보수 10월 중순~11/12 (ICIS 11/20)"],["2ad267fe","N. America","USA","INEOS Nitriles","Green Lake","BP","No1",460,"2026-11-01","Maintenance",0,"2개월 정기보수 11~12월 (Platts 12/1, CMA 448)"],["9a7c0ffc","N. America","USA","INEOS Nitriles","Green Lake","BP","No2",85,"2026-11-01","Maintenance",0,"2개월 정기보수 11~12월 (Platts 12/1, CMA 448)"],["fa85b2b8","Europe","Germany","INEOS Nitriles","Worringen, Köln","BP","No3",220,"2026-11-02","Maintenance",0,"11월 정기보수 2주 (CMA 448)"],["f999aa4c","NE Asia","China","Sinopec Keluer","Dongying2, Shandong","Other","No1",130,"2026-11-06","Maintenance",0,"1개 라인 정기보수 (ICIS 11/6)"],["71bd862e","NE Asia","Korea","Tae Kwang","Ulsan1","BP","No1",290,"2026-11-12","Normal",100,"재가동 (ICIS 11/20)"],["40c09917","NE Asia","Taiwan","CPDC","Ta-Sheh","BP","No1",115,"2026-11-16","Reduced",50,"보수 후 재가동 50% (ICIS 11/19)"],["45973c82","NE Asia","Taiwan","CPDC","Ta-Sheh","BP","No2",115,"2026-11-16","Reduced",50,"보수 후 재가동 50% (ICIS 11/19)"],["f48a6bc3","Europe","Germany","INEOS Nitriles","Worringen, Köln","BP","No3",220,"2026-11-16","Normal",100,"재가동 (CMA 448 11월 MM)"],["0531165f","NE Asia","China","ZPC","Zhoushan, Zhejiang","Other","No1",260,"2026-11-19","Maintenance",0,"정기보수 (SCI99 11/19, CMA 448)"],["be5bbc62","NE Asia","China","Sinopec Keluer","Dongying2, Shandong","Other","No1",130,"2026-11-27","Normal",100,"재가동 (ICIS 11/27)"],["02227570","NE Asia","China","Jilin","Jieyang, Guangdong","Other","No1",130,"2026-12-07","Maintenance",0,"정기보수 12/7~1/30 (ICIS 12/11)"],["8dea6dca","NE Asia","China","Lihuayi","Dongying1, Shandong","Other","No1",130,"2026-12-09","Maintenance",0,"비계획 단기보수 12/9~16 (ICIS 12/18)"],["174aa41f","NE Asia","China","Haili","Zibo1, Shandong","Other","No1",130,"2026-12-11","Maintenance",0,"정기보수 12/11~1/6 (ICIS 12/17)"],["e964e68d","NE Asia","China","Lihuayi","Dongying1, Shandong","Other","No1",130,"2026-12-16","Normal",100,"재가동 (ICIS 12/18)"],["839099e8","NE Asia","Taiwan","FPC","Mai Liao","BP","No1",280,"2026-12-20","Maintenance",0,"정기보수 12/20~1/10 (ICIS 12/24)"],["1e4bb1c2","NE Asia","China","Anqing","Anqing, Anhui","Other","No1",80,"2026-12-22","Normal",100,"보수 후 재가동 (SCI99 12/24, Platts 12/22)"],["a96c49e5","NE Asia","China","Anqing","Anqing, Anhui","Other","No2",130,"2026-12-22","Normal",100,"보수 후 재가동 (SCI99 12/24, Platts 12/22)"]],"monthly":{"lines":[["S. America","Brazil","Acrinor(Unigal)","Camaçari","BP","No1",100,[31,28,31,30,31,30,31,31,30,31,30,31],365],["NE Asia","China","Anqing","Anqing, Anhui","Other","No1",80,[0,0,0,0,0,0,0,0,0,31,30,21],82],["NE Asia","China","Anqing","Anqing, Anhui","Other","No2",130,[0,0,0,0,0,0,0,0,0,31,30,21],82],["Europe","Netherland","AnQore","Geleen","Nitto","No1",140,[0,0,0,0,0,0,0,0,0,0,0,0],0],["Europe","Netherland","AnQore","Geleen","Nitto","No2",140,[0,0,0,0,0,0,0,0,0,0,0,0],0],["NE Asia","Japan","Asahi Kasei","Mizushima1","Other","No1",200,[0,0,0,0,0,0,0,0,0,0,0,0],0],["N. America","USA","Ascend","Chocolate Bayou","Other","No2",140,[0,0,0,0,0,0,0,0,0,0,0,0],0],["N. America","USA","Ascend","Chocolate Bayou","Other","No3",140,[0,0,0,0,0,0,0,0,0,0,0,0],0],["N. America","USA","Ascend","Chocolate Bayou","Other","No7",320,[0,0,0,0,0,0,0,0,0,0,0,0],0],["NE Asia","China","CNOOC Dongfang","Dongfang, Hainan","Other","No1",200,[0,0,0,29,0,0,0,0,0,0,0,0],29],["NE Asia","Taiwan","CPDC","Ta-Sheh","BP","No1",115,[0,0,0,0,0,0,0,0,0,27,15,0],42],["NE Asia","Taiwan","CPDC","Ta-Sheh","BP","No2",115,[0,0,0,0,0,0,0,0,0,27,15,0],42],["NE Asia","China","Daqing","Daqing, Heilongjiang","Other","No1",80,[0,0,0,0,0,0,0,0,0,0,0,0],0],["NE Asia","China","Daqing","Daqing, Heilongjiang","Other","No2",80,[0,0,0,0,0,0,0,0,0,0,0,0],0],["NE Asia","Taiwan","FPC","Mai Liao","BP","No1",280,[23,0,0,0,0,0,0,0,0,0,0,12],35],["NE Asia","China","Fushun PC","Fushun, Liaoning","Other","No1",92,[0,0,31,30,31,30,31,31,30,31,30,31],306],["NE Asia","China","Haili","Zibo1, Shandong","Other","No1",130,[31,11,0,0,0,0,0,0,0,0,0,21],63],["N. America","USA","INEOS Nitriles","Green Lake","BP","No1",460,[0,0,0,0,0,0,0,0,0,0,30,31],61],["N. America","USA","INEOS Nitriles","Green Lake","BP","No2",85,[0,0,0,0,0,0,0,0,0,0,30,31],61],["N. America","USA","INEOS Nitriles","Lima","BP","No1",190,[0,0,0,0,0,0,0,0,0,0,0,0],0],["Europe","Germany","INEOS Nitriles","Worringen, Köln","BP","No2",100,[0,0,0,0,0,0,0,0,0,0,0,0],0],["Europe","Germany","INEOS Nitriles","Worringen, Köln","BP","No3",220,[0,0,0,0,0,0,0,0,0,0,14,0],14],["NE Asia","China","Jilin","Jieyang, Guangdong","Other","No1",130,[31,11,0,0,0,0,0,0,0,0,0,25],67],["NE Asia","China","Jilin","Jilin, Jilin","Other","No1",106,[0,0,0,0,0,0,0,0,0,0,0,0],0],["NE Asia","China","Jilin","Jilin, Jilin","Other","No2",106,[0,0,0,0,0,0,0,0,0,0,0,0],0],["NE Asia","China","Jilin","Jilin, Jilin","Other","No3",120,[0,0,0,0,0,0,0,0,0,0,0,0],0],["NE Asia","China","Jilin","Jilin, Jilin","Other","No4",120,[0,0,0,0,0,0,0,0,0,0,0,0],0],["NE Asia","China","Jilin","Jilin, Jilin","Other","No5",260,[0,0,0,0,0,0,0,0,0,0,0,0],0],["NE Asia","China","Lanzhou","Lanzhou, Gansu","Other","No1",32,[0,0,0,0,0,0,0,0,0,0,0,0],0],["NE Asia","China","Liaoning Kingfa","Panjin, Liaoning","Other","No1",130,[0,0,0,0,0,0,0,0,0,0,0,0],0],["NE Asia","China","Liaoning Kingfa","Panjin, Liaoning","Other","No2",130,[0,0,0,0,0,0,0,0,0,0,0,0],0],["NE Asia","China","Lihuayi","Dongying1, Shandong","Other","No1",130,[0,0,0,0,0,0,0,0,0,0,0,7],7],["NE Asia","China","Lihuayi","Dongying1, Shandong","Other","No2",130,[0,0,0,0,0,0,0,0,0,0,0,0],0],["Europe","Russia","Lukoil","Saratov","Other","No1",190,[0,0,0,0,0,0,0,0,0,0,0,0],0],["NE Asia","Japan","Mitsubishi","Mizushima2","Nitto","No1",90,[0,0,0,0,0,0,0,0,0,0,0,0],0],["NE Asia","Japan","Mitsubishi","Mizushima2","Nitto","No2",30,[0,0,0,0,0,0,0,0,0,0,0,0],0],["Europe","Turkey","Petkim","Aliaga, Izmir","BP","No1",110,[31,28,31,30,31,30,31,31,30,31,30,31],365],["Europe","Belarus","Polymir","Novopolotsk, BEL","BP","No1",90,[0,0,0,0,0,0,0,0,0,0,0,0],0],["SE/S Asia","India","Reliance","Vadodara","BP","No1",40,[0,0,0,0,0,0,0,0,0,0,0,0],0],["NE Asia","Japan","Resonac","Kawasaki","BP","No1",60,[0,28,30,0,0,0,0,0,0,0,0,0],58],["NE Asia","China","Sailboat","Lianyungang, Jiangsu","Other","No1",260,[0,0,0,0,0,2,31,31,30,31,30,31],186],["NE Asia","China","Sailboat","Lianyungang, Jiangsu","Other","No2",260,[31,28,31,30,31,30,31,31,30,31,30,31],365],["NE Asia","China","Sailboat","Lianyungang, Jiangsu","Other","No3",260,[31,28,31,1,0,30,31,31,30,31,30,31],305],["NE Asia","China","Sailboat","Lianyungang, Jiangsu","Other","No4",260,[0,0,0,0,0,0,0,0,0,31,30,31],92],["NE Asia","China","SECCO","Caojing, Shanghai","BP","No1",130,[31,28,31,30,31,30,31,31,30,31,30,31],365],["NE Asia","China","SECCO","Caojing, Shanghai","BP","No2",130,[31,28,31,30,31,30,31,31,30,31,30,31],365],["NE Asia","China","SECCO","Caojing, Shanghai","BP","No3",130,[0,0,0,0,0,0,0,0,0,0,0,0],0],["NE Asia","China","SECCO","Caojing, Shanghai","BP","No4",130,[0,0,0,0,0,0,0,0,0,0,0,0],0],["NE Asia","China","Sinochem Quanzhou","Quanzhou, Fujian","Other","No1",130,[31,28,31,30,31,24,0,0,0,0,0,0],175],["NE Asia","China","Sinochem Quanzhou","Quanzhou, Fujian","Other","No2",130,[31,28,31,30,31,24,0,0,0,0,0,0],175],["NE Asia","China","Sinopec Ineos(Tianjin)","Tianjin, Tianjin","BP","No1",130,[0,0,0,0,0,0,0,0,0,0,0,0],0],["NE Asia","China","Sinopec Keluer","Dongying2, Shandong","Other","No1",130,[0,0,0,8,31,24,0,0,0,0,21,0],84],["NE Asia","China","Sinopec Keluer","Dongying2, Shandong","Other","No2",130,[0,0,0,8,31,24,0,0,0,0,0,0],63],["NE Asia","Japan","Sumitomo","Niihama","Nitto","No1",70,[0,0,0,0,0,0,0,0,0,31,30,31],92],["NE Asia","Korea","Tae Kwang","Ulsan1","BP","No1",290,[0,0,0,0,0,0,0,0,0,17,11,0],28],["NE Asia","China","Tianchen Qixiang","Zibo2, Shandong","Other","No1",130,[0,0,0,0,0,0,0,0,0,0,0,0],0],["NE Asia","Korea","Tong Suh","Ulsan2","Other","No2",70,[31,28,31,30,31,30,31,31,30,31,30,31],365],["NE Asia","Korea","Tong Suh","Ulsan2","Other","No3",265,[0,0,0,0,0,28,31,31,30,31,30,31],212],["NE Asia","Korea","Tong Suh","Ulsan2","Other","No4",265,[0,0,25,30,31,14,0,0,0,0,0,0],100],["NE Asia","China","Yulong","Yantai, Shandong","Other","No1",130,[0,0,0,0,0,0,0,0,0,0,0,0],0],["NE Asia","China","Yulong","Yantai, Shandong","Other","No2",130,[0,0,0,0,0,0,0,0,0,0,0,0],0],["NE Asia","China","Zhenhai","Ningbo, Zhejiang","Other","No1",400,[0,0,0,0,0,0,0,0,0,0,0,0],0],["NE Asia","China","ZPC","Zhoushan, Zhejiang","Other","No1",260,[0,0,0,0,0,0,0,0,0,0,12,31],43],["NE Asia","China","ZPC","Zhoushan, Zhejiang","Other","No2",260,[9,19,0,30,13,0,0,0,0,0,0,0],71]],"summary":{"global":{"capa":[851,769,851,824,851,824,851,851,824,851,824,851],"loss":[158,127,143,160,152,161,142,142,138,219,270,279],"rate":[0.185932,0.16551,0.168025,0.194425,0.178229,0.195223,0.167349,0.167349,0.167349,0.257096,0.327412,0.327802],"totCapa":10021,"totLoss":2091,"totRate":0.20869},"neAsia":{"capa":[642,580,642,621,642,621,642,642,621,642,621,642],"loss":[140,111,125,143,134,144,125,125,121,201,199,215],"rate":[0.218796,0.191711,0.195047,0.23006,0.20858,0.231119,0.19415,0.19415,0.19415,0.313176,0.320716,0.33482],"totCapa":7556,"totLoss":1782,"totRate":0.235807}}},"yearly":{"years":[2020,2021,2022,2023,2024,2025,2026,2027,2028,2029,2030,2031,2032,2033,2034,2035,2036,2037,2038,2039,2040],"lines":[["S. America","Brazil","Acrinor(Unigal)","Camaçari","BP","No1",[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100]],["NE Asia","China","Anqing","Anqing, Anhui","Other","No1",[80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80]],["NE Asia","China","Anqing","Anqing, Anhui","Other","No2",[130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130]],["Europe","Netherland","AnQore","Geleen","Nitto","No1",[140,140,140,140,140,140,140,140,140,140,140,140,140,140,140,140,140,140,140,140,140]],["Europe","Netherland","AnQore","Geleen","Nitto","No2",[140,140,140,140,140,140,140,140,140,140,140,140,140,140,140,140,140,140,140,140,140]],["NE Asia","Japan","Asahi Kasei","Mizushima1","Other","No1",[200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200]],["N. America","USA","Ascend","Chocolate Bayou","Other","No2",[140,140,140,140,140,140,140,140,140,140,140,140,140,140,140,140,140,140,140,140,140]],["N. America","USA","Ascend","Chocolate Bayou","Other","No3",[140,140,140,140,140,140,140,140,140,140,140,140,140,140,140,140,140,140,140,140,140]],["N. America","USA","Ascend","Chocolate Bayou","Other","No7",[320,320,320,320,320,320,320,320,320,320,320,320,320,320,320,320,320,320,320,320,320]],["NE Asia","China","CNOOC Dongfang","Dongfang, Hainan","Other","No1",[null,null,null,183,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200]],["NE Asia","Taiwan","CPDC","Ta-Sheh","BP","No1",[115,115,115,115,115,115,115,115,115,115,115,115,115,115,115,115,115,115,115,115,115]],["NE Asia","Taiwan","CPDC","Ta-Sheh","BP","No2",[115,115,115,115,115,115,115,115,115,115,115,115,115,115,115,115,115,115,115,115,115]],["NE Asia","China","Daqing","Daqing, Heilongjiang","Other","No1",[80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80]],["NE Asia","China","Daqing","Daqing, Heilongjiang","Other","No2",[80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80,80]],["NE Asia","Taiwan","FPC","Mai Liao","BP","No1",[280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280]],["NE Asia","China","Fushun PC","Fushun, Liaoning","Other","No1",[92,92,92,92,92,92,92,92,92,92,92,92,92,92,92,92,92,92,92,92,92]],["NE Asia","China","Haili","Zibo1, Shandong","Other","No1",[130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130]],["N. America","USA","INEOS Nitriles","Green Lake","BP","No1",[460,460,460,460,460,460,460,460,460,460,460,460,460,460,460,460,460,460,460,460,460]],["N. America","USA","INEOS Nitriles","Green Lake","BP","No2",[85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85,85]],["N. America","USA","INEOS Nitriles","Lima","BP","No1",[190,190,190,190,190,190,190,190,190,190,190,190,190,190,190,190,190,190,190,190,190]],["Europe","Germany","INEOS Nitriles","Worringen, Köln","BP","No2",[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100]],["Europe","Germany","INEOS Nitriles","Worringen, Köln","BP","No3",[220,220,220,220,220,220,220,220,220,220,220,220,220,220,220,220,220,220,220,220,220]],["NE Asia","China","Jilin","Jieyang, Guangdong","Other","No1",[null,null,null,119,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130]],["NE Asia","China","Jilin","Jilin, Jilin","Other","No1",[106,106,106,106,106,106,106,106,106,106,106,106,106,106,106,106,106,106,106,106,106]],["NE Asia","China","Jilin","Jilin, Jilin","Other","No2",[106,106,106,106,106,106,106,106,106,106,106,106,106,106,106,106,106,106,106,106,106]],["NE Asia","China","Jilin","Jilin, Jilin","Other","No3",[120,120,120,120,120,120,120,120,120,120,120,120,120,120,120,120,120,120,120,120,120]],["NE Asia","China","Jilin","Jilin, Jilin","Other","No4",[120,120,120,120,120,120,120,120,120,120,120,120,120,120,120,120,120,120,120,120,120]],["NE Asia","China","Jilin","Jilin, Jilin","Other","No5",[null,null,null,null,null,109,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260]],["NE Asia","China","Lanzhou","Lanzhou, Gansu","Other","No1",[32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32]],["NE Asia","China","Liaoning Kingfa","Panjin, Liaoning","Other","No1",[null,null,21,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130]],["NE Asia","China","Liaoning Kingfa","Panjin, Liaoning","Other","No2",[null,null,null,109,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130]],["NE Asia","China","Lihuayi","Dongying1, Shandong","Other","No1",[null,null,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130]],["NE Asia","China","Lihuayi","Dongying1, Shandong","Other","No2",[null,null,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130]],["Europe","Russia","Lukoil","Saratov","Other","No1",[190,190,190,190,190,190,190,190,190,190,190,190,190,190,190,190,190,190,190,190,190]],["NE Asia","Japan","Mitsubishi","Mizushima2","Nitto","No1",[90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90]],["NE Asia","Japan","Mitsubishi","Mizushima2","Nitto","No2",[30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30,30]],["Europe","Turkey","Petkim","Aliaga, Izmir","BP","No1",[110,110,110,110,110,110,110,110,110,110,110,110,110,110,110,110,110,110,110,110,110]],["Europe","Belarus","Polymir","Novopolotsk, BEL","BP","No1",[90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90]],["SE/S Asia","India","Reliance","Vadodara","BP","No1",[40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40]],["NE Asia","Japan","Resonac","Kawasaki","BP","No1",[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60]],["NE Asia","China","Sailboat","Lianyungang, Jiangsu","Other","No1",[260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260]],["NE Asia","China","Sailboat","Lianyungang, Jiangsu","Other","No2",[260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260]],["NE Asia","China","Sailboat","Lianyungang, Jiangsu","Other","No3",[null,null,259,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260]],["NE Asia","China","Sailboat","Lianyungang, Jiangsu","Other","No4",[null,null,null,22,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260]],["NE Asia","China","SECCO","Caojing, Shanghai","BP","No1",[130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130]],["NE Asia","China","SECCO","Caojing, Shanghai","BP","No2",[130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130]],["NE Asia","China","SECCO","Caojing, Shanghai","BP","No3",[130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130]],["NE Asia","China","SECCO","Caojing, Shanghai","BP","No4",[130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130]],["NE Asia","China","Sinochem Quanzhou","Quanzhou, Fujian","Other","No1",[null,null,null,null,null,87,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130]],["NE Asia","China","Sinochem Quanzhou","Quanzhou, Fujian","Other","No2",[null,null,null,null,null,87,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130]],["NE Asia","China","Sinopec Ineos(Tianjin)","Tianjin, Tianjin","BP","No1",[null,null,null,null,null,null,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130]],["NE Asia","China","Sinopec Keluer","Dongying2, Shandong","Other","No1",[130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130]],["NE Asia","China","Sinopec Keluer","Dongying2, Shandong","Other","No2",[null,33,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130]],["NE Asia","Japan","Sumitomo","Niihama","Nitto","No1",[70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70]],["NE Asia","Korea","Tae Kwang","Ulsan1","BP","No1",[290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290]],["NE Asia","China","Tianchen Qixiang","Zibo2, Shandong","Other","No1",[null,null,98,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130]],["NE Asia","Korea","Tong Suh","Ulsan2","Other","No2",[70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70]],["NE Asia","Korea","Tong Suh","Ulsan2","Other","No3",[265,265,265,265,265,265,265,265,265,265,265,265,265,265,265,265,265,265,265,265,265]],["NE Asia","Korea","Tong Suh","Ulsan2","Other","No4",[265,265,265,265,265,265,265,265,265,265,265,265,265,265,265,265,265,265,265,265,265]],["NE Asia","China","Yulong","Yantai, Shandong","Other","No1",[null,null,null,null,null,98,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130]],["NE Asia","China","Yulong","Yantai, Shandong","Other","No2",[null,null,null,null,null,null,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130]],["NE Asia","China","Zhenhai","Ningbo, Zhejiang","Other","No1",[null,null,null,null,null,201,400,400,400,400,400,400,400,400,400,400,400,400,400,400,400]],["NE Asia","China","ZPC","Zhoushan, Zhejiang","Other","No1",[152,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260]],["NE Asia","China","ZPC","Zhoushan, Zhejiang","Other","No2",[null,131,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260]]],"grand":[6713,6985,7849,8424,8711,9293,10021,10021,10021,10021,10021,10021,10021,10021,10021,10021,10021,10021,10021,10021,10021],"region":[["NE Asia",[4248,4520,5384,5959,6246,6828,7556,7556,7556,7556,7556,7556,7556,7556,7556,7556,7556,7556,7556,7556,7556]],["N. America",[1335,1335,1335,1335,1335,1335,1335,1335,1335,1335,1335,1335,1335,1335,1335,1335,1335,1335,1335,1335,1335]],["Europe",[990,990,990,990,990,990,990,990,990,990,990,990,990,990,990,990,990,990,990,990,990]],["S. America",[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100]],["SE/S Asia",[40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40]]],"country":[["China",[2398,2670,3534,4109,4396,4978,5706,5706,5706,5706,5706,5706,5706,5706,5706,5706,5706,5706,5706,5706,5706]],["USA",[1335,1335,1335,1335,1335,1335,1335,1335,1335,1335,1335,1335,1335,1335,1335,1335,1335,1335,1335,1335,1335]],["Korea",[890,890,890,890,890,890,890,890,890,890,890,890,890,890,890,890,890,890,890,890,890]],["Taiwan",[510,510,510,510,510,510,510,510,510,510,510,510,510,510,510,510,510,510,510,510,510]],["Japan",[450,450,450,450,450,450,450,450,450,450,450,450,450,450,450,450,450,450,450,450,450]],["Germany",[320,320,320,320,320,320,320,320,320,320,320,320,320,320,320,320,320,320,320,320,320]],["Netherland",[280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280]],["Russia",[190,190,190,190,190,190,190,190,190,190,190,190,190,190,190,190,190,190,190,190,190]],["Turkey",[110,110,110,110,110,110,110,110,110,110,110,110,110,110,110,110,110,110,110,110,110]],["Brazil",[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100]],["Belarus",[90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90]],["India",[40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40]]],"company":[["INEOS Nitriles",[1055,1055,1055,1055,1055,1055,1055,1055,1055,1055,1055,1055,1055,1055,1055,1055,1055,1055,1055,1055,1055]],["Sailboat",[520,520,779,802,1040,1040,1040,1040,1040,1040,1040,1040,1040,1040,1040,1040,1040,1040,1040,1040,1040]],["Jilin",[452,452,452,571,582,691,842,842,842,842,842,842,842,842,842,842,842,842,842,842,842]],["Ascend",[600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600]],["Tong Suh",[600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600,600]],["SECCO",[520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520]],["ZPC",[152,391,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520,520]],["Zhenhai",[null,null,null,null,null,201,400,400,400,400,400,400,400,400,400,400,400,400,400,400,400]],["Tae Kwang",[290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290,290]],["AnQore",[280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280]],["FPC",[280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280,280]],["Liaoning Kingfa",[null,null,21,239,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260]],["Lihuayi",[null,null,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260]],["Sinochem Quanzhou",[null,null,null,null,null,174,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260]],["Sinopec Keluer",[130,163,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260]],["Yulong",[null,null,null,null,null,98,260,260,260,260,260,260,260,260,260,260,260,260,260,260,260]],["CPDC",[230,230,230,230,230,230,230,230,230,230,230,230,230,230,230,230,230,230,230,230,230]],["Anqing",[210,210,210,210,210,210,210,210,210,210,210,210,210,210,210,210,210,210,210,210,210]],["Asahi Kasei",[200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200]],["CNOOC Dongfang",[null,null,null,183,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200,200]],["Lukoil",[190,190,190,190,190,190,190,190,190,190,190,190,190,190,190,190,190,190,190,190,190]],["Daqing",[160,160,160,160,160,160,160,160,160,160,160,160,160,160,160,160,160,160,160,160,160]],["Haili",[130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130]],["Tianchen Qixiang",[null,null,98,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130]],["Sinopec Ineos(Tianjin)",[null,null,null,null,null,null,130,130,130,130,130,130,130,130,130,130,130,130,130,130,130]],["Mitsubishi",[120,120,120,120,120,120,120,120,120,120,120,120,120,120,120,120,120,120,120,120,120]],["Petkim",[110,110,110,110,110,110,110,110,110,110,110,110,110,110,110,110,110,110,110,110,110]],["Acrinor(Unigal)",[100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100]],["Fushun PC",[92,92,92,92,92,92,92,92,92,92,92,92,92,92,92,92,92,92,92,92,92]],["Polymir",[90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90,90]],["Sumitomo",[70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70,70]],["Resonac",[60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60,60]],["Reliance",[40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40,40]],["Lanzhou",[32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32,32]]]},"schedule":{"hdr":{"region":"Global","start":"2026-02","months":7,"capa":"10021 KT","companies":"34 EA","sites":"37 EA","op":"82.4 %","currentLoss":"1762 KT"},"monthly":[["2월","134(16.1%)"],["3월","136(16.3%)"],["4월","157(18.8%)"],["5월","144(17.3%)"],["6월","158(19.0%)"],["7월","133(16.0%)"],["8월","138(16.6%)"]],"lines":[["NE Asia","ACN\n(835 KT)","Anqing\n(No1)","China",80],["","","Anqing\n(No2)","China",130],["","","CNOOC Dongfang\n(No1)","China",200],["","","Daqing\n(No1)","China",80],["","","Daqing\n(No2)","China",80],["","","Fushun PC\n(No1)","China",92],["","","Haili\n(No1)","China",130],["","","Jilin\n(No1)","China",130],["","","Jilin\n(No1)","China",106],["","","Jilin\n(No2)","China",106],["","","Jilin\n(No3)","China",120],["","","Jilin\n(No4)","China",120],["","","Jilin\n(No5)","China",260],["","","Lanzhou\n(No1)","China",32],["","","Liaoning Kingfa\n(No1)","China",130],["","","Liaoning Kingfa\n(No2)","China",130],["","","Lihuayi\n(No1)","China",130],["","","Lihuayi\n(No2)","China",130],["","","Sailboat\n(No1)","China",260],["","","Sailboat\n(No2)","China",260],["","","Sailboat\n(No3)","China",260],["","","Sailboat\n(No4)","China",260],["","","SECCO\n(No1)","China",130],["","","SECCO\n(No2)","China",130],["","","SECCO\n(No3)","China",130],["","","SECCO\n(No4)","China",130],["","","Sinochem Quanzhou\n(No1)","China",130],["","","Sinochem Quanzhou\n(No2)","China",130],["","","Sinopec Ineos(Tianjin)\n(No1)","China",130],["","","Sinopec Keluer\n(No1)","China",130],["","","Sinopec Keluer\n(No2)","China",130],["","","Tianchen Qixiang\n(No1)","China",130],["","","Yulong\n(No1)","China",130],["","","Yulong\n(No2)","China",130],["","","Zhenhai\n(No1)","China",400],["","","ZPC\n(No1)","China",260],["","","ZPC\n(No2)","China",260],["","","Asahi Kasei\n(No1)","Japan",200],["","","Mitsubishi\n(No1)","Japan",90],["","","Mitsubishi\n(No2)","Japan",30],["","","Resonac\n(No1)","Japan",60],["","","Sumitomo\n(No1)","Japan",70],["","","Tae Kwang\n(No1)","Korea",290],["","","Tong Suh\n(No2)","Korea",70],["","","Tong Suh\n(No3)","Korea",265],["","","Tong Suh\n(No4)","Korea",265],["","","CPDC\n(No1)","Taiwan",115],["","","CPDC\n(No2)","Taiwan",115],["","","FPC\n(No1)","Taiwan",280],["Europe","","Polymir\n(No1)","Belarus",90],["","","INEOS Nitriles\n(No2)","Germany",100],["","","INEOS Nitriles\n(No3)","Germany",220],["","","AnQore\n(No1)","Netherland",140],["","","AnQore\n(No2)","Netherland",140],["","","Lukoil\n(No1)","Russia",190],["","","Petkim\n(No1)","Turkey",110],["N. America","","Ascend\n(No2)","USA",140],["","","Ascend\n(No3)","USA",140],["","","Ascend\n(No7)","USA",320],["","","INEOS Nitriles\n(No1)","USA",460],["","","INEOS Nitriles\n(No2)","USA",85],["","","INEOS Nitriles\n(No1)","USA",190],["S. America","","Acrinor(Unigal)\n(No1)","Brazil",100],["SE/S Asia","","Reliance\n(No1)","India",40]]}};
+const NS = 'http://www.w3.org/2000/svg';
+const $ = id => document.getElementById(id);
+
+const fmt = n => {
+  if (n === null || n === undefined || n === '' || isNaN(Number(n))) return '–';
+  const v = Number(n);
+  const neg = v < 0;
+  const parts = String(Math.abs(v)).split('.');
+  parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  return (neg ? '-' : '') + parts.join('.');
+};
+const pct1 = r => (r*100).toFixed(1) + '%';
+const esc = s => String(s===null||s===undefined?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean = s => String(s||'').replace(/\n/g,' ').trim();
+
+const REGIONS = D.yearly.region.map(r => r[0]);
+const RCOLOR = {'NE Asia':'var(--c-neasia)','N. America':'var(--c-nam)','Europe':'var(--c-eu)','S. America':'var(--c-sam)','SE/S Asia':'var(--c-sea)'};
+const MONTHS = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+const STATUS_CLS = {Normal:'ok', Maintenance:'maint', Shutdown:'down', Reduced:'red'};
+
+const plants = D.plant.map(p => ({region:p[0],country:p[1],company:p[2],site:p[3],process:p[4],capa:p[5],lat:p[6],lng:p[7]}));
+const capas = D.capa.map(p => ({region:p[0],country:p[1],company:p[2],site:p[3],process:p[4],line:p[5],date:p[6],capa:p[7]}));
+const ops = D.op.map((a,i) => ({i:i,id:a[0],region:a[1],country:a[2],company:a[3],site:a[4],process:a[5],line:a[6],capa:a[7],date:a[8],status:a[9],op:a[10],remarks:a[11]}));
+const mLines = D.monthly.lines.map(a => ({region:a[0],country:a[1],company:a[2],site:a[3],process:a[4],line:a[5],capa:a[6],months:a[7],total:a[8]}));
+const MS = D.monthly.summary;
+
+const opsDesc = ops.slice().sort((a,b) => a.date < b.date ? 1 : a.date > b.date ? -1 : a.i - b.i);
+const opsAsc = ops.slice().sort((a,b) => a.date < b.date ? -1 : a.date > b.date ? 1 : a.i - b.i);
+const latestMap = new Map();
+opsAsc.forEach(o => latestMap.set([o.region,o.country,o.company,o.site,o.line].join('|'), o));
+const liveLines = [...latestMap.values()].filter(o => o.status !== 'Normal');
+const totalPlantCapa = plants.reduce((s,p) => s + p.capa, 0);
+
+const state = {
+  tab: 'summary',
+  series: 'global',
+  op: {region:'All', country:'All', status:'All', q:'', limit:40},
+  lossRows: 'loss',
+  plantMode: 'site', plantRegion: 'All', plantQ: '',
+  yearlyKind: 'region'
+};
+try { const t = sessionStorage.getItem('agd.tab'); if (t && document.querySelector('.tab[data-tab="' + t + '"]')) state.tab = t; } catch(e){}
+
+function badge(st){
+  const cls = STATUS_CLS[st] || '';
+  return '<span class="badge ' + cls + '"><i></i>' + esc(st) + '</span>';
+}
+function chipHtml(value, on, count){
+  return '<button type="button" class="chip" data-val="' + esc(value) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(value) + '<small>' + fmt(count) + '</small></button>';
+}
+function opItem(o){
+  return '<div class="item"><div class="itop"><div class="iname">' + esc(o.company) + ' ' + esc(o.line) + badge(o.status) + '</div><div class="idate">' + esc(o.date) + '</div></div>' +
+    '<div class="imeta">' + esc(o.country) + ' · ' + esc(o.site) + ' · ' + fmt(o.capa) + ' KT · 가동률 ' + fmt(o.op) + '%</div>' +
+    '<div class="irm">' + esc(o.remarks) + '</div></div>';
+}
+
+/* ---------- SVG helpers ---------- */
+function svgEl(tag, attrs, parent){
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function txtEl(parent, x, y, str, cls, anchor){
+  const t = svgEl('text', {x: (+x).toFixed(1), y: (+y).toFixed(1), 'class': cls || 'xt'}, parent);
+  if (anchor) t.setAttribute('text-anchor', anchor);
+  t.textContent = str;
+  return t;
+}
+
+function buildLossChart(key){
+  const S = MS[key];
+  const W = 300, H = 210, L = 34, R = 32, T = 20, B = 22;
+  const iw = W - L - R, ih = H - T - B;
+  const maxKT = 300, maxRate = 0.40;
+  const svg = svgEl('svg', {viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': '2026년 월별 Loss ' + (key === 'global' ? 'Global' : 'NE Asia')});
+  for (let k = 0; k <= 4; k++){
+    const y = T + ih - ih * k / 4;
+    svgEl('line', {x1: L, x2: W - R, y1: y, y2: y, 'class': k === 0 ? 'gline base' : 'gline'}, svg);
+    txtEl(svg, L - 4, y + 3, fmt(maxKT * k / 4), 'yt', 'end');
+    txtEl(svg, W - R + 4, y + 3, Math.round(40 * k / 4) + '%', 'yt', 'start');
+  }
+  txtEl(svg, L - 4, T - 7, 'KT', 'yt', 'end');
+  txtEl(svg, W - R + 4, T - 7, '%', 'yt', 'start');
+  const bw = 11;
+  for (let i = 0; i < 12; i++){
+    const x = L + iw * (i + 0.5) / 12;
+    const h = S.loss[i] / maxKT * ih;
+    svgEl('rect', {x: (x - bw / 2).toFixed(1), y: (T + ih - h).toFixed(1), width: bw, height: Math.max(h, 0).toFixed(1), rx: 3, 'class': 'bar'}, svg);
+    txtEl(svg, x, H - 8, String(i + 1), 'xt', 'middle');
+  }
+  let d = '';
+  for (let i = 0; i < 12; i++){
+    const x = L + iw * (i + 0.5) / 12;
+    const y = T + ih - (S.rate[i] / maxRate) * ih;
+    d += (i ? ' L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(1);
+  }
+  svgEl('path', {d: d, 'class': 'rateLine'}, svg);
+  for (let i = 0; i < 12; i++){
+    const x = L + iw * (i + 0.5) / 12;
+    const y = T + ih - (S.rate[i] / maxRate) * ih;
+    svgEl('circle', {cx: x.toFixed(1), cy: y.toFixed(1), r: 3, 'class': 'rateDot'}, svg);
+  }
+  return svg;
+}
+
+function buildYearlyChart(SER, years){
+  const W = 300, H = 215, L = 36, R = 10, T = 16, B = 24;
+  const iw = W - L - R, ih = H - T - B;
+  const maxY = 12000;
+  const svg = svgEl('svg', {viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': '2020~2032 연도별 AN Capa 추이'});
+  for (let k = 0; k <= 4; k++){
+    const y = T + ih - ih * k / 4;
+    svgEl('line', {x1: L, x2: W - R, y1: y, y2: y, 'class': k === 0 ? 'gline base' : 'gline'}, svg);
+    txtEl(svg, L - 4, y + 3, fmt(maxY * k / 4), 'yt', 'end');
+  }
+  txtEl(svg, L - 4, T - 5, 'KT', 'yt', 'end');
+  const n = years.length;
+  const X = i => L + iw * i / (n - 1);
+  for (let i = 0; i < n; i += 2){
+    txtEl(svg, X(i), H - 8, String(years[i]), 'xt', 'middle');
+  }
+  SER.forEach(s => {
+    let d = '';
+    s.vals.forEach((v, i) => {
+      const y = T + ih - (v / maxY) * ih;
+      d += (i ? ' L' : 'M') + X(i).toFixed(1) + ' ' + y.toFixed(1);
+    });
+    const p = svgEl('path', {d: d, fill: 'none', 'stroke-width': s.w || 2.2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round'}, svg);
+    p.style.stroke = s.color;
+    s.vals.forEach((v, i) => {
+      const c = svgEl('circle', {cx: X(i).toFixed(1), cy: (T + ih - (v / maxY) * ih).toFixed(1), r: 2.4}, svg);
+      c.style.fill = s.color;
+    });
+  });
+  return svg;
+}
+
+/* ---------- 1. 요약 ---------- */
+function renderKpis(){
+  const companies = new Set(plants.map(p => p.company)).size;
+  const countries = new Set(plants.map(p => p.country)).size;
+  const g = MS.global;
+  const kp = [
+    {cls: 'hero', label: '글로벌 Capa', val: fmt(totalPlantCapa), unit: 'KT', sub: 'Capa_AN 64라인 · Plant_AN ' + plants.length + '개 사이트'},
+    {label: '업체', val: fmt(companies), unit: '개사', sub: countries + '개국'},
+    {label: '사이트', val: fmt(plants.length), unit: '곳', sub: 'Plant_AN 기준'},
+    {label: '2026 Global Loss율', val: pct1(g.totRate), sub: fmt(g.totLoss) + ' KT / ' + fmt(g.totCapa) + ' KT'},
+    {label: '12월 Global Loss율', val: pct1(g.rate[11]), sub: fmt(g.loss[11]) + ' KT · NE Asia ' + pct1(MS.neAsia.rate[11])}
+  ];
+  $('kpis').innerHTML = kp.map(k =>
+    '<div class="kpi ' + (k.cls || '') + '"><div class="klabel">' + esc(k.label) + '</div><div class="kval">' + k.val +
+    (k.unit ? '<span class="kunit">' + esc(k.unit) + '</span>' : '') + '</div><div class="ksub">' + esc(k.sub) + '</div></div>'
+  ).join('');
+}
+
+function renderLoss(){
+  const key = state.series;
+  const S = MS[key];
+  document.querySelectorAll('#lossSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.series === key ? 'true' : 'false'));
+  $('lossLegend').innerHTML = '<span><i class="swbar"></i>Loss량 (KT)</span><span><i class="swline" style="color:var(--chart-line)"></i>Loss율 (%)</span>';
+  const host = $('lossChart'); host.innerHTML = ''; host.appendChild(buildLossChart(key));
+  $('lossMonths').innerHTML = S.loss.map((v, i) =>
+    '<div class="mcell"><div class="mmonth">' + (i + 1) + '월</div><div class="mloss">' + fmt(v) +
+    '<span class="kunit"> KT</span></div><div class="mrate">' + pct1(S.rate[i]) + '</div></div>'
+  ).join('');
+}
+
+function renderRegionShare(){
+  const map = new Map();
+  REGIONS.forEach(r => map.set(r, 0));
+  plants.forEach(p => map.set(p.region, (map.get(p.region) || 0) + p.capa));
+  const arr = [...map.entries()].filter(e => e[1] > 0).sort((a, b) => b[1] - a[1]);
+  const total = arr.reduce((s, e) => s + e[1], 0);
+  $('regionTotal').textContent = '합계 ' + fmt(total) + ' KT';
+  $('regionShare').innerHTML = arr.map(([name, v]) => {
+    const p = v / total * 100;
+    return '<div class="srow"><div class="stop"><span class="sname">' + esc(name) + '</span><span class="sval"><b>' + fmt(v) + ' KT</b> · ' + p.toFixed(1) + '%</span></div>' +
+      '<div class="track"><i style="width:' + p.toFixed(1) + '%;background:' + (RCOLOR[name] || 'var(--key)') + '"></i></div></div>';
+  }).join('');
+}
+
+function renderRecent(){
+  $('recentList').innerHTML = opsDesc.slice(0, 10).map(opItem).join('');
+}
+
+/* ---------- 2. 가동현황 ---------- */
+function opFiltered(){
+  const q = state.op.q.trim().toLowerCase();
+  return opsDesc.filter(o => {
+    if (state.op.region !== 'All' && o.region !== state.op.region) return false;
+    if (state.op.country !== 'All' && o.country !== state.op.country) return false;
+    if (state.op.status !== 'All' && o.status !== state.op.status) return false;
+    if (q){
+      const hay = (o.company + ' ' + o.line + ' ' + o.site + ' ' + o.country + ' ' + o.region + ' ' + o.remarks).toLowerCase();
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+}
+function renderOpFilters(){
+  const regCount = {};
+  ops.forEach(o => { regCount[o.region] = (regCount[o.region] || 0) + 1; });
+  $('opRegion').innerHTML = [['All', ops.length]].concat(REGIONS.filter(r => regCount[r]).map(r => [r, regCount[r]]))
+    .map(([r, n]) => chipHtml(r, state.op.region === r, n)).join('');
+  const inRegion = ops.filter(o => state.op.region === 'All' || o.region === state.op.region);
+  const cCount = {};
+  inRegion.forEach(o => { cCount[o.country] = (cCount[o.country] || 0) + 1; });
+  if (state.op.country !== 'All' && !cCount[state.op.country]) state.op.country = 'All';
+  const countries = Object.keys(cCount).sort((a, b) => cCount[b] - cCount[a] || a.localeCompare(b));
+  $('opCountry').innerHTML = [['All', inRegion.length]].concat(countries.map(c => [c, cCount[c]]))
+    .map(([c, n]) => chipHtml(c, state.op.country === c, n)).join('');
+  const inRC = inRegion.filter(o => state.op.country === 'All' || o.country === state.op.country);
+  const sCount = {Normal: 0, Maintenance: 0, Reduced: 0, Shutdown: 0};
+  inRC.forEach(o => { if (sCount[o.status] !== undefined) sCount[o.status]++; });
+  $('opStatus').innerHTML = [['All', inRC.length], ['Normal', sCount.Normal], ['Maintenance', sCount.Maintenance], ['Reduced', sCount.Reduced], ['Shutdown', sCount.Shutdown]]
+    .map(([s, n]) => chipHtml(s, state.op.status === s, n)).join('');
+}
+function renderOpList(){
+  const rows = opFiltered();
+  const shown = rows.slice(0, state.op.limit);
+  $('opList').innerHTML = shown.length ? shown.map(opItem).join('') : '<p class="cap">조건에 맞는 가동현황이 없습니다.</p>';
+  const dirty = state.op.region !== 'All' || state.op.country !== 'All' || state.op.status !== 'All' || state.op.q.trim() !== '';
+  $('opCount').innerHTML = '<span>' + fmt(rows.length) + '건 중 ' + fmt(shown.length) + '건 표시</span>' +
+    (dirty ? '<button type="button" class="btn reset" id="opReset">필터 초기화</button>' : '');
+  if (dirty){
+    $('opReset').addEventListener('click', () => {
+      state.op = {region: 'All', country: 'All', status: 'All', q: '', limit: 40};
+      $('opQ').value = '';
+      renderOps();
+    });
+  }
+  $('opMore').innerHTML = rows.length > shown.length ? '<button type="button" class="btn primary" id="opMoreBtn">더 보기 (' + fmt(rows.length - shown.length) + '건)</button>' : '';
+  const mb = $('opMoreBtn');
+  if (mb) mb.addEventListener('click', () => { state.op.limit += 60; renderOpList(); });
+}
+function renderOps(){ renderOpFilters(); renderOpList(); }
+
+/* ---------- 3. 월별 Loss ---------- */
+function renderMonthSummary(){
+  const g = MS.global, n = MS.neAsia;
+  const rows = [
+    {l: 'Global Capa량', vals: g.capa, tot: g.totCapa, kind: 'n'},
+    {l: 'Global Loss량', vals: g.loss, tot: g.totLoss, kind: 'n', strong: true},
+    {l: 'Global Loss율', vals: g.rate, tot: g.totRate, kind: 'p', strong: true},
+    {l: 'NE Asia Capa량', vals: n.capa, tot: n.totCapa, kind: 'n', grp: true},
+    {l: 'NE Asia Loss량', vals: n.loss, tot: n.totLoss, kind: 'n', strong: true},
+    {l: 'NE Asia Loss율', vals: n.rate, tot: n.totRate, kind: 'p', strong: true}
+  ];
+  let h = '<table class="sumtable"><thead><tr><th class="lab">구분</th>' + MONTHS.map(m => '<th>' + m + '</th>').join('') + '<th class="tot">2026 합계</th></tr></thead><tbody>';
+  rows.forEach(r => {
+    h += '<tr' + (r.grp ? ' class="grp"' : '') + '><th scope="row" class="lab">' + esc(r.l) + '</th>' +
+      r.vals.map(v => '<td' + (r.strong ? ' class="strong"' : '') + '>' + (r.kind === 'p' ? pct1(v) : fmt(v)) + '</td>').join('') +
+      '<td class="tot' + (r.strong ? ' strong' : '') + '">' + (r.kind === 'p' ? pct1(r.tot) : fmt(r.tot)) + '</td></tr>';
+  });
+  h += '</tbody></table>';
+  $('monthSummary').innerHTML = h;
+}
+
+function heatCell(d, i, l){
+  if (!d || d <= 0) return '<td class="hc heat h0"></td>';
+  const v = Math.round(d);
+  const lvl = v <= 7 ? 1 : v <= 15 ? 2 : v <= 24 ? 3 : 4;
+  return '<td class="hc heat h' + lvl + '">' + v + '</td>';
+}
+function renderHeat(){
+  document.querySelectorAll('#lossRowsSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.rows === state.lossRows ? 'true' : 'false'));
+  const lossOnly = state.lossRows === 'loss';
+  const lossCount = mLines.filter(l => l.total > 0 || l.months.some(v => v > 0)).length;
+  const segBtns = document.querySelectorAll('#lossRowsSeg button');
+  if (segBtns[0]) segBtns[0].innerHTML = '손실 라인 ' + lossCount;
+  let rows = mLines.filter(l => !lossOnly || l.total > 0 || l.months.some(v => v > 0));
+  rows = lossOnly
+    ? rows.slice().sort((a, b) => b.total - a.total || a.company.localeCompare(b.company))
+    : rows.slice().sort((a, b) => (a.company + ' ' + a.line).localeCompare(b.company + ' ' + b.line));
+  let h = '<table class="heattable"><thead><tr><th class="lab">업체(라인)</th>' + MONTHS.map(m => '<th class="hc">' + m + '</th>').join('') + '<th class="hc">합계</th></tr></thead><tbody>';
+  rows.forEach(l => {
+    h += '<tr><th scope="row" class="lab"><span class="hname">' + esc(l.company) + ' ' + esc(l.line) + '</span><span class="hmeta">' + esc(l.country) + ' · ' + fmt(l.capa) + ' KT</span></th>' +
+      l.months.map((d, i) => heatCell(d, i, l)).join('') +
+      '<td class="hc heat htotal">' + (l.total ? fmt(l.total) : '') + '</td></tr>';
+  });
+  h += '</tbody></table>';
+  $('heatTable').innerHTML = h;
+}
+
+/* ---------- 4. 플랜트 ---------- */
+function plantRows(){
+  const q = state.plantQ.trim().toLowerCase();
+  if (state.plantMode === 'site'){
+    const rows = plants.filter(p => (state.plantRegion === 'All' || p.region === state.plantRegion) &&
+      (!q || (p.company + ' ' + p.site + ' ' + p.country + ' ' + p.region + ' ' + p.process).toLowerCase().indexOf(q) !== -1));
+    return rows.slice().sort((a, b) => b.capa - a.capa || a.company.localeCompare(b.company));
+  }
+  const rows = capas.filter(p => (state.plantRegion === 'All' || p.region === state.plantRegion) &&
+    (!q || (p.company + ' ' + p.site + ' ' + p.country + ' ' + p.region + ' ' + p.line + ' ' + p.process).toLowerCase().indexOf(q) !== -1));
+  return rows.slice().sort((a, b) => a.company.localeCompare(b.company) || a.line.localeCompare(b.line) || a.date.localeCompare(b.date));
+}
+function renderPlantFilters(){
+  const src = state.plantMode === 'site' ? plants : capas;
+  const cnt = {};
+  src.forEach(p => { cnt[p.region] = (cnt[p.region] || 0) + 1; });
+  $('plantRegion').innerHTML = [['All', src.length]].concat(REGIONS.filter(r => cnt[r]).map(r => [r, cnt[r]]))
+    .map(([r, n]) => chipHtml(r, state.plantRegion === r, n)).join('');
+  document.querySelectorAll('#plantSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === state.plantMode ? 'true' : 'false'));
+}
+function renderPlantList(){
+  const rows = plantRows();
+  const sum = rows.reduce((s, r) => s + r.capa, 0);
+  $('plantCount').innerHTML = state.plantMode === 'site'
+    ? '<span>' + fmt(rows.length) + '개 사이트 · 합계 ' + fmt(sum) + ' KT</span>'
+    : '<span>' + fmt(rows.length) + '개 라인 · 합계 ' + fmt(sum) + ' KT</span>';
+  if (!rows.length){ $('plantList').innerHTML = '<p class="cap">조건에 맞는 플랜트가 없습니다.</p>'; return; }
+  $('plantList').innerHTML = rows.map(p => {
+    if (state.plantMode === 'site'){
+      return '<div class="item"><div class="itop"><div class="iname">' + esc(p.company) + ' <span class="proc">' + esc(p.process) + '</span></div>' +
+        '<div class="icapa">' + fmt(p.capa) + '<span class="kunit"> KT</span></div></div>' +
+        '<div class="imeta">' + esc(p.site) + ' · ' + esc(p.country) + ' · ' + esc(p.region) + '</div>' +
+        '<div class="icoord">' + p.lat + ', ' + p.lng + '</div></div>';
+    }
+    return '<div class="item"><div class="itop"><div class="iname">' + esc(p.company) + ' ' + esc(p.line) + ' <span class="proc">' + esc(p.process) + '</span></div>' +
+      '<div class="icapa">' + fmt(p.capa) + '<span class="kunit"> KT</span></div></div>' +
+      '<div class="imeta">' + esc(p.site) + ' · ' + esc(p.country) + ' · 적용일 ' + esc(p.date) + '</div></div>';
+  }).join('');
+}
+function renderPlant(){ renderPlantFilters(); renderPlantList(); }
+
+/* ---------- 5. 연도별 Capa ---------- */
+function renderYearlyTable(){
+  document.querySelectorAll('#yearlySeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.kind === state.yearlyKind ? 'true' : 'false'));
+  const years = D.yearly.years.slice(0, 13);           // 2020..2032
+  const cols = years.filter(y => y <= 2026);           // 2020..2026
+  const src = D.yearly[state.yearlyKind];
+  const colName = state.yearlyKind === 'region' ? '권역' : state.yearlyKind === 'country' ? '국가' : '업체';
+  const i27 = years.indexOf(2027);
+  let h = '<table class="ytable"><thead><tr><th class="lab">' + colName + '</th>' + cols.map(y => '<th>' + y + '</th>').join('') + '<th class="tot">2027~2032</th></tr></thead><tbody>';
+  src.forEach((row, idx) => {
+    const name = row[0], vals = row[1];
+    h += '<tr><th scope="row" class="lab"><span class="yrank">' + (idx + 1) + '</span>' + esc(name) + '</th>' +
+      cols.map(y => { const v = vals[years.indexOf(y)]; return '<td>' + (v === null || v === undefined ? '–' : fmt(v)) + '</td>'; }).join('') +
+      '<td class="tot">' + (vals[i27] === null || vals[i27] === undefined ? '–' : fmt(vals[i27])) + '</td></tr>';
+  });
+  h += '</tbody></table>';
+  $('yearlyTable').innerHTML = h;
+}
+function renderYearly(){
+  const years = D.yearly.years.slice(0, 13);
+  const g = D.yearly.grand.slice(0, 13);
+  const ne = D.yearly.region.find(r => r[0] === 'NE Asia')[1].slice(0, 13);
+  const cn = D.yearly.country.find(r => r[0] === 'China')[1].slice(0, 13);
+  const SER = [
+    {name: 'Global', vals: g, color: 'var(--text)', w: 2.6},
+    {name: 'NE Asia', vals: ne, color: 'var(--c-neasia)', w: 2},
+    {name: 'China', vals: cn, color: 'var(--c-nam)', w: 2}
+  ];
+  const i26 = years.indexOf(2026);
+  $('yearlyLegend').innerHTML = SER.map(s =>
+    '<span><i class="swline" style="color:' + s.color + '"></i>' + s.name + ' <b>' + fmt(s.vals[i26]) + '</b> KT</span>'
+  ).join('');
+  const host = $('yearlyChart'); host.innerHTML = ''; host.appendChild(buildYearlyChart(SER, years));
+  const d = g[i26] - g[0];
+  $('yearlyStat').textContent = '2020년 ' + fmt(g[0]) + ' KT → 2026년 ' + fmt(g[i26]) + ' KT (+' + fmt(d) + ' KT, +' + (d / g[0] * 100).toFixed(1) + '%) · 이후 2032년까지 동일';
+  renderYearlyTable();
+}
+
+/* ---------- 6. 스케줄 ---------- */
+function renderSchedKpis(){
+  const h = D.schedule.hdr;
+  const opNum = String(h.op).replace(/\s*%\s*/, '');
+  const lossNum = Number(String(h.currentLoss).replace(/[^\d.]/g, ''));
+  const comp = String(h.companies).replace(/\s*EA\s*/, '');
+  const site = String(h.sites).replace(/\s*EA\s*/, '');
+  const kp = [
+    {label: '현재 Op율', val: opNum, unit: '%', sub: 'Schedule_AN 헤더 값'},
+    {label: 'Current Loss', val: fmt(lossNum), unit: 'KT', sub: 'Schedule_AN 헤더 값'},
+    {label: 'Global Capa', val: fmt(totalPlantCapa), unit: 'KT', sub: h.region + ' · 시작월 ' + h.start + ' · ' + h.months + '개월'},
+    {label: '업체 · 사이트', val: fmt(Number(comp)), unit: '개사', sub: '사이트 ' + fmt(Number(site)) + '곳 · 2026-02 ~ 2026-08'}
+  ];
+  $('schedKpis').innerHTML = kp.map(k =>
+    '<div class="kpi"><div class="klabel">' + esc(k.label) + '</div><div class="kval">' + k.val +
+    '<span class="kunit">' + esc(k.unit) + '</span></div><div class="ksub">' + esc(k.sub) + '</div></div>'
+  ).join('');
+}
+function renderSchedMonthly(){
+  $('schedMonthly').innerHTML = D.schedule.monthly.map(([m, v]) => {
+    const mm = String(v).match(/^([\d,.]+)\s*\(([\d.]+)%\)$/);
+    const kt = mm ? mm[1] : String(v);
+    const rate = mm ? Number(mm[2]) : null;
+    return '<div class="mcell"><div class="mmonth">' + esc(m) + '</div><div class="mloss">' + esc(kt) + '<span class="kunit"> KT</span></div>' +
+      (rate !== null ? '<div class="mrate">' + rate.toFixed(1) + '%</div><div class="track"><i style="width:' + Math.min(100, rate / 25 * 100).toFixed(1) + '%;background:var(--chart-bar)"></i></div>' : '') +
+      '</div>';
+  }).join('');
+}
+function renderLive(){
+  const order = ['Maintenance', 'Shutdown', 'Reduced'];
+  const cnt = {Maintenance: 0, Shutdown: 0, Reduced: 0};
+  liveLines.forEach(o => { cnt[o.status] = (cnt[o.status] || 0) + 1; });
+  const sorted = liveLines.slice().sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status) || b.capa - a.capa);
+  $('liveSummary').innerHTML = 'Operation_AN 최신 기록 기준 비정상 가동 <b>' + liveLines.length + '개 라인</b> (전체 64라인) — Maintenance ' + cnt.Maintenance +
+    ' · Shutdown ' + cnt.Shutdown + ' · Reduced ' + cnt.Reduced + '. 비고의 보수 기간은 2026년 하반기~2027년 1월 예정분을 포함합니다.';
+  $('liveList').innerHTML = sorted.map(opItem).join('');
+}
+function renderSchedLines(){
+  const groups = [];
+  let cr = '', ci = '';
+  D.schedule.lines.forEach(l => {
+    if (l[0]) cr = l[0];
+    if (l[1]) ci = clean(l[1]);
+    let g = groups.find(x => x.region === cr);
+    if (!g){ g = {region: cr, item: ci, rows: []}; groups.push(g); }
+    if (ci && !g.item) g.item = ci;
+    g.rows.push(l);
+  });
+  $('schedLines').innerHTML = groups.map(g => {
+    const sum = g.rows.reduce((s, r) => s + (r[4] || 0), 0);
+    return '<div class="sgroup"><div class="sghead"><span class="sgname">' + esc(g.region) + '</span><span class="cap">' + esc(g.item) + ' · ' + g.rows.length + '라인 · ' + fmt(sum) + ' KT</span></div>' +
+      '<div class="tscroll"><table class="stable"><thead><tr><th>업체(라인)</th><th>국가</th><th>Capa (KT)</th></tr></thead><tbody>' +
+      g.rows.map(r => '<tr><td>' + esc(clean(r[2])) + '</td><td>' + esc(r[3]) + '</td><td>' + fmt(r[4]) + '</td></tr>').join('') +
+      '</tbody></table></div></div>';
+  }).join('');
+}
+
+/* ---------- tabs & events ---------- */
+const tabBtns = [...document.querySelectorAll('.tab')];
+function showTab(tab){
+  state.tab = tab;
+  tabBtns.forEach(b => b.setAttribute('aria-selected', b.dataset.tab === tab ? 'true' : 'false'));
+  document.querySelectorAll('.panel').forEach(p => { p.hidden = p.dataset.panel !== tab; });
+  try { sessionStorage.setItem('agd.tab', tab); } catch(e){}
+}
+tabBtns.forEach(b => b.addEventListener('click', () => { showTab(b.dataset.tab); window.scrollTo(0, 0); }));
+
+document.querySelectorAll('#lossSeg button').forEach(b => b.addEventListener('click', () => { state.series = b.dataset.series; renderLoss(); }));
+document.querySelectorAll('#lossRowsSeg button').forEach(b => b.addEventListener('click', () => { state.lossRows = b.dataset.rows; renderHeat(); }));
+document.querySelectorAll('#plantSeg button').forEach(b => b.addEventListener('click', () => { state.plantMode = b.dataset.mode; renderPlant(); }));
+document.querySelectorAll('#yearlySeg button').forEach(b => b.addEventListener('click', () => { state.yearlyKind = b.dataset.kind; renderYearlyTable(); }));
+
+$('opRegion').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  state.op.region = b.dataset.val; state.op.country = 'All'; state.op.limit = 40; renderOps();
+});
+$('opCountry').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  state.op.country = b.dataset.val; state.op.limit = 40; renderOps();
+});
+$('opStatus').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  state.op.status = b.dataset.val; state.op.limit = 40; renderOps();
+});
+$('opQ').addEventListener('input', e => { state.op.q = e.target.value; state.op.limit = 40; renderOpList(); });
+
+$('plantRegion').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  state.plantRegion = b.dataset.val; renderPlantFilters(); renderPlantList();
+});
+$('plantQ').addEventListener('input', e => { state.plantQ = e.target.value; renderPlantList(); });
+
+/* ---------- init ---------- */
+renderKpis();
+renderLoss();
+renderRegionShare();
+renderRecent();
+renderOps();
+renderMonthSummary();
+renderHeat();
+renderPlant();
+renderYearly();
+renderSchedKpis();
+renderSchedMonthly();
+renderLive();
+renderSchedLines();
+showTab(state.tab);
+})();
+</script>
+
+<script>
+/* ===== PWA: 서비스 워커 등록 + 홈 화면 앱 설치 ===== */
+(function () {
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('sw.js', { scope: './' }).catch(function () {});
+    });
+  }
+
+  var bar = document.getElementById('installbar');
+  var btn = document.getElementById('installbtn');
+  var closeBtn = document.getElementById('installclose');
+  if (!bar || !btn || !closeBtn) return;
+
+  var DISMISS_KEY = 'angd_install_dismissed';
+  var deferred = null;
+  var isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent || '');
+  var standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+                   window.navigator.standalone === true;
+
+  function hideBar() { bar.classList.remove('on'); }
+  function wasDismissed() {
+    try { return localStorage.getItem(DISMISS_KEY) === '1'; } catch (e) { return false; }
+  }
+  function rememberDismiss() {
+    try { localStorage.setItem(DISMISS_KEY, '1'); } catch (e) {}
+  }
+
+  if (standalone) {
+    hideBar();
+  } else {
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      deferred = e;
+      if (!wasDismissed()) bar.classList.add('on');
+    });
+    window.addEventListener('appinstalled', function () {
+      deferred = null;
+      hideBar();
+      rememberDismiss();
+    });
+    if (isIOS) {
+      var sub = bar.querySelector('.installbar-t span');
+      if (sub) sub.textContent = '공유 → 홈 화면에 추가로 앱처럼 열려요';
+      if (!wasDismissed()) bar.classList.add('on');
+    }
+  }
+
+  btn.addEventListener('click', function () {
+    if (!deferred) {
+      alert(isIOS
+        ? 'Safari 아래 공유 버튼을 누른 뒤\n“홈 화면에 추가”를 선택하면\nAN 대시보드 앱이 홈 화면에 설치됩니다.'
+        : '브라우저 오른쪽 위 ⋮ 메뉴에서\n“앱 설치” 또는 “홈 화면에 추가”를 누르면\nAN 대시보드 앱이 홈 화면에 추가됩니다.');
+      return;
+    }
+    deferred.prompt();
+    deferred.userChoice.then(function (choice) {
+      if (choice && choice.outcome === 'accepted') hideBar();
+      deferred = null;
+    }).catch(function () { deferred = null; });
+  });
+
+  closeBtn.addEventListener('click', function () {
+    hideBar();
+    rememberDismiss();
+  });
+})();
+</script>
+</body>
+</html>

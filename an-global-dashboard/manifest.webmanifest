@@ -1,0 +1,30 @@
+{
+  "name": "AN Global Dashboard",
+  "short_name": "AN 대시보드",
+  "description": "AN(아크릴로니트릴) 글로벌 가동현황·Loss·Capa 대시보드 — 중국 SCI99 · 해외 Platts/ICIS/CMA 기준",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "/Sung/an-global-dashboard/",
+  "start_url": "/Sung/an-global-dashboard/",
+  "scope": "/Sung/an-global-dashboard/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui", "browser"],
+  "orientation": "any",
+  "background_color": "#F6F7F9",
+  "theme_color": "#0f172a",
+  "categories": ["business", "finance", "productivity"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
