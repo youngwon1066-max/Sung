@@ -388,7 +388,7 @@
   /* 한 줄 컴팩트 행 테이블 (가동현황·스케줄·플랜트 하단 상세) */
   .rtable{table-layout:fixed;width:100%;min-width:820px;border-collapse:collapse;font-size:11.5px}
   .rtable thead th{text-align:left;font-size:10.5px;font-weight:700;color:var(--text-2);padding:6px 8px;border-bottom:1px solid var(--line-strong);vertical-align:bottom;white-space:nowrap}
-  .rtable td{padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+  .rtable td{padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle;text-align:left}
   .rtable tbody tr:last-child td{border-bottom:0}
   .rtable tbody tr:hover td{background:var(--card-2)}
   .rtable .num{text-align:right;font-variant-numeric:tabular-nums}
@@ -1361,7 +1361,7 @@ function renderSchedMonthly(){
   state.schedYear = String(cur.year);
   renderSchedYearSeg();
   const others = YS.map(y => y.year).filter(y => String(y) !== String(cur.year));
-  $('schedRange').textContent = cur.year + '년 1~12월 · Global · KT (Loss율 %) · ' + cur.months.filter(c => c.src === 'schedule').length + '개월 Schedule_AN + ' + cur.months.filter(c => c.src === 'monthly').length + '개월 Monthly_AN';
+  $('schedRange').textContent = cur.year + '년 1~12월 · Global · KT (Loss율 %)';
   $('schedYearLabel').textContent = cur.year + '년 1~12월';
   $('schedYearNote').textContent = others.length
     ? ('다른 연도: ' + others.map(y => y + '년').join(', ') + ' 함께 표시 중')
@@ -1404,14 +1404,15 @@ function renderSchedLines(){
     if (l[1]) ci = clean(l[1]);
     rows.push({region: cr, item: ci, company: clean(l[2]), country: l[3], capa: l[4]});
   });
-  let prev = '';
-  let h = '<table class="rtable ptable"><colgroup><col style="width:14%"><col style="width:11%"><col style="width:45%"><col style="width:15%"><col style="width:15%"></colgroup>' +
+  let prev = '', prevItem = '';
+  let h = '<table class="rtable ptable"><colgroup><col style="width:14%"><col style="width:15%"><col style="width:41%"><col style="width:15%"><col style="width:15%"></colgroup>' +
     '<thead><tr><th>권역</th><th>품목</th><th>업체(라인)</th><th>국가</th><th class="num">Capa (KT)</th></tr></thead><tbody>';
   rows.forEach(r => {
     const newGrp = r.region !== prev; prev = r.region;
+    const showItem = newGrp || r.item !== prevItem; prevItem = r.item;
     h += '<tr' + (newGrp ? ' class="grp"' : '') + '>' +
       '<td class="nm">' + (newGrp ? esc(r.region) : '') + '</td>' +
-      '<td>' + esc(r.item) + '</td>' +
+      '<td>' + (showItem ? esc(r.item) : '') + '</td>' +
       '<td class="nm" title="' + esc(r.company) + '">' + esc(r.company) + '</td>' +
       '<td>' + esc(r.country) + '</td>' +
       '<td class="num">' + fmt(r.capa) + '</td></tr>';
