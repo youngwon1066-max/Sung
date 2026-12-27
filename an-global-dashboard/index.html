@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <script data-boot>
-(function(){var de=document.documentElement;try{var t=localStorage.getItem('agd.theme');if(t!=='dark'&&t!=='light'){t='light';}de.setAttribute('data-theme',t);}catch(e){de.setAttribute('data-theme','light');}try{de.setAttribute('data-sb',localStorage.getItem('agd.sbCollapsed')==='1'?'collapsed':'');}catch(e){de.setAttribute('data-sb','');}})();
+(function(){var de=document.documentElement;function ct(){try{var m=String(document.cookie||'').match(/(?:^|;\s*)agd\.theme=(dark|light)/);return m?m[1]:null;}catch(e){return null;}}var t=null;try{t=localStorage.getItem('agd.theme');}catch(e){}if(t!=='dark'&&t!=='light'){t=ct();}if(t!=='dark'&&t!=='light'){t='light';}de.setAttribute('data-theme',t);try{de.setAttribute('data-sb',localStorage.getItem('agd.sbCollapsed')==='1'?'collapsed':'');}catch(e){de.setAttribute('data-sb','');}})();
 </script>
 <title>AN Global Dashboard</title>
 <meta name="description" content="AN(아크릴로니트릴) 글로벌 가동현황·Loss·Capa 대시보드 — 중국 SCI99 · 해외 Platts/ICIS/CMA 기준">
@@ -193,7 +193,7 @@
   .toolbar{display:flex;align-items:center;gap:6px;flex:none}
   .toolbar .btn{display:inline-flex;align-items:center;gap:5px;text-decoration:none}
   .toolbar .btn svg{width:13px;height:13px;flex:none}
-  .toolbar .btn.tb-theme{display:none;gap:4px}
+  .toolbar .btn.tb-theme{display:inline-flex;gap:4px}
 
   #viewRoot{
     display:flex;flex-direction:column;gap:12px;padding:14px 24px calc(36px + env(safe-area-inset-bottom));
@@ -1200,8 +1200,17 @@ try { const t = sessionStorage.getItem('agd.tab'); if (t && document.querySelect
 
 /* ---------- 테마 (라이트 / 다크) ---------- */
 const THEME_KEY = 'agd.theme';
+function themeCookie(){
+  try { const m = String(document.cookie || '').match(/(?:^|;\s*)agd\.theme=(dark|light)/); return m ? m[1] : null; } catch(e){}
+  return null;
+}
+function writeThemeCookie(theme){
+  try { document.cookie = 'agd.theme=' + theme + ';path=/;max-age=31536000;SameSite=Lax'; } catch(e){}
+}
 function storedTheme(){
   try { const t = localStorage.getItem(THEME_KEY); if (t === 'dark' || t === 'light') return t; } catch(e){}
+  const c = themeCookie();
+  if (c === 'dark' || c === 'light') return c;
   return null;
 }
 function currentTheme(){
@@ -1226,7 +1235,10 @@ function paintTheme(){
 function applyTheme(theme, persist){
   theme = theme === 'dark' ? 'dark' : 'light';
   try { if (document.documentElement && document.documentElement.setAttribute) document.documentElement.setAttribute('data-theme', theme); } catch(e){}
-  if (persist){ try { localStorage.setItem(THEME_KEY, theme); } catch(e){} }
+  if (persist){
+    try { localStorage.setItem(THEME_KEY, theme); } catch(e){}
+    writeThemeCookie(theme);
+  }
   paintTheme();
 }
 function toggleTheme(){ applyTheme(currentTheme() === 'dark' ? 'light' : 'dark', true); }
@@ -2954,12 +2966,23 @@ window.addEventListener('resize', () => {
 
 /* ---------- 테마 · 드로어 초기화 ---------- */
 const tBtn = $('themeToggle'), tBtnTop = $('themeToggleTop'), mBtn = $('menuBtn'), sbT = $('sbToggle');
-if (tBtn) tBtn.addEventListener('click', toggleTheme);
-if (tBtnTop) tBtnTop.addEventListener('click', toggleTheme);
+/* 테마 토글은 문서 단위 클릭 위임 — 버튼 내부가 다시 그려지거나 다시 붙여도 항상 동작 */
+if (document.addEventListener){
+  document.addEventListener('click', e => {
+    const t = e.target && e.target.closest ? e.target.closest('#themeToggle, #themeToggleTop') : null;
+    if (t) toggleTheme();
+  });
+} else {
+  if (tBtn) tBtn.addEventListener('click', toggleTheme);
+  if (tBtnTop) tBtnTop.addEventListener('click', toggleTheme);
+}
 if (mBtn) mBtn.addEventListener('click', () => setDrawer(!drawerOpen));
 if (sbT) sbT.addEventListener('click', toggleSb);
 paintSbToggle();
 if (document.addEventListener) document.addEventListener('keydown', e => { if ((e.key === 'Escape' || e.key === 'Esc') && drawerOpen) setDrawer(false); });
+if (window.addEventListener) window.addEventListener('storage', e => {
+  if (e && e.key === THEME_KEY && (e.newValue === 'dark' || e.newValue === 'light')) applyTheme(e.newValue, false);
+});
 const initTheme = storedTheme() || 'light';
 applyTheme(initTheme, false);
 

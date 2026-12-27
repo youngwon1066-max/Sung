@@ -3,7 +3,7 @@
    - 오프라인이거나 응답이 실패하면 캐시로 폴백
    - 주의: 같은 출처의 다른 앱(/Sung/ 피클마린트래킹, /Sung/platts-an/) 캐시는 건드리지 않는다.
      캐시 정리도 'an-global-' 접두어가 붙은 것만 지운다. */
-const VERSION = 'an-global-v20';
+const VERSION = 'an-global-v21';
 const SHELL = [
   './',
   './index.html',
@@ -38,10 +38,10 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(req.url);
   const sameOrigin = url.origin === self.location.origin;
 
-  // 화면 이동: 네트워크 우선 → 실패 시 캐시 index.html
+  // 화면 이동: 네트워크 우선(HTTP 캐시 건너뛰고 재검증 — GitHub Pages max-age=600 로 새 버전이 늦게 보이는 것 방지) → 실패 시 캐시 index.html
   if (req.mode === 'navigate') {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-cache' })
         .then((res) => {
           const copy = res.clone();
           caches.open(VERSION).then((c) => c.put('./index.html', copy)).catch(() => {});
@@ -55,7 +55,7 @@ self.addEventListener('fetch', (event) => {
   // 같은 출처 정적 자산: 네트워크 우선 + 캐시 갱신, 실패 시 캐시
   if (sameOrigin) {
     event.respondWith(
-      fetch(req)
+      fetch(req, { cache: 'no-cache' })
         .then((res) => {
           if (res && res.ok) {
             const copy = res.clone();
