@@ -419,14 +419,14 @@
 
   /* 열별 필터 행 (헤더 바로 아래 · 헤더와 함께 sticky) */
   .rtable thead tr.hrow th,.heattable thead tr.hrow th{border-bottom:1px solid var(--line)}
-  .rtable thead tr.frow th,.heattable thead tr.frow th{
+  .rtable thead tr.cfrow th,.heattable thead tr.cfrow th{
     top:var(--hrow-h,29px);z-index:4;vertical-align:middle;
     padding:3px 4px 5px;border-bottom:1px solid var(--line-strong);
     background:var(--card);box-shadow:inset 0 -1px 0 var(--line-strong);
   }
-  .heattable thead tr.frow th,.heattable thead tr.hrow th{box-shadow:0 0 0 3px var(--card)}
-  .rtable thead tr.frow th.lab,.heattable thead tr.frow th.lab{z-index:6}
-  .rtable thead tr.frow th.cfna{color:var(--faint);text-align:center;font-weight:600;font-size:10px}
+  .heattable thead tr.cfrow th,.heattable thead tr.hrow th{box-shadow:0 0 0 3px var(--card)}
+  .rtable thead tr.cfrow th.lab,.heattable thead tr.cfrow th.lab{z-index:6}
+  .rtable thead tr.cfrow th.cfna{color:var(--faint);text-align:center;font-weight:600;font-size:10px}
   .cf-in,.cf-sel{
     display:block;width:100%;min-width:0;height:24px;border:1px solid var(--line);border-radius:6px;
     background:var(--card-2);color:var(--text);font-size:10.5px;font-weight:600;line-height:1.2;
@@ -1376,7 +1376,7 @@ function opRowsTable(rows, cf, ctx, emptyMsg){
     '<col style="width:17%"><col style="width:11%"><col style="width:9%"><col style="width:12%">' +
     '<col style="width:6%"><col style="width:6%"><col style="width:9%"><col style="width:30%"></colgroup>' +
     '<thead><tr class="hrow"><th>업체(라인)</th><th>상태</th><th>국가</th><th>사이트</th><th class="num" title="단위 KT">Capa</th><th class="num">가동률</th><th>날짜</th><th>상세내역</th></tr>' +
-    '<tr class="frow">' +
+    '<tr class="cfrow">' +
       '<th>' + cfInput('company', cf.company, '업체·라인', '업체(라인)') + '</th>' +
       '<th>' + cfSelect('status', cf.status, ctx.statusOpts, '상태') + '</th>' +
       '<th>' + cfSelect('country', cf.country, ctx.countryOpts, '국가') + '</th>' +
@@ -1472,7 +1472,7 @@ function renderHeat(refocus){
   const segBtns = document.querySelectorAll('#lossRowsSeg button');
   if (segBtns[0]) segBtns[0].innerHTML = '손실 라인 ' + H.lossCount;
   let h = '<table class="heattable"><thead><tr class="hrow"><th class="lab">업체(라인)</th>' + MONTHS.map(m => '<th class="hc">' + m + '</th>').join('') + '<th class="hc hctot">합계</th></tr>' +
-    '<tr class="frow"><th class="lab">' + cfInput('company', state.heatQ, '업체·라인 검색', '업체(라인)') + '</th><th class="cfblk" colspan="13"></th></tr></thead><tbody>';
+    '<tr class="cfrow"><th class="lab">' + cfInput('company', state.heatQ, '업체·라인 검색', '업체(라인)') + '</th><th class="cfblk" colspan="13"></th></tr></thead><tbody>';
   let prevCo = null;
   H.rows.forEach(l => {
     const sep = prevCo !== null && l.company !== prevCo;
@@ -1575,7 +1575,7 @@ function renderPlantList(refocus){
   if (mode === 'site'){
     h = '<table class="rtable ptable"><colgroup><col style="width:21%"><col style="width:8%"><col style="width:24%"><col style="width:8%"><col style="width:11%"><col style="width:18%"><col style="width:10%"></colgroup>' +
       '<thead><tr class="hrow"><th>업체</th><th>공정</th><th>사이트</th><th>국가</th><th>권역</th><th>좌표 (위도, 경도)</th><th class="num">Capa (KT)</th></tr>' +
-      '<tr class="frow">' +
+      '<tr class="cfrow">' +
         '<th>' + cfInput('company', cf.company, '업체', '업체') + '</th>' +
         '<th>' + cfSelect('process', cf.process, ctx.processOpts, '공정') + '</th>' +
         '<th>' + cfSelect('site', cf.site, ctx.siteOpts, '사이트') + '</th>' +
@@ -1595,7 +1595,7 @@ function renderPlantList(refocus){
   } else {
     h = '<table class="rtable ptable"><colgroup><col style="width:24%"><col style="width:8%"><col style="width:26%"><col style="width:8%"><col style="width:11%"><col style="width:11%"><col style="width:12%"></colgroup>' +
       '<thead><tr class="hrow"><th>업체(라인)</th><th>공정</th><th>사이트</th><th>국가</th><th>권역</th><th>적용일</th><th class="num">Capa (KT)</th></tr>' +
-      '<tr class="frow">' +
+      '<tr class="cfrow">' +
         '<th>' + cfInput('company', cf.company, '업체·라인', '업체(라인)') + '</th>' +
         '<th>' + cfSelect('process', cf.process, ctx.processOpts, '공정') + '</th>' +
         '<th>' + cfSelect('site', cf.site, ctx.siteOpts, '사이트') + '</th>' +
@@ -1838,7 +1838,7 @@ function renderSchedLines(refocus){
   let prev = '', prevItem = '';
   let h = '<table class="rtable ptable"><colgroup><col style="width:14%"><col style="width:15%"><col style="width:41%"><col style="width:15%"><col style="width:15%"></colgroup>' +
     '<thead><tr class="hrow"><th>권역</th><th>품목</th><th>업체(라인)</th><th>국가</th><th class="num">Capa (KT)</th></tr>' +
-    '<tr class="frow">' +
+    '<tr class="cfrow">' +
       '<th>' + cfSelect('region', cf.region, ctx.regionOpts, '권역') + '</th>' +
       '<th>' + cfSelect('item', cf.item, ctx.itemOpts, '품목') + '</th>' +
       '<th>' + cfInput('company', cf.company, '업체·라인', '업체(라인)') + '</th>' +
