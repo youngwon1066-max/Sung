@@ -56,6 +56,7 @@
     --heat2: #FCD98C; --heat2t: #3F2700;
     --heat3: #F2A64C; --heat3t: #331B00;
     --heat4: #C2410C; --heat4t: #FFFFFF;
+    --heat-sep: #C5D0DE;
 
     --map-sea: #E8EEF5; --map-land: #D5DCE4; --map-edge: #BCC6D1; --map-grat: rgb(15 23 42 / .07);
     --sel-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.5l3 3 3-3' fill='none' stroke='%2364748B' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -93,6 +94,7 @@
     --heat2: rgba(243,160,70,.38); --heat2t: #FFEFD9;
     --heat3: rgba(240,130,50,.58); --heat3t: #FFFFFF;
     --heat4: rgba(200,70,30,.82); --heat4t: #FFFFFF;
+    --heat-sep: #36465F;
 
     --map-sea: #0A1220; --map-land: #1F2B3D; --map-edge: #334561; --map-grat: rgb(255 255 255 / .06);
     --sel-arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.5l3 3 3-3' fill='none' stroke='%2394A3B8' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
@@ -339,11 +341,26 @@
   .btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
   .btn.reset{font-size:11.5px;padding:0 10px}
 
+  /* 카드 헤더 우측 동작 묶음 · 엑셀 다운로드 버튼 · 안내 토스트 */
+  .cardacts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+  .sgact{display:inline-flex;align-items:center;gap:6px;flex:none}
+  .dlbtn{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:0 10px;font-size:11.5px;font-weight:700;white-space:nowrap}
+  .dlbtn svg{width:13px;height:13px;flex:none}
+  .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translate(-50%,12px);z-index:120;
+    max-width:min(92vw,560px);padding:9px 14px;border-radius:12px;background:#0F172A;color:#FFFFFF;
+    font-size:12px;font-weight:600;line-height:1.45;box-shadow:0 6px 20px rgb(0 0 0 / .28);
+    opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+  .toast.err{background:#B91C1C}
+  [data-theme="dark"] .toast{background:#E2E8F0;color:#0F172A}
+  [data-theme="dark"] .toast.err{background:#FCA5A5;color:#3B0A0A}
+
   /* 테이블 */
-  .tscroll{overflow-x:auto;min-width:0;-webkit-overflow-scrolling:touch}
+  .tscroll{overflow:auto;max-height:clamp(320px,64vh,720px);min-width:0;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
   table{border-collapse:collapse;font-size:11.5px;width:max-content;min-width:100%}
   th,td{padding:5px 8px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-  thead th{font-weight:700;color:var(--text-2);font-size:10.5px;vertical-align:bottom;border-bottom:1px solid var(--line-strong)}
+  thead th{font-weight:700;color:var(--text-2);font-size:10.5px;vertical-align:bottom;border-bottom:1px solid var(--line-strong);
+    position:sticky;top:0;z-index:3;background:var(--card);box-shadow:inset 0 -1px 0 var(--line-strong)}
   tbody td{border-bottom:1px solid var(--line)}
   tbody tr:last-child td{border-bottom:0}
   .sumtable td{color:var(--text)}
@@ -351,7 +368,7 @@
   .sumtable .tot{font-weight:700}
   .sumtable tr.grp th,.sumtable tr.grp td{border-top:1px solid var(--line-strong)}
   th.lab,td.lab{text-align:left;position:sticky;left:0;background:var(--card);z-index:2}
-  thead th.lab{z-index:3}
+  thead th.lab{z-index:5}
   .sumtable th.lab{font-size:11.5px;color:var(--text);font-weight:700;padding-right:10px}
   .sumtable th.tot,.sumtable td.tot{padding-left:10px}
 
@@ -362,8 +379,9 @@
   .hl.h3{background:var(--heat3);color:var(--heat3t)}
   .hl.h4{background:var(--heat4);color:var(--heat4t)}
   .heattable{border-collapse:separate;border-spacing:3px;font-size:11px;width:100%;min-width:560px;table-layout:fixed}
-  .heattable thead th{border-bottom:0}
+  .heattable thead th{border-bottom:0;background:var(--card);box-shadow:0 0 0 3px var(--card)}
   .heattable tbody td{border-bottom:0}
+  .heattable tr.co-sep > th,.heattable tr.co-sep > td{border-top:1px dashed var(--heat-sep)}
   .heattable th.lab{font-weight:700;font-size:11px;padding-right:8px;min-width:0;width:26%;white-space:normal;text-align:left}
   .hname{display:block;line-height:1.3}
   .hmeta{display:block;font-weight:600;font-size:10px;color:var(--text-2);line-height:1.3}
@@ -397,6 +415,29 @@
   .rtable tr.grp td{border-top:1px solid var(--line-strong)}
   .rtable tr.tot td{font-weight:800;border-top:1px solid var(--line-strong);border-bottom:0;background:var(--card-2)}
   .rtable.ptable{min-width:760px}
+  .rtable tr.emptyrow td,.heattable tr.emptyrow td{text-align:center;color:var(--text-2);padding:16px 8px;font-size:11.5px}
+
+  /* 열별 필터 행 (헤더 바로 아래 · 헤더와 함께 sticky) */
+  .rtable thead tr.hrow th,.heattable thead tr.hrow th{border-bottom:1px solid var(--line)}
+  .rtable thead tr.frow th,.heattable thead tr.frow th{
+    top:var(--hrow-h,29px);z-index:4;vertical-align:middle;
+    padding:3px 4px 5px;border-bottom:1px solid var(--line-strong);
+    background:var(--card);box-shadow:inset 0 -1px 0 var(--line-strong);
+  }
+  .heattable thead tr.frow th,.heattable thead tr.hrow th{box-shadow:0 0 0 3px var(--card)}
+  .rtable thead tr.frow th.lab,.heattable thead tr.frow th.lab{z-index:6}
+  .rtable thead tr.frow th.cfna{color:var(--faint);text-align:center;font-weight:600;font-size:10px}
+  .cf-in,.cf-sel{
+    display:block;width:100%;min-width:0;height:24px;border:1px solid var(--line);border-radius:6px;
+    background:var(--card-2);color:var(--text);font-size:10.5px;font-weight:600;line-height:1.2;
+    padding:0 5px;outline:none;appearance:none;-webkit-appearance:none;
+  }
+  .cf-in{padding:0 6px}
+  .cf-in::placeholder{color:var(--faint);font-weight:500}
+  .cf-in::-webkit-search-cancel-button{-webkit-appearance:none}
+  .cf-sel{padding:0 17px 0 5px;background:var(--card-2) var(--sel-arrow) no-repeat right 4px center/9px 9px;cursor:pointer;text-overflow:ellipsis}
+  .cf-sel option{background:var(--card);color:var(--text)}
+  .cf-in:focus,.cf-sel:focus{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent-soft)}
 
   details.card > summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:32px}
   details.card > summary::-webkit-details-marker{display:none}
@@ -536,6 +577,8 @@
     .btn{min-height:36px}
     .search{min-height:40px}
     .msel{min-height:36px;font-size:12px}
+    .cf-in,.cf-sel{height:30px;font-size:11.5px}
+    .tscroll{max-height:clamp(280px,58vh,620px)}
     .mapbase button{min-height:36px}
     .mapctrl button{width:38px;height:38px}
     .chart{max-width:100%}
@@ -683,7 +726,8 @@
 
     <section class="panel" id="panel-ops" data-panel="ops" role="tabpanel" aria-label="가동현황" hidden>
       <div class="card">
-        <div class="cardhead"><h3>가동현황<span class="cap">Operation_AN · 131건</span></h3></div>
+        <div class="cardhead"><h3>가동현황<span class="cap">Operation_AN · 131건</span></h3>
+          <button type="button" class="btn dlbtn" id="dlOps" title="현재 조건의 가동현황을 엑셀(.xls)로 다운로드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>엑셀 다운로드</button></div>
         <div class="mapbar opbar" role="group" aria-label="가동현황 필터">
           <select class="msel" id="opRegion" aria-label="권역 선택"></select>
           <select class="msel" id="opCountry" aria-label="국가 선택"></select>
@@ -704,12 +748,16 @@
       <section class="card">
         <div class="cardhead">
           <h3>라인별 월별 손실일수</h3>
-          <div class="seg" id="lossRowsSeg" role="group" aria-label="라인 범위">
-            <button type="button" data-rows="loss" aria-pressed="true">손실 라인</button>
-            <button type="button" data-rows="all" aria-pressed="false">전체 64라인</button>
+          <div class="cardacts">
+            <div class="seg" id="lossRowsSeg" role="group" aria-label="라인 범위">
+              <button type="button" data-rows="loss" aria-pressed="true">손실 라인</button>
+              <button type="button" data-rows="all" aria-pressed="false">전체 64라인</button>
+            </div>
+            <button type="button" class="btn dlbtn" id="dlHeat" title="현재 조건의 라인별 월별 손실일수를 엑셀(.xls)로 다운로드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>엑셀 다운로드</button>
           </div>
         </div>
         <div class="heatlegend" aria-hidden="true"><span class="hl h1">1–7일</span><span class="hl h2">8–15일</span><span class="hl h3">16–24일</span><span class="hl h4">25–31일</span></div>
+        <div class="count" id="heatCount" style="margin-top:6px"></div>
         <div class="tscroll" id="heatTable" style="margin-top:8px"></div>
       </section>
     </section>
@@ -718,9 +766,12 @@
       <div class="card">
         <div class="cardhead">
           <h3>플랜트</h3>
-          <div class="seg" id="plantSeg" role="group" aria-label="플랜트 보기">
-            <button type="button" data-mode="site" aria-pressed="true">사이트별 37</button>
-            <button type="button" data-mode="line" aria-pressed="false">라인·적용일별 64</button>
+          <div class="cardacts">
+            <div class="seg" id="plantSeg" role="group" aria-label="플랜트 보기">
+              <button type="button" data-mode="site" aria-pressed="true">사이트별 37</button>
+              <button type="button" data-mode="line" aria-pressed="false">라인·적용일별 64</button>
+            </div>
+            <button type="button" class="btn dlbtn" id="dlPlant" title="현재 조건의 플랜트 표를 엑셀(.xls)로 다운로드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>엑셀 다운로드</button>
           </div>
         </div>
         <div class="filters">
@@ -745,10 +796,13 @@
         <section class="card">
           <div class="cardhead">
             <h3>연도별 Capa 랭킹</h3>
-            <div class="seg" id="yearlySeg" role="group" aria-label="랭킹 구분">
-              <button type="button" data-kind="region" aria-pressed="true">권역별</button>
-              <button type="button" data-kind="country" aria-pressed="false">국가별</button>
-              <button type="button" data-kind="company" aria-pressed="false">업체별 랭킹</button>
+            <div class="cardacts">
+              <div class="seg" id="yearlySeg" role="group" aria-label="랭킹 구분">
+                <button type="button" data-kind="region" aria-pressed="true">권역별</button>
+                <button type="button" data-kind="country" aria-pressed="false">국가별</button>
+                <button type="button" data-kind="company" aria-pressed="false">업체별 랭킹</button>
+              </div>
+              <button type="button" class="btn dlbtn" id="dlYearly" title="현재 랭킹 표를 엑셀(.xls)로 다운로드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>엑셀 다운로드</button>
             </div>
           </div>
           <div class="tscroll" id="yearlyTable"></div>
@@ -769,13 +823,16 @@
         <p class="cap note" id="schedNote"></p>
       </section>
       <section class="card">
-        <div class="cardhead"><h3>진행 중 라인<span class="cap">Operation_AN 최신 상태</span></h3></div>
+        <div class="cardhead"><h3>진행 중 라인<span class="cap">Operation_AN 최신 상태</span></h3>
+          <button type="button" class="btn dlbtn" id="dlLive" title="현재 조건의 진행 중 라인을 엑셀(.xls)로 다운로드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>엑셀 다운로드</button></div>
         <p class="cap" id="liveSummary" style="margin-bottom:8px"></p>
+        <div class="count" id="liveCount" style="margin-bottom:8px"></div>
         <div class="tscroll" id="liveList"></div>
       </section>
       <details class="card" id="schedDetails">
-        <summary><span class="stitle">Schedule_AN 라인 목록 <span class="cap">64라인 · 10,021 KT</span></span><span class="chev" aria-hidden="true"></span></summary>
-        <div id="schedLines" style="margin-top:8px"></div>
+        <summary><span class="stitle">Schedule_AN 라인 목록 <span class="cap">64라인 · 10,021 KT</span></span><span class="sgact"><button type="button" class="btn dlbtn" id="dlSchedLines" title="Schedule_AN 라인 목록을 엑셀(.xls)로 다운로드"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 19h16"/></svg>엑셀 다운로드</button><span class="chev" aria-hidden="true"></span></span></summary>
+        <div class="count" id="schedLinesCount" style="margin-top:8px"></div>
+        <div class="tscroll" id="schedLines" style="margin-top:8px"></div>
       </details>
     </section>
 
@@ -814,7 +871,7 @@
         </div>
         <div class="maplegend" id="mapLegend"></div>
         <div id="mapDetail" class="mapdetail"></div>
-        <p class="cap note">Plant_AN 37개 사이트 좌표(Latitude/Longitude)와 Operation_AN 최신 상태(64라인)를 위성지도(Esri World Imagery)에 표시합니다. 상단 권역·국가 선택을 바꾸면 해당 지역으로 지도가 자동 이동·확대되고, 외부 지도 연결이 안 되면 오프라인 내장 지도로 자동 전환됩니다. 핀 색상 = 최신 상태(사이트 내 가장 나쁜 상태 기준) · 핀을 눌러 상세 확인 · 지도를 끌어 이동(데스크톱은 Ctrl+휠 확대).</p>
+        <p class="cap note">Plant_AN 37개 사이트 좌표(Latitude/Longitude)와 Operation_AN 최신 상태(64라인)를 위성지도(Esri World Imagery)에 표시합니다. 상단 권역·국가 선택을 바꾸면 해당 지역으로 지도가 자동 이동·확대되고, 외부 지도 연결이 안 되면 오프라인 내장 지도로 자동 전환됩니다. 핀 색상 = 최신 상태(사이트 내 가장 나쁜 상태 기준) · 핀을 눌러 상세 확인 · 지도를 끌어 이동 · 마우스 휠로 확대·축소(커서 위치 기준).</p>
       </div>
     </section>
 
@@ -825,6 +882,7 @@
     </main>
   </div>
 </div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function(){
@@ -867,9 +925,15 @@ const totalPlantCapa = plants.reduce((s,p) => s + p.capa, 0);
 const state = {
   tab: 'summary',
   series: 'global',
-  op: {region:'All', country:'All', status:'All', q:'', limit:40},
-  lossRows: 'loss',
+  op: {region:'All', country:'All', status:'All', q:'', limit:40, company:'', site:'All', date:'', remarks:''},
+  live: {company:'', status:'All', country:'All', site:'All', date:'', remarks:''},
+  lossRows: 'loss', heatQ: '',
   plantMode: 'site', plantRegion: 'All', plantQ: '',
+  plantCf: {
+    site: {company:'', process:'All', site:'All', country:'All', date:''},
+    line: {company:'', process:'All', site:'All', country:'All', date:''}
+  },
+  schedCf: {region:'All', item:'All', company:'', country:'All'},
   yearlyKind: 'region', schedYear: null
 };
 try { const t = sessionStorage.getItem('agd.tab'); if (t && document.querySelector('.tab[data-tab="' + t + '"]')) state.tab = t; } catch(e){}
@@ -949,6 +1013,154 @@ function badge(st){
 }
 function chipHtml(value, on, count){
   return '<button type="button" class="chip" data-val="' + esc(value) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + esc(value) + '<small>' + fmt(count) + '</small></button>';
+}
+
+/* ---------- 열별 필터 · sticky 측정 · 엑셀 다운로드 · 토스트 공통 ---------- */
+function cfInput(field, val, ph, aria){
+  return '<input class="cf-in" type="search" inputmode="search" autocomplete="off" data-cf="' + field + '" value="' + esc(val || '') + '" placeholder="' + esc(ph || '검색') + '" aria-label="' + esc(aria || ph || field) + ' 열 필터">';
+}
+function cfSelect(field, val, pairs, aria){
+  let h = '<select class="cf-sel" data-cf="' + field + '" aria-label="' + esc(aria || field) + ' 열 필터">';
+  pairs.forEach(p => {
+    const v = String(p[0]), lb = String(p[1]);
+    h += '<option value="' + esc(v) + '"' + (String(val) === v ? ' selected' : '') + '>' + esc(lb) + '</option>';
+  });
+  return h + '</select>';
+}
+function cfOptsFrom(rows, val, keyFn, order){
+  const m = {};
+  rows.forEach(r => { const k = String(keyFn(r)); m[k] = (m[k] || 0) + 1; });
+  const keys = order ? order.filter(k => m[k] || k === val) : Object.keys(m).sort((a, b) => (m[b] - m[a]) || a.localeCompare(b));
+  const pairs = [['All', '전체 (' + fmt(rows.length) + ')']];
+  keys.forEach(k => pairs.push([k, k + ' (' + fmt(m[k] || 0) + ')']));
+  return pairs;
+}
+function cfActive(cf, fields){
+  for (let i = 0; i < fields.length; i++){
+    const v = cf[fields[i]];
+    if (v === undefined || v === null) continue;
+    if (String(v).trim() !== '' && v !== 'All') return true;
+  }
+  return false;
+}
+function cfField(e){
+  const t = e && e.target; if (!t) return null;
+  if (t.dataset && t.dataset.cf) return {field: t.dataset.cf, el: t};
+  const c = t.closest ? t.closest('[data-cf]') : null;
+  return c ? {field: c.dataset.cf, el: c} : null;
+}
+function cfRefocus(hostId, field){
+  try {
+    if (!field) return;
+    const host = $(hostId);
+    if (!host || typeof host.querySelector !== 'function') return;
+    const el = host.querySelector('[data-cf="' + field + '"]');
+    if (!el || typeof el.focus !== 'function') return;
+    el.focus();
+    try { if (typeof el.setSelectionRange === 'function') el.setSelectionRange(el.value.length, el.value.length); } catch(_){}
+  } catch(_){}
+}
+/* sticky 헤더 바로 밑에 필터 행이 붙도록 실제 헤더 행 높이를 측정해 --hrow-h 로 넘김 */
+function stickHead(hostId){
+  try {
+    const host = $(hostId);
+    if (!host || typeof host.querySelector !== 'function') return;
+    const tbl = host.querySelector('table');
+    if (!tbl || !tbl.getBoundingClientRect) return;
+    const hr = tbl.querySelector('thead tr');
+    if (!hr) return;
+    const h = hr.getBoundingClientRect().height;
+    if (h > 0) tbl.style.setProperty('--hrow-h', h.toFixed(2) + 'px');
+  } catch(_){}
+}
+function stickHeads(){ ['opList', 'liveList', 'plantList', 'schedLines', 'heatTable'].forEach(stickHead); }
+
+let toastTimer = null;
+function showToast(msg, kind){
+  try {
+    const t = $('toast'); if (!t) return;
+    t.textContent = msg;
+    t.className = 'toast show' + (kind === 'err' ? ' err' : '');
+    if (toastTimer && typeof clearTimeout === 'function') clearTimeout(toastTimer);
+    if (typeof setTimeout === 'function') toastTimer = setTimeout(function(){ try { t.className = 'toast'; } catch(_){} }, 5200);
+  } catch(_){}
+}
+const numOrNull = v => (v === null || v === undefined || v === '' || isNaN(Number(v))) ? null : Number(v);
+function xlsDate(){
+  try { const m = /^\d{4}-\d{2}-\d{2}/.exec(String(D.meta && D.meta.updated || '')); if (m) return m[0]; } catch(_){}
+  return 'export';
+}
+function xmlEsc(s){
+  return String(s === null || s === undefined ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&apos;')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '');
+}
+/* Excel 2003 XML(SpreadsheetML) 셀 — 숫자는 Number 타입(정수는 천단위 서식)으로 내보낸다 */
+function xlsCell(v, style){
+  if (v === null || v === undefined || v === '') return '<Cell' + (style ? ' ss:StyleID="' + style + '"' : '') + '/>';
+  if (typeof v === 'number' && isFinite(v)){
+    const stl = style || (Math.abs(v - Math.round(v)) < 1e-9 ? 'num' : '');
+    return '<Cell' + (stl ? ' ss:StyleID="' + stl + '"' : '') + '><Data ss:Type="Number">' + v + '</Data></Cell>';
+  }
+  return '<Cell' + (style ? ' ss:StyleID="' + style + '"' : '') + '><Data ss:Type="String">' + xmlEsc(v) + '</Data></Cell>';
+}
+function xlsWidth(str){
+  let w = 0;
+  String(str === null || str === undefined ? '' : str).split('').forEach(ch => { w += ch.charCodeAt(0) > 255 ? 11 : 6; });
+  return Math.max(46, Math.min(300, w + 18));
+}
+function buildXlsXml(sheets){
+  let x = '<?xml version="1.0" encoding="UTF-8"?>\n<?mso-application progid="Excel.Sheet"?>\n';
+  x += '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">\n';
+  x += '<Styles>' +
+    '<Style ss:ID="Default" ss:Name="Normal"><Alignment ss:Vertical="Center"/><Font ss:FontName="맑은 고딕" ss:Size="10" ss:Color="#0F172A"/></Style>' +
+    '<Style ss:ID="hd"><Font ss:FontName="맑은 고딕" ss:Size="10" ss:Bold="1" ss:Color="#0F172A"/><Interior ss:Color="#E8EEF7" ss:Pattern="Solid"/>' +
+      '<Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/>' +
+      '<Borders><Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1" ss:Color="#94A3B8"/></Borders></Style>' +
+    '<Style ss:ID="pct"><NumberFormat ss:Format="0.0%"/></Style>' +
+    '<Style ss:ID="num"><NumberFormat ss:Format="#,##0"/></Style>' +
+    '</Styles>\n';
+  sheets.forEach(sh => {
+    const head = sh.head || [], rows = sh.rows || [];
+    const widths = head.map((h, i) => {
+      let m = xlsWidth(h);
+      rows.forEach(r => { const w = xlsWidth(r[i]); if (w > m) m = w; });
+      return Math.min(300, m);
+    });
+    x += '<Worksheet ss:Name="' + xmlEsc(sh.name) + '">\n<Table>\n';
+    widths.forEach(w => { x += '<Column ss:AutoFitWidth="0" ss:Width="' + w + '"/>\n'; });
+    x += '<Row>' + head.map(h => '<Cell ss:StyleID="hd"><Data ss:Type="String">' + xmlEsc(h) + '</Data></Cell>').join('') + '</Row>\n';
+    rows.forEach(r => {
+      x += '<Row>' + r.map((v, i) => {
+        if (sh.pctCols && sh.pctCols.indexOf(i) !== -1){
+          if (typeof v === 'number' && isFinite(v)) return '<Cell ss:StyleID="pct"><Data ss:Type="Number">' + v + '</Data></Cell>';
+          return '<Cell/>';
+        }
+        return xlsCell(v);
+      }).join('') + '</Row>\n';
+    });
+    x += '</Table>\n</Worksheet>\n';
+  });
+  return x + '</Workbook>';
+}
+function saveXls(filename, sheets){
+  try {
+    if (typeof Blob === 'undefined' || typeof URL === 'undefined' || !URL.createObjectURL) throw new Error('blob unsupported');
+    const xml = buildXlsXml(sheets);
+    const blob = new Blob(['\uFEFF' + xml], {type: 'application/vnd.ms-excel;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; a.rel = 'noopener';
+    try { a.style.display = 'none'; } catch(_){}
+    document.body.appendChild(a);
+    a.click();
+    if (typeof setTimeout === 'function') setTimeout(function(){ try { document.body.removeChild(a); URL.revokeObjectURL(url); } catch(_){} }, 2000);
+    showToast('엑셀 파일 저장을 시작했어요 · ' + filename + ' · 저장이 안 되면 GitHub Pages(youngwon1066-max.github.io/Sung/an-global-dashboard)에서 열어 다시 시도해 주세요.');
+    return true;
+  } catch (err) {
+    showToast('엑셀 다운로드가 이 화면에서 막혔어요. 브라우저나 GitHub Pages(youngwon1066-max.github.io/Sung/an-global-dashboard)에서 다시 시도해 주세요.', 'err');
+    return false;
+  }
 }
 function opItem(o){
   return '<div class="item"><div class="itop"><div class="iname">' + esc(o.company) + ' ' + esc(o.line) + badge(o.status) + '</div><div class="idate">' + esc(o.date) + '</div></div>' +
@@ -1098,18 +1310,42 @@ function renderRecent(){
 }
 
 /* ---------- 2. 가동현황 ---------- */
-function opFiltered(){
+let opTopPairs = {status: [], country: []};
+function opColMatch(o, cf, skip){
+  const cq = String(cf.company || '').trim().toLowerCase();
+  if (skip !== 'company' && cq && (o.company + ' ' + o.line).toLowerCase().indexOf(cq) === -1) return false;
+  if (skip !== 'status' && cf.status !== 'All' && o.status !== cf.status) return false;
+  if (skip !== 'country' && cf.country !== 'All' && o.country !== cf.country) return false;
+  if (skip !== 'site' && cf.site !== 'All' && o.site !== cf.site) return false;
+  const dq = String(cf.date || '').trim();
+  if (skip !== 'date' && dq && String(o.date).indexOf(dq) === -1) return false;
+  const rq = String(cf.remarks || '').trim().toLowerCase();
+  if (skip !== 'remarks' && rq && String(o.remarks || '').toLowerCase().indexOf(rq) === -1) return false;
+  return true;
+}
+function opSearchHit(o, q){
+  if (!q) return true;
+  return (o.company + ' ' + o.line + ' ' + o.site + ' ' + o.country + ' ' + o.region + ' ' + o.remarks).toLowerCase().indexOf(q) !== -1;
+}
+function opsTopFiltered(){
   const q = state.op.q.trim().toLowerCase();
-  return opsDesc.filter(o => {
-    if (state.op.region !== 'All' && o.region !== state.op.region) return false;
-    if (state.op.country !== 'All' && o.country !== state.op.country) return false;
-    if (state.op.status !== 'All' && o.status !== state.op.status) return false;
-    if (q){
-      const hay = (o.company + ' ' + o.line + ' ' + o.site + ' ' + o.country + ' ' + o.region + ' ' + o.remarks).toLowerCase();
-      if (hay.indexOf(q) === -1) return false;
-    }
-    return true;
-  });
+  return opsDesc.filter(o =>
+    (state.op.region === 'All' || o.region === state.op.region) &&
+    (state.op.country === 'All' || o.country === state.op.country) &&
+    (state.op.status === 'All' || o.status === state.op.status) &&
+    opSearchHit(o, q));
+}
+function opsFilteredRows(){
+  return opsTopFiltered().filter(o => opColMatch(o, state.op));
+}
+function opsSiteBase(){
+  const q = state.op.q.trim().toLowerCase();
+  return opsDesc.filter(o =>
+    (state.op.region === 'All' || o.region === state.op.region) &&
+    opSearchHit(o, q) && opColMatch(o, state.op, 'site'));
+}
+function opTopDirty(){
+  return state.op.region !== 'All' || state.op.country !== 'All' || state.op.status !== 'All' || state.op.q.trim() !== '';
 }
 function renderOpFilters(){
   const regCount = {};
@@ -1121,21 +1357,34 @@ function renderOpFilters(){
   inRegion.forEach(o => { cCount[o.country] = (cCount[o.country] || 0) + 1; });
   if (state.op.country !== 'All' && !cCount[state.op.country]) state.op.country = 'All';
   const countries = Object.keys(cCount).sort((a, b) => cCount[b] - cCount[a] || a.localeCompare(b));
-  $('opCountry').innerHTML = mapOptions(countries.map(c => [c, cCount[c]]), state.op.country, inRegion.length);
+  const countryList = countries.map(c => [c, cCount[c]]);
+  $('opCountry').innerHTML = mapOptions(countryList, state.op.country, inRegion.length);
   $('opCountry').value = state.op.country;
   const inRC = inRegion.filter(o => state.op.country === 'All' || o.country === state.op.country);
   const sCount = {Normal: 0, Maintenance: 0, Reduced: 0, Shutdown: 0};
   inRC.forEach(o => { if (sCount[o.status] !== undefined) sCount[o.status]++; });
+  opTopPairs = {
+    country: mapOptionPairs(countryList, inRegion.length),
+    status: [['All', '전체 (' + fmt(inRC.length) + ')']].concat(['Normal', 'Reduced', 'Maintenance', 'Shutdown'].map(st => [st, st + ' (' + fmt(sCount[st]) + ')']))
+  };
   $('opStatus').innerHTML = [['All', inRC.length], ['Normal', sCount.Normal], ['Reduced', sCount.Reduced], ['Maintenance', sCount.Maintenance], ['Shutdown', sCount.Shutdown]]
     .map(([s, n]) => '<button type="button" class="chip" data-val="' + esc(s) + '" aria-pressed="' + (state.op.status === s ? 'true' : 'false') + '">' +
       (s !== 'All' && STATUS_COLOR[s] ? '<i class="sdot" style="background:' + STATUS_COLOR[s] + '"></i>' : '') + esc(s) + '<small>' + fmt(n) + '</small></button>').join('');
 }
-function opRowsTable(rows){
-  if (!rows.length) return '';
+function opRowsTable(rows, cf, ctx, emptyMsg){
   let h = '<table class="rtable optable"><colgroup>' +
-    '<col style="width:18%"><col style="width:11%"><col style="width:7%"><col style="width:13%">' +
-    '<col style="width:7%"><col style="width:7%"><col style="width:9%"><col style="width:28%"></colgroup>' +
-    '<thead><tr><th>업체(라인)</th><th>상태</th><th>국가</th><th>사이트</th><th class="num" title="단위 KT">Capa</th><th class="num">가동률</th><th>날짜</th><th>상세내역</th></tr></thead><tbody>';
+    '<col style="width:17%"><col style="width:11%"><col style="width:9%"><col style="width:12%">' +
+    '<col style="width:6%"><col style="width:6%"><col style="width:9%"><col style="width:30%"></colgroup>' +
+    '<thead><tr class="hrow"><th>업체(라인)</th><th>상태</th><th>국가</th><th>사이트</th><th class="num" title="단위 KT">Capa</th><th class="num">가동률</th><th>날짜</th><th>상세내역</th></tr>' +
+    '<tr class="frow">' +
+      '<th>' + cfInput('company', cf.company, '업체·라인', '업체(라인)') + '</th>' +
+      '<th>' + cfSelect('status', cf.status, ctx.statusOpts, '상태') + '</th>' +
+      '<th>' + cfSelect('country', cf.country, ctx.countryOpts, '국가') + '</th>' +
+      '<th>' + cfSelect('site', cf.site, ctx.siteOpts, '사이트') + '</th>' +
+      '<th class="cfna">–</th><th class="cfna">–</th>' +
+      '<th>' + cfInput('date', cf.date, 'YYYY-MM', '날짜') + '</th>' +
+      '<th>' + cfInput('remarks', cf.remarks, '상세내역', '상세내역') + '</th>' +
+    '</tr></thead><tbody>';
   rows.forEach(o => {
     const nm = o.company + ' ' + o.line;
     h += '<tr><td class="nm" title="' + esc(nm) + '">' + esc(o.company) + ' ' + esc(o.line) + '</td>' +
@@ -1146,18 +1395,21 @@ function opRowsTable(rows){
       '<td title="' + esc(o.date) + '">' + esc(o.date) + '</td>' +
       '<td class="rm" title="' + esc(o.remarks) + '">' + esc(o.remarks) + '</td></tr>';
   });
+  if (!rows.length) h += '<tr class="emptyrow"><td colspan="8">' + esc(emptyMsg || '조건에 맞는 가동현황이 없습니다.') + '</td></tr>';
   return h + '</tbody></table>';
 }
-function renderOpList(){
-  const rows = opFiltered();
+function renderOpList(refocus){
+  const rows = opsFilteredRows();
   const shown = rows.slice(0, state.op.limit);
-  $('opList').innerHTML = shown.length ? opRowsTable(shown) : '<p class="cap">조건에 맞는 가동현황이 없습니다.</p>';
-  const dirty = state.op.region !== 'All' || state.op.country !== 'All' || state.op.status !== 'All' || state.op.q.trim() !== '';
-  $('opCount').innerHTML = '<span>' + fmt(rows.length) + '건 중 ' + fmt(shown.length) + '건 표시</span>' +
+  const siteOpts = cfOptsFrom(opsSiteBase(), state.op.site, o => o.site);
+  $('opList').innerHTML = opRowsTable(shown, state.op, {statusOpts: opTopPairs.status, countryOpts: opTopPairs.country, siteOpts: siteOpts});
+  stickHead('opList');
+  const dirty = opTopDirty() || cfActive(state.op, ['company', 'site', 'date', 'remarks']);
+  $('opCount').innerHTML = '<span>' + fmt(shown.length) + ' / ' + fmt(rows.length) + '건 표시' + (rows.length !== ops.length ? ' · 전체 ' + fmt(ops.length) + '건' : '') + '</span>' +
     (dirty ? '<button type="button" class="btn reset" id="opReset">필터 초기화</button>' : '');
   if (dirty){
     $('opReset').addEventListener('click', () => {
-      state.op = {region: 'All', country: 'All', status: 'All', q: '', limit: 40};
+      state.op = {region: 'All', country: 'All', status: 'All', q: '', limit: 40, company: '', site: 'All', date: '', remarks: ''};
       $('opQ').value = '';
       renderOps();
     });
@@ -1165,6 +1417,13 @@ function renderOpList(){
   $('opMore').innerHTML = rows.length > shown.length ? '<button type="button" class="btn primary" id="opMoreBtn">더 보기 (' + fmt(rows.length - shown.length) + '건)</button>' : '';
   const mb = $('opMoreBtn');
   if (mb) mb.addEventListener('click', () => { state.op.limit += 60; renderOpList(); });
+  cfRefocus('opList', refocus);
+}
+function exportOps(){
+  const rows = opsFilteredRows();
+  const head = ['권역', '국가', '업체', '라인', '사이트', '공정', '상태', 'Capa(KT)', '가동률(%)', '날짜', '상세내역'];
+  const data = rows.map(o => [o.region, o.country, o.company, o.line, o.site, o.process, o.status, numOrNull(o.capa), numOrNull(o.op), o.date, clean(o.remarks)]);
+  return saveXls('AN_Global_가동현황_' + xlsDate() + '.xls', [{name: '가동현황', head: head, rows: data}]);
 }
 function renderOps(){ renderOpFilters(); renderOpList(); }
 
@@ -1195,57 +1454,135 @@ function heatCell(d, i, l){
   const lvl = v <= 7 ? 1 : v <= 15 ? 2 : v <= 24 ? 3 : 4;
   return '<td class="hc heat h' + lvl + '">' + v + '</td>';
 }
-function renderHeat(){
-  document.querySelectorAll('#lossRowsSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.rows === state.lossRows ? 'true' : 'false'));
+function heatView(){
   const lossOnly = state.lossRows === 'loss';
   const lossCount = mLines.filter(l => l.total > 0 || l.months.some(v => v > 0)).length;
-  const segBtns = document.querySelectorAll('#lossRowsSeg button');
-  if (segBtns[0]) segBtns[0].innerHTML = '손실 라인 ' + lossCount;
   let rows = mLines.filter(l => !lossOnly || l.total > 0 || l.months.some(v => v > 0));
   rows = lossOnly
     ? rows.slice().sort((a, b) => b.total - a.total || a.company.localeCompare(b.company))
     : rows.slice().sort((a, b) => (a.company + ' ' + a.line).localeCompare(b.company + ' ' + b.line));
-  let h = '<table class="heattable"><thead><tr><th class="lab">업체(라인)</th>' + MONTHS.map(m => '<th class="hc">' + m + '</th>').join('') + '<th class="hc hctot">합계</th></tr></thead><tbody>';
-  rows.forEach(l => {
-    h += '<tr><th scope="row" class="lab"><span class="hname">' + esc(l.company) + ' ' + esc(l.line) + '</span><span class="hmeta">' + esc(l.country) + ' · ' + fmt(l.capa) + ' KT</span></th>' +
+  const baseCount = rows.length;
+  const q = String(state.heatQ || '').trim().toLowerCase();
+  if (q) rows = rows.filter(l => (l.company + ' ' + l.line + ' ' + l.country).toLowerCase().indexOf(q) !== -1);
+  return {rows: rows, baseCount: baseCount, lossCount: lossCount, lossOnly: lossOnly, q: q};
+}
+function renderHeat(refocus){
+  document.querySelectorAll('#lossRowsSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.rows === state.lossRows ? 'true' : 'false'));
+  const H = heatView();
+  const segBtns = document.querySelectorAll('#lossRowsSeg button');
+  if (segBtns[0]) segBtns[0].innerHTML = '손실 라인 ' + H.lossCount;
+  let h = '<table class="heattable"><thead><tr class="hrow"><th class="lab">업체(라인)</th>' + MONTHS.map(m => '<th class="hc">' + m + '</th>').join('') + '<th class="hc hctot">합계</th></tr>' +
+    '<tr class="frow"><th class="lab">' + cfInput('company', state.heatQ, '업체·라인 검색', '업체(라인)') + '</th><th class="cfblk" colspan="13"></th></tr></thead><tbody>';
+  let prevCo = null;
+  H.rows.forEach(l => {
+    const sep = prevCo !== null && l.company !== prevCo;
+    prevCo = l.company;
+    h += '<tr' + (sep ? ' class="co-sep"' : '') + '><th scope="row" class="lab"><span class="hname">' + esc(l.company) + ' ' + esc(l.line) + '</span><span class="hmeta">' + esc(l.country) + ' · ' + fmt(l.capa) + ' KT</span></th>' +
       l.months.map((d, i) => heatCell(d, i, l)).join('') +
       '<td class="hc heat htotal">' + (l.total ? fmt(l.total) : '') + '</td></tr>';
   });
+  if (!H.rows.length) h += '<tr class="emptyrow"><td colspan="14">조건에 맞는 라인이 없습니다.</td></tr>';
   h += '</tbody></table>';
   $('heatTable').innerHTML = h;
+  stickHead('heatTable');
+  const dirty = H.q !== '';
+  $('heatCount').innerHTML = '<span>' + fmt(H.rows.length) + ' / ' + fmt(H.baseCount) + '라인 표시</span>' +
+    (dirty ? '<button type="button" class="btn reset" id="heatReset">필터 초기화</button>' : '');
+  if (dirty){
+    $('heatReset').addEventListener('click', () => { state.heatQ = ''; renderHeat(); });
+  }
+  cfRefocus('heatTable', refocus);
+}
+function exportHeat(){
+  const rows = heatView().rows;
+  const head = ['업체', '라인', '국가', '사이트', '공정', 'Capa(KT)'].concat(MONTHS, ['합계']);
+  const data = rows.map(l => [l.company, l.line, l.country, l.site, l.process, numOrNull(l.capa)]
+    .concat(l.months.map(v => numOrNull(v)), [numOrNull(l.total)]));
+  return saveXls('AN_Global_월별Loss_' + xlsDate() + '.xls', [{name: '월별Loss', head: head, rows: data}]);
 }
 
 /* ---------- 4. 플랜트 ---------- */
-function plantRows(){
+let plantRegionPairs = [];
+function plantHay(p, mode){
+  return mode === 'line'
+    ? (p.company + ' ' + p.site + ' ' + p.country + ' ' + p.region + ' ' + p.line + ' ' + p.process)
+    : (p.company + ' ' + p.site + ' ' + p.country + ' ' + p.region + ' ' + p.process);
+}
+function plantBaseFiltered(){
   const q = state.plantQ.trim().toLowerCase();
-  if (state.plantMode === 'site'){
-    const rows = plants.filter(p => (state.plantRegion === 'All' || p.region === state.plantRegion) &&
-      (!q || (p.company + ' ' + p.site + ' ' + p.country + ' ' + p.region + ' ' + p.process).toLowerCase().indexOf(q) !== -1));
-    return rows.slice().sort((a, b) => b.capa - a.capa || a.company.localeCompare(b.company));
+  const src = state.plantMode === 'site' ? plants : capas;
+  return src.filter(p => (state.plantRegion === 'All' || p.region === state.plantRegion) &&
+    (!q || plantHay(p, state.plantMode).toLowerCase().indexOf(q) !== -1));
+}
+function plantColMatch(p, cf, mode, skip){
+  const cq = String(cf.company || '').trim().toLowerCase();
+  if (skip !== 'company' && cq){
+    const hay = (mode === 'line' ? (p.company + ' ' + p.line) : p.company).toLowerCase();
+    if (hay.indexOf(cq) === -1) return false;
   }
-  const rows = capas.filter(p => (state.plantRegion === 'All' || p.region === state.plantRegion) &&
-    (!q || (p.company + ' ' + p.site + ' ' + p.country + ' ' + p.region + ' ' + p.line + ' ' + p.process).toLowerCase().indexOf(q) !== -1));
-  return rows.slice().sort((a, b) => a.company.localeCompare(b.company) || a.line.localeCompare(b.line) || a.date.localeCompare(b.date));
+  if (skip !== 'process' && cf.process !== 'All' && p.process !== cf.process) return false;
+  if (skip !== 'site' && cf.site !== 'All' && p.site !== cf.site) return false;
+  if (skip !== 'country' && cf.country !== 'All' && p.country !== cf.country) return false;
+  if (mode === 'line' && skip !== 'date'){
+    const dq = String(cf.date || '').trim();
+    if (dq && String(p.date).indexOf(dq) === -1) return false;
+  }
+  return true;
+}
+function plantRows(){
+  const mode = state.plantMode;
+  const cf = state.plantCf[mode];
+  const rows = plantBaseFiltered().filter(p => plantColMatch(p, cf, mode));
+  return rows.slice().sort(mode === 'site'
+    ? (a, b) => b.capa - a.capa || a.company.localeCompare(b.company)
+    : (a, b) => a.company.localeCompare(b.company) || a.line.localeCompare(b.line) || a.date.localeCompare(b.date));
 }
 function renderPlantFilters(){
   const src = state.plantMode === 'site' ? plants : capas;
   const cnt = {};
   src.forEach(p => { cnt[p.region] = (cnt[p.region] || 0) + 1; });
-  $('plantRegion').innerHTML = [['All', src.length]].concat(REGIONS.filter(r => cnt[r]).map(r => [r, cnt[r]]))
+  const list = REGIONS.filter(r => cnt[r]).map(r => [r, cnt[r]]);
+  $('plantRegion').innerHTML = [['All', src.length]].concat(list)
     .map(([r, n]) => chipHtml(r, state.plantRegion === r, n)).join('');
+  plantRegionPairs = mapOptionPairs(list, src.length);
   document.querySelectorAll('#plantSeg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === state.plantMode ? 'true' : 'false'));
 }
-function renderPlantList(){
+function renderPlantList(refocus){
+  const mode = state.plantMode;
+  const src = mode === 'site' ? plants : capas;
+  const cf = state.plantCf[mode];
+  const base = plantBaseFiltered();
   const rows = plantRows();
   const sum = rows.reduce((s, r) => s + r.capa, 0);
-  $('plantCount').innerHTML = state.plantMode === 'site'
-    ? '<span>' + fmt(rows.length) + '개 사이트 · 합계 ' + fmt(sum) + ' KT</span>'
-    : '<span>' + fmt(rows.length) + '개 라인 · 합계 ' + fmt(sum) + ' KT</span>';
-  if (!rows.length){ $('plantList').innerHTML = '<p class="cap">조건에 맞는 플랜트가 없습니다.</p>'; return; }
+  const unit = mode === 'site' ? '개 사이트' : '개 라인';
+  const dirty = state.plantRegion !== 'All' || state.plantQ.trim() !== '' || cfActive(cf, ['company', 'process', 'site', 'country', 'date']);
+  $('plantCount').innerHTML = '<span>' + fmt(rows.length) + (rows.length === src.length ? unit : ' / ' + fmt(src.length) + unit) + ' · 합계 ' + fmt(sum) + ' KT</span>' +
+    (dirty ? '<button type="button" class="btn reset" id="plantReset">필터 초기화</button>' : '');
+  if (dirty){
+    $('plantReset').addEventListener('click', () => {
+      state.plantQ = ''; state.plantRegion = 'All';
+      state.plantCf[mode] = {company: '', process: 'All', site: 'All', country: 'All', date: ''};
+      $('plantQ').value = '';
+      renderPlant();
+    });
+  }
+  const ctx = {
+    processOpts: cfOptsFrom(base.filter(p => plantColMatch(p, cf, mode, 'process')), cf.process, p => p.process),
+    siteOpts: cfOptsFrom(base.filter(p => plantColMatch(p, cf, mode, 'site')), cf.site, p => p.site),
+    countryOpts: cfOptsFrom(base.filter(p => plantColMatch(p, cf, mode, 'country')), cf.country, p => p.country)
+  };
   let h;
-  if (state.plantMode === 'site'){
+  if (mode === 'site'){
     h = '<table class="rtable ptable"><colgroup><col style="width:21%"><col style="width:8%"><col style="width:24%"><col style="width:8%"><col style="width:11%"><col style="width:18%"><col style="width:10%"></colgroup>' +
-      '<thead><tr><th>업체</th><th>공정</th><th>사이트</th><th>국가</th><th>권역</th><th>좌표 (위도, 경도)</th><th class="num">Capa (KT)</th></tr></thead><tbody>';
+      '<thead><tr class="hrow"><th>업체</th><th>공정</th><th>사이트</th><th>국가</th><th>권역</th><th>좌표 (위도, 경도)</th><th class="num">Capa (KT)</th></tr>' +
+      '<tr class="frow">' +
+        '<th>' + cfInput('company', cf.company, '업체', '업체') + '</th>' +
+        '<th>' + cfSelect('process', cf.process, ctx.processOpts, '공정') + '</th>' +
+        '<th>' + cfSelect('site', cf.site, ctx.siteOpts, '사이트') + '</th>' +
+        '<th>' + cfSelect('country', cf.country, ctx.countryOpts, '국가') + '</th>' +
+        '<th>' + cfSelect('region', state.plantRegion, plantRegionPairs, '권역') + '</th>' +
+        '<th class="cfna">–</th><th class="cfna">–</th>' +
+      '</tr></thead><tbody>';
     rows.forEach(p => {
       const coord = p.lat + ', ' + p.lng;
       h += '<tr><td class="nm" title="' + esc(p.company) + '">' + esc(p.company) + '</td>' +
@@ -1253,19 +1590,44 @@ function renderPlantList(){
         '<td title="' + esc(p.site) + '">' + esc(p.site) + '</td><td>' + esc(p.country) + '</td><td>' + esc(p.region) + '</td>' +
         '<td title="' + esc(coord) + '">' + esc(coord) + '</td><td class="num"><b>' + fmt(p.capa) + '</b></td></tr>';
     });
+    if (!rows.length) h += '<tr class="emptyrow"><td colspan="7">조건에 맞는 플랜트가 없습니다.</td></tr>';
     $('plantList').innerHTML = h + '</tbody></table>';
-    return;
+  } else {
+    h = '<table class="rtable ptable"><colgroup><col style="width:24%"><col style="width:8%"><col style="width:26%"><col style="width:8%"><col style="width:11%"><col style="width:11%"><col style="width:12%"></colgroup>' +
+      '<thead><tr class="hrow"><th>업체(라인)</th><th>공정</th><th>사이트</th><th>국가</th><th>권역</th><th>적용일</th><th class="num">Capa (KT)</th></tr>' +
+      '<tr class="frow">' +
+        '<th>' + cfInput('company', cf.company, '업체·라인', '업체(라인)') + '</th>' +
+        '<th>' + cfSelect('process', cf.process, ctx.processOpts, '공정') + '</th>' +
+        '<th>' + cfSelect('site', cf.site, ctx.siteOpts, '사이트') + '</th>' +
+        '<th>' + cfSelect('country', cf.country, ctx.countryOpts, '국가') + '</th>' +
+        '<th>' + cfSelect('region', state.plantRegion, plantRegionPairs, '권역') + '</th>' +
+        '<th>' + cfInput('date', cf.date, 'YYYY-MM', '적용일') + '</th>' +
+        '<th class="cfna">–</th>' +
+      '</tr></thead><tbody>';
+    rows.forEach(p => {
+      const nm = p.company + ' ' + p.line;
+      h += '<tr><td class="nm" title="' + esc(nm) + '">' + esc(p.company) + ' ' + esc(p.line) + '</td>' +
+        '<td><span class="proc">' + esc(p.process) + '</span></td>' +
+        '<td title="' + esc(p.site) + '">' + esc(p.site) + '</td><td>' + esc(p.country) + '</td><td>' + esc(p.region) + '</td>' +
+        '<td>' + esc(p.date) + '</td><td class="num"><b>' + fmt(p.capa) + '</b></td></tr>';
+    });
+    if (!rows.length) h += '<tr class="emptyrow"><td colspan="7">조건에 맞는 플랜트가 없습니다.</td></tr>';
+    $('plantList').innerHTML = h + '</tbody></table>';
   }
-  h = '<table class="rtable ptable"><colgroup><col style="width:24%"><col style="width:8%"><col style="width:26%"><col style="width:8%"><col style="width:11%"><col style="width:11%"><col style="width:12%"></colgroup>' +
-    '<thead><tr><th>업체(라인)</th><th>공정</th><th>사이트</th><th>국가</th><th>권역</th><th>적용일</th><th class="num">Capa (KT)</th></tr></thead><tbody>';
-  rows.forEach(p => {
-    const nm = p.company + ' ' + p.line;
-    h += '<tr><td class="nm" title="' + esc(nm) + '">' + esc(p.company) + ' ' + esc(p.line) + '</td>' +
-      '<td><span class="proc">' + esc(p.process) + '</span></td>' +
-      '<td title="' + esc(p.site) + '">' + esc(p.site) + '</td><td>' + esc(p.country) + '</td><td>' + esc(p.region) + '</td>' +
-      '<td>' + esc(p.date) + '</td><td class="num"><b>' + fmt(p.capa) + '</b></td></tr>';
-  });
-  $('plantList').innerHTML = h + '</tbody></table>';
+  stickHead('plantList');
+  cfRefocus('plantList', refocus);
+}
+function exportPlant(){
+  const mode = state.plantMode;
+  const rows = plantRows();
+  if (mode === 'site'){
+    const head = ['업체', '공정', '사이트', '국가', '권역', '위도', '경도', 'Capa(KT)'];
+    const data = rows.map(p => [p.company, p.process, p.site, p.country, p.region, numOrNull(p.lat), numOrNull(p.lng), numOrNull(p.capa)]);
+    return saveXls('AN_Global_플랜트_사이트_' + xlsDate() + '.xls', [{name: '플랜트-사이트', head: head, rows: data}]);
+  }
+  const head = ['업체', '라인', '공정', '사이트', '국가', '권역', '적용일', 'Capa(KT)'];
+  const data = rows.map(p => [p.company, p.line, p.process, p.site, p.country, p.region, p.date, numOrNull(p.capa)]);
+  return saveXls('AN_Global_플랜트_라인_' + xlsDate() + '.xls', [{name: '플랜트-라인', head: head, rows: data}]);
 }
 function renderPlant(){ renderPlantFilters(); renderPlantList(); }
 
@@ -1315,6 +1677,22 @@ function renderYearly(){
   const d = g[i26] - g[0];
   $('yearlyStat').textContent = '2020년 ' + fmt(g[0]) + ' KT → 2026년 ' + fmt(g[i26]) + ' KT (+' + fmt(d) + ' KT, +' + (d / g[0] * 100).toFixed(1) + '%) · 이후 2032년까지 동일';
   renderYearlyTable();
+}
+function exportYearly(){
+  const years = D.yearly.years.slice(0, 13);
+  const cols = years.filter(y => y <= 2026);
+  const i27 = years.indexOf(2027), i26 = years.indexOf(2026);
+  const src = D.yearly[state.yearlyKind];
+  const grand = D.yearly.grand;
+  const g26 = grand[i26];
+  const nameCol = state.yearlyKind === 'region' ? '권역' : state.yearlyKind === 'country' ? '국가' : '업체';
+  const kindLabel = state.yearlyKind === 'region' ? '권역별' : state.yearlyKind === 'country' ? '국가별' : '업체별';
+  const head = ['순위', nameCol].concat(cols.map(String), ['2027~2032', '비중']);
+  const at = (vals, y) => numOrNull(vals[years.indexOf(y)]);
+  const share = v => (v === null || v === undefined || !g26) ? null : v / g26;
+  const rows = src.map((row, idx) => [idx + 1, row[0]].concat(cols.map(y => at(row[1], y)), [at(row[1], 2027), share(row[1][i26])]));
+  rows.push(['', '총계'].concat(cols.map(y => at(grand, y)), [numOrNull(grand[i27]), 1]));
+  return saveXls('AN_Global_연도별Capa_' + kindLabel + '_' + xlsDate() + '.xls', [{name: '연도별Capa', head: head, rows: rows, pctCols: [head.length - 1]}]);
 }
 
 /* ---------- 6. 스케줄 ---------- */
@@ -1390,16 +1768,43 @@ function renderSchedMonthly(){
   note += 'Schedule_AN 주차별 셀(1W~5W)은 원본에 입력값이 없어 월 합계만 표시합니다.';
   $('schedNote').textContent = note;
 }
-function renderLive(){
+function liveSorted(){
   const order = ['Maintenance', 'Shutdown', 'Reduced'];
+  return liveLines.slice().sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status) || b.capa - a.capa);
+}
+function liveFilteredRows(){
+  return liveSorted().filter(o => opColMatch(o, state.live));
+}
+function renderLive(refocus){
   const cnt = {Maintenance: 0, Shutdown: 0, Reduced: 0};
   liveLines.forEach(o => { cnt[o.status] = (cnt[o.status] || 0) + 1; });
-  const sorted = liveLines.slice().sort((a, b) => order.indexOf(a.status) - order.indexOf(b.status) || b.capa - a.capa);
+  const base = liveSorted();
+  const cf = state.live;
+  const rows = base.filter(o => opColMatch(o, cf));
+  const ctx = {
+    statusOpts: cfOptsFrom(base.filter(o => opColMatch(o, cf, 'status')), cf.status, o => o.status, ['Normal', 'Reduced', 'Maintenance', 'Shutdown']),
+    countryOpts: cfOptsFrom(base.filter(o => opColMatch(o, cf, 'country')), cf.country, o => o.country),
+    siteOpts: cfOptsFrom(base.filter(o => opColMatch(o, cf, 'site')), cf.site, o => o.site)
+  };
   $('liveSummary').innerHTML = 'Operation_AN 최신 기록 기준 비정상 가동 <b>' + liveLines.length + '개 라인</b> (전체 64라인) — Maintenance ' + cnt.Maintenance +
     ' · Shutdown ' + cnt.Shutdown + ' · Reduced ' + cnt.Reduced + '. 비고의 보수 기간은 2026년 하반기~2027년 1월 예정분을 포함합니다.';
-  $('liveList').innerHTML = opRowsTable(sorted);
+  $('liveList').innerHTML = opRowsTable(rows, cf, ctx, '조건에 맞는 진행 중 라인이 없습니다.');
+  stickHead('liveList');
+  const dirty = cfActive(cf, ['company', 'status', 'country', 'site', 'date', 'remarks']);
+  $('liveCount').innerHTML = '<span>' + fmt(rows.length) + ' / ' + fmt(base.length) + '개 라인 표시</span>' +
+    (dirty ? '<button type="button" class="btn reset" id="liveReset">필터 초기화</button>' : '');
+  if (dirty){
+    $('liveReset').addEventListener('click', () => { state.live = {company: '', status: 'All', country: 'All', site: 'All', date: '', remarks: ''}; renderLive(); });
+  }
+  cfRefocus('liveList', refocus);
 }
-function renderSchedLines(){
+function exportLive(){
+  const rows = liveFilteredRows();
+  const head = ['권역', '국가', '업체', '라인', '사이트', '공정', '상태', 'Capa(KT)', '가동률(%)', '날짜', '상세내역'];
+  const data = rows.map(o => [o.region, o.country, o.company, o.line, o.site, o.process, o.status, numOrNull(o.capa), numOrNull(o.op), o.date, clean(o.remarks)]);
+  return saveXls('AN_Global_진행중라인_' + xlsDate() + '.xls', [{name: '진행중라인', head: head, rows: data}]);
+}
+function schedLineBase(){
   const rows = [];
   let cr = '', ci = '';
   D.schedule.lines.forEach(l => {
@@ -1407,9 +1812,39 @@ function renderSchedLines(){
     if (l[1]) ci = clean(l[1]);
     rows.push({region: cr, item: ci, company: clean(l[2]), country: l[3], capa: l[4]});
   });
+  return rows;
+}
+function schedRowMatch(r, cf, skip){
+  const cq = String(cf.company || '').trim().toLowerCase();
+  if (skip !== 'company' && cq && r.company.toLowerCase().indexOf(cq) === -1) return false;
+  if (skip !== 'region' && cf.region !== 'All' && r.region !== cf.region) return false;
+  if (skip !== 'item' && cf.item !== 'All' && r.item !== cf.item) return false;
+  if (skip !== 'country' && cf.country !== 'All' && r.country !== cf.country) return false;
+  return true;
+}
+function schedLinesFiltered(){
+  const cf = state.schedCf;
+  return schedLineBase().filter(r => schedRowMatch(r, cf));
+}
+function renderSchedLines(refocus){
+  const base = schedLineBase();
+  const cf = state.schedCf;
+  const rows = base.filter(r => schedRowMatch(r, cf));
+  const ctx = {
+    regionOpts: cfOptsFrom(base.filter(r => schedRowMatch(r, cf, 'region')), cf.region, r => r.region),
+    itemOpts: cfOptsFrom(base.filter(r => schedRowMatch(r, cf, 'item')), cf.item, r => r.item),
+    countryOpts: cfOptsFrom(base.filter(r => schedRowMatch(r, cf, 'country')), cf.country, r => r.country)
+  };
   let prev = '', prevItem = '';
   let h = '<table class="rtable ptable"><colgroup><col style="width:14%"><col style="width:15%"><col style="width:41%"><col style="width:15%"><col style="width:15%"></colgroup>' +
-    '<thead><tr><th>권역</th><th>품목</th><th>업체(라인)</th><th>국가</th><th class="num">Capa (KT)</th></tr></thead><tbody>';
+    '<thead><tr class="hrow"><th>권역</th><th>품목</th><th>업체(라인)</th><th>국가</th><th class="num">Capa (KT)</th></tr>' +
+    '<tr class="frow">' +
+      '<th>' + cfSelect('region', cf.region, ctx.regionOpts, '권역') + '</th>' +
+      '<th>' + cfSelect('item', cf.item, ctx.itemOpts, '품목') + '</th>' +
+      '<th>' + cfInput('company', cf.company, '업체·라인', '업체(라인)') + '</th>' +
+      '<th>' + cfSelect('country', cf.country, ctx.countryOpts, '국가') + '</th>' +
+      '<th class="cfna">–</th>' +
+    '</tr></thead><tbody>';
   rows.forEach(r => {
     const newGrp = r.region !== prev; prev = r.region;
     const showItem = newGrp || r.item !== prevItem; prevItem = r.item;
@@ -1420,9 +1855,28 @@ function renderSchedLines(){
       '<td>' + esc(r.country) + '</td>' +
       '<td class="num">' + fmt(r.capa) + '</td></tr>';
   });
+  if (!rows.length) h += '<tr class="emptyrow"><td colspan="5">조건에 맞는 라인이 없습니다.</td></tr>';
   h += '<tr class="tot"><td colspan="4">합계 · ' + rows.length + '라인</td><td class="num">' + fmt(rows.reduce((s, r) => s + (r.capa || 0), 0)) + '</td></tr>';
   h += '</tbody></table>';
   $('schedLines').innerHTML = h;
+  stickHead('schedLines');
+  const dirty = cfActive(cf, ['region', 'item', 'company', 'country']);
+  $('schedLinesCount').innerHTML = '<span>' + fmt(rows.length) + ' / ' + fmt(base.length) + '라인 표시</span>' +
+    (dirty ? '<button type="button" class="btn reset" id="schedLinesReset">필터 초기화</button>' : '');
+  if (dirty){
+    $('schedLinesReset').addEventListener('click', () => {
+      state.schedCf = {region: 'All', item: 'All', company: '', country: 'All'};
+      renderSchedLines();
+    });
+  }
+  cfRefocus('schedLines', refocus);
+}
+function exportSchedLines(){
+  const rows = schedLinesFiltered();
+  const head = ['권역', '품목', '업체(라인)', '국가', 'Capa(KT)'];
+  const data = rows.map(r => [r.region, r.item, r.company, r.country, numOrNull(r.capa)]);
+  data.push(['합계', '', rows.length + '라인', '', rows.reduce((s, r) => s + (Number(r.capa) || 0), 0)]);
+  return saveXls('AN_Global_스케줄라인_' + xlsDate() + '.xls', [{name: 'Schedule_AN라인', head: head, rows: data}]);
 }
 
 /* ---------- 7. 지도 (위성지도 Esri World Imagery + 오프라인 내장 SVG 폴백) ---------- */
@@ -1792,10 +2246,12 @@ function renderMapLegend(){
     '<span class="mlnote">원 크기 = 사이트 Capa(KT) 비례 (큰 원이 아래)</span>';
   $('mapCount').textContent = 'Plant_AN ' + sites.length + '개 사이트 · Operation_AN 최신 상태 기준';
 }
+function mapOptionPairs(list, total){
+  return [['All', '전체 (' + fmt(total) + ')']].concat(list.map(([v, n]) => [v, String(v) + ' (' + fmt(n) + ')']));
+}
 function mapOptions(list, val, total){
-  let h = '<option value="All"' + (val === 'All' ? ' selected' : '') + '>전체 (' + fmt(total) + ')</option>';
-  list.forEach(([v, n]) => { h += '<option value="' + esc(v) + '"' + (val === v ? ' selected' : '') + '>' + esc(v) + ' (' + fmt(n) + ')</option>'; });
-  return h;
+  return mapOptionPairs(list, total).map(([v, lb]) =>
+    '<option value="' + esc(v) + '"' + (val === v ? ' selected' : '') + '>' + esc(lb) + '</option>').join('');
 }
 function renderMapFilters(){
   const rc = {};
@@ -2009,6 +2465,7 @@ function showTab(tab){
   if (drawerOpen) setDrawer(false);
   try { sessionStorage.setItem('agd.tab', tab); } catch(e){}
   if (tab === 'map') mapShow();
+  stickHeads();
 }
 tabBtns.forEach(b => b.addEventListener('click', () => { showTab(b.dataset.tab); window.scrollTo(0, 0); }));
 
@@ -2039,6 +2496,66 @@ $('plantRegion').addEventListener('click', e => {
   state.plantRegion = b.dataset.val; renderPlantFilters(); renderPlantList();
 });
 $('plantQ').addEventListener('input', e => { state.plantQ = e.target.value; renderPlantList(); });
+
+/* ---------- 열별 필터(델리게이트 이벤트) · 엑셀 다운로드 ---------- */
+$('opList').addEventListener('input', e => {
+  const f = cfField(e); if (!f) return;
+  if (f.field === 'status' || f.field === 'country' || f.field === 'site') return;
+  state.op[f.field] = f.el.value; state.op.limit = 40; renderOpList(f.field);
+});
+$('opList').addEventListener('change', e => {
+  const f = cfField(e); if (!f) return;
+  if (f.field !== 'status' && f.field !== 'country' && f.field !== 'site') return;
+  state.op[f.field] = f.el.value; state.op.limit = 40; renderOps();
+});
+$('liveList').addEventListener('input', e => {
+  const f = cfField(e); if (!f) return;
+  if (f.field === 'status' || f.field === 'country' || f.field === 'site') return;
+  state.live[f.field] = f.el.value; renderLive(f.field);
+});
+$('liveList').addEventListener('change', e => {
+  const f = cfField(e); if (!f) return;
+  if (f.field !== 'status' && f.field !== 'country' && f.field !== 'site') return;
+  state.live[f.field] = f.el.value; renderLive();
+});
+$('heatTable').addEventListener('input', e => {
+  const f = cfField(e); if (!f || f.field !== 'company') return;
+  state.heatQ = f.el.value; renderHeat('company');
+});
+$('plantList').addEventListener('input', e => {
+  const f = cfField(e); if (!f) return;
+  if (f.field === 'region' || f.field === 'process' || f.field === 'site' || f.field === 'country') return;
+  state.plantCf[state.plantMode][f.field] = f.el.value; renderPlantList(f.field);
+});
+$('plantList').addEventListener('change', e => {
+  const f = cfField(e); if (!f) return;
+  if (f.field === 'region'){ state.plantRegion = f.el.value; renderPlant(); return; }
+  if (f.field === 'process' || f.field === 'site' || f.field === 'country'){
+    state.plantCf[state.plantMode][f.field] = f.el.value; renderPlantList(); return;
+  }
+});
+$('schedLines').addEventListener('input', e => {
+  const f = cfField(e); if (!f || f.field !== 'company') return;
+  state.schedCf.company = f.el.value; renderSchedLines('company');
+});
+$('schedLines').addEventListener('change', e => {
+  const f = cfField(e); if (!f || f.field === 'company') return;
+  state.schedCf[f.field] = f.el.value; renderSchedLines();
+});
+const bindDl = (id, fn) => {
+  const b = $(id); if (!b) return;
+  b.addEventListener('click', e => {
+    if (e && e.preventDefault) e.preventDefault();
+    if (e && e.stopPropagation) e.stopPropagation();
+    fn();
+  });
+};
+bindDl('dlOps', exportOps);
+bindDl('dlLive', exportLive);
+bindDl('dlSchedLines', exportSchedLines);
+bindDl('dlHeat', exportHeat);
+bindDl('dlYearly', exportYearly);
+bindDl('dlPlant', exportPlant);
 
 /* ---------- map events ---------- */
 document.querySelectorAll('#mapPreset button').forEach(b => b.addEventListener('click', () => {
@@ -2074,11 +2591,16 @@ $('mapZoomIn').addEventListener('click', () => { if (mapParts) mapZoomAt(mapPart
 $('mapZoomOut').addEventListener('click', () => { if (mapParts) mapZoomAt(mapParts.w / 2, mapParts.h / 2, 1 / 1.5); });
 mapWrapEl.addEventListener('wheel', e => {
   if (!mapParts) return;
-  /* Ctrl/⌘ + 휠일 때만 확대·축소 — 일반 휠은 페이지 스크롤을 그대로 둔다 */
-  if (!e.ctrlKey && !e.metaKey) return;
+  const dy = Number(e.deltaY) || 0;
+  if (!dy) return;
+  /* Ctrl 없이 일반 마우스 휠만 굴려도 커서 위치 기준으로 확대·축소 (페이지 스크롤은 막는다) */
   e.preventDefault();
   const r = mapWrapEl.getBoundingClientRect();
-  mapZoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.2 : 1 / 1.2);
+  const unit = e.deltaMode === 1 ? 33 : e.deltaMode === 2 ? 400 : 1;   // 줄/페이지 단위 → 픽셀 환산
+  const px = dy * unit;
+  const step = Math.max(-2.4, Math.min(2.4, -px / 100));             // 한 번에 최대 약 1.55배
+  const factor = Math.pow(1.2, step || (dy < 0 ? 0.4 : -0.4));
+  mapZoomAt(e.clientX - r.left, e.clientY - r.top, factor);
 }, {passive: false});
 mapWrapEl.addEventListener('pointerdown', e => {
   if (!mapParts) return;
@@ -2154,6 +2676,7 @@ const initTheme = storedTheme() || ((typeof window.matchMedia === 'function' && 
 applyTheme(initTheme, false);
 
 /* ---------- init ---------- */
+try { if (typeof window !== 'undefined') window.__angdXls = buildXlsXml; } catch(_){}
 renderKpis();
 renderLoss();
 renderRegionShare();
