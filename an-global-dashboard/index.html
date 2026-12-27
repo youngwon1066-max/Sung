@@ -469,7 +469,7 @@
         </div>
         <div class="maplegend" id="mapLegend"></div>
         <div id="mapDetail" class="mapdetail"></div>
-        <p class="cap note">Plant_AN 37개 사이트 좌표(Latitude/Longitude)와 Operation_AN 최신 상태(64라인)를 연결한 오프라인 내장 지도입니다. 핀 색상 = 최신 상태(사이트 내 가장 나쁜 상태 기준) · 핀을 눌러 상세를 확인하세요.</p>
+        <p class="cap note">Plant_AN 37개 사이트 좌표(Latitude/Longitude)와 Operation_AN 최신 상태(64라인)를 연결한 오프라인 내장 지도입니다. 핀 색상 = 최신 상태(사이트 내 가장 나쁜 상태 기준) · 핀을 눌러 상세 확인 · 지도를 끌어 이동(데스크톱은 Ctrl+휠 확대).</p>
       </div>
     </section>
   </main>
@@ -1204,6 +1204,8 @@ $('mapZoomIn').addEventListener('click', () => { if (mapParts) mapZoomAt(mapPart
 $('mapZoomOut').addEventListener('click', () => { if (mapParts) mapZoomAt(mapParts.w / 2, mapParts.h / 2, 1 / 1.5); });
 mapSvg.addEventListener('wheel', e => {
   if (!mapParts) return;
+  /* Ctrl/⌘ + 휠일 때만 확대·축소 — 일반 휠은 페이지 스크롤을 그대로 둔다 */
+  if (!e.ctrlKey && !e.metaKey) return;
   e.preventDefault();
   const r = mapSvg.getBoundingClientRect();
   mapZoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.2 : 1 / 1.2);
