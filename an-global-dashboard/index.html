@@ -31,10 +31,15 @@
     --text: #1B2430; --text-2: #5A6472; --text-3: #7A8290;
     --grid: #ECE8DF; --quiet: #7A8290; --faint: #A9A398;
 
-    /* 사이드바 — 짙은 네이비 #132238 + 골드 활성 바 */
-    --sb-bg: #132238; --sb-line: rgba(255,255,255,.10); --sb-text: #B5C1D2; --sb-muted: #7C8EA6; --sb-strong: #FFFFFF;
-    --sb-hover: rgba(255,255,255,.06); --sb-active-bg: rgba(201,164,92,.16); --sb-active-fg: #FFFFFF; --sb-active-bar: #C9A45C;
+    /* 사이드바 — 라이트: 따뜻한 아이보리 화이트 #FBFBF8 + 네이비/브론즈골드 포인트 */
+    --sb-bg: #FBFBF8; --sb-line: #E6E2D9; --sb-text: #475569; --sb-muted: #858077; --sb-strong: #132238;
+    --sb-hover: #F3F0E8; --sb-active-bg: #F2ECE0; --sb-active-fg: #132238; --sb-active-bar: #B08D4F;
     --sb-active-shadow: none;
+    --sb-accent: #9A7838; --sb-active-ic: #9A7838;
+    --sb-mark-border: #132238; --sb-mark-fg: #132238; --sb-mark-accent: #B08D4F;
+    --sb-ctl-border: #D8D2C6; --sb-ctl-bg: #FFFFFF; --sb-ctl-fg: #132238; --sb-ctl-hover: #F3F0E8;
+    --sb-btn-border: #D8D2C6; --sb-btn-bg: #FFFFFF; --sb-btn-fg: #132238; --sb-btn-hover: #F3F0E8;
+    --sb-drawer-tab-bg: #FFFFFF; --sb-drawer-label: #858077; --sb-active-border: #B08D4F;
 
     --accent: #7C2D3E; --accent-fill: #132238; --accent-hover: #0D1929; --accent-soft: #F5EAEC;
     --key: #7C2D3E; --on-key: #FFFFFF;
@@ -74,9 +79,14 @@
     --grid: #22334A; --quiet: #9AA8BA; --faint: #66788F;
 
     /* 사이드바 (다크: 더 깊은 딥 네이비 + 골드 활성 바) */
-    --sb-bg: #0A1422; --sb-line: rgba(255,255,255,.08); --sb-text: #A9B8CC; --sb-muted: #6E819B; --sb-strong: #FFFFFF;
+    --sb-bg: #0A1422; --sb-line: rgba(255,255,255,.08); --sb-text: #B5C1D2; --sb-muted: #6E819B; --sb-strong: #FFFFFF;
     --sb-hover: rgba(255,255,255,.05); --sb-active-bg: rgba(201,164,92,.16); --sb-active-fg: #FFFFFF; --sb-active-bar: #C9A45C;
     --sb-active-shadow: none;
+    --sb-accent: #C9A45C; --sb-active-ic: #D9B56A;
+    --sb-mark-border: #C9A45C; --sb-mark-fg: #D9B56A; --sb-mark-accent: #D9B56A;
+    --sb-ctl-border: rgba(255,255,255,.16); --sb-ctl-bg: rgba(255,255,255,.04); --sb-ctl-fg: #B5C1D2; --sb-ctl-hover: rgba(255,255,255,.10);
+    --sb-btn-border: rgba(255,255,255,.18); --sb-btn-bg: rgba(255,255,255,.05); --sb-btn-fg: #E7ECF3; --sb-btn-hover: rgba(255,255,255,.10);
+    --sb-drawer-tab-bg: rgba(255,255,255,.05); --sb-drawer-label: #8C9DB5; --sb-active-border: rgba(201,164,92,.55);
 
     --accent: #D9B56A; --accent-fill: #8E3548; --accent-hover: #A34058; --accent-soft: rgba(201,164,92,.16);
     --key: #C9A45C; --on-key: #0C1625;
@@ -593,31 +603,33 @@
   }
   /* =====================================================================
      3안 · 임원 보고서형 (Executive Intelligence) — 전면 적용
-     짙은 네이비 사이드바 #132238 · 골드 #C9A45C · 따뜻한 아이보리 #F7F6F2
+     라이트: 아이보리 화이트 사이드바 + 네이비/브론즈골드 · 다크: 딥 네이비 + 골드 · 본문 #F7F6F2
      화이트 카드 #FFFFFF · 버건디 #7C2D3E · 브론즈 #B08D4F · 세리프 제목
      ===================================================================== */
-  .sidebar{padding:16px 14px 14px;background:var(--sb-bg);border-right:0}
+  .sidebar{padding:16px 14px 14px;background:var(--sb-bg);border-right:1px solid var(--sb-line)}
+  [data-theme="dark"] .sidebar{border-right:0}
   .brand{padding:2px 4px 14px;gap:10px;border-bottom:1px solid var(--sb-line);margin-bottom:2px}
-  .brand-mark{width:32px;height:32px;border-radius:4px;background:transparent;border:1px solid #C9A45C;color:#D9B56A;box-shadow:none}
+  .brand-mark{width:32px;height:32px;border-radius:4px;background:transparent;border:1px solid var(--sb-mark-border);color:var(--sb-mark-fg);box-shadow:none}
   .brand-mark svg{width:16px;height:16px}
-  .brand-name{font-family:var(--serif);font-size:16px;font-weight:700;letter-spacing:.01em;color:#FFFFFF;line-height:1.2}
-  .brand-sub{margin-top:2px;font-size:8.5px;font-weight:600;letter-spacing:.24em;color:#C9A45C;text-transform:uppercase;line-height:1.25}
-  .sb-toggle{width:24px;height:24px;border-radius:3px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);color:#B5C1D2;font-size:12px}
-  .sb-toggle:hover{background:rgba(255,255,255,.10)}
-  .nav-label{font-size:8.5px;font-weight:700;letter-spacing:.2em;color:#6E819B;padding:14px 10px 4px}
+  .brand-mark svg path:not(:first-child){stroke:var(--sb-mark-accent)}
+  .brand-name{font-family:var(--serif);font-size:16px;font-weight:700;letter-spacing:.01em;color:var(--sb-strong);line-height:1.2}
+  .brand-sub{margin-top:2px;font-size:8.5px;font-weight:600;letter-spacing:.24em;color:var(--sb-accent);text-transform:uppercase;line-height:1.25}
+  .sb-toggle{width:24px;height:24px;border-radius:3px;border:1px solid var(--sb-ctl-border);background:var(--sb-ctl-bg);color:var(--sb-ctl-fg);font-size:12px}
+  .sb-toggle:hover{background:var(--sb-ctl-hover)}
+  .nav-label{font-size:8.5px;font-weight:700;letter-spacing:.2em;color:var(--sb-muted);padding:14px 10px 4px}
   .nav{gap:2px}
-  .tab{min-height:32px;padding:5px 10px;border-radius:3px;font-size:12px;font-weight:500;color:#B5C1D2;gap:9px}
+  .tab{min-height:32px;padding:5px 10px;border-radius:3px;font-size:12px;font-weight:500;color:var(--sb-text);gap:9px}
   .tab .ic{width:15px;height:15px;opacity:.7}
-  .tab:hover{background:var(--sb-hover);color:#FFFFFF}
-  .tab[aria-selected="true"]{background:var(--sb-active-bg);color:#FFFFFF;font-weight:600;box-shadow:none}
-  .tab[aria-selected="true"]::before{left:0;top:4px;bottom:4px;width:3px;border-radius:0;background:#C9A45C}
-  .tab[aria-selected="true"] .ic{opacity:1;color:#D9B56A}
+  .tab:hover{background:var(--sb-hover);color:var(--sb-strong)}
+  .tab[aria-selected="true"]{background:var(--sb-active-bg);color:var(--sb-active-fg);font-weight:600;box-shadow:none}
+  .tab[aria-selected="true"]::before{left:0;top:4px;bottom:4px;width:3px;border-radius:0;background:var(--sb-active-bar)}
+  .tab[aria-selected="true"] .ic{opacity:1;color:var(--sb-active-ic)}
   .sidebar-foot{padding-top:12px;border-top:1px solid var(--sb-line)}
-  .sf-title{font-size:8.5px;font-weight:700;letter-spacing:.18em;color:#C9A45C;padding:0 4px 4px}
-  .sf-line{font-size:10px;line-height:1.7;color:#B5C1D2}
-  .sf-line b{color:#FFFFFF;font-weight:600}
-  .theme-btn{margin-top:10px;min-height:30px;border-radius:3px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.05);color:#E7ECF3;font-size:11px;font-weight:500}
-  .theme-btn:hover{background:rgba(255,255,255,.10)}
+  .sf-title{font-size:8.5px;font-weight:700;letter-spacing:.18em;color:var(--sb-accent);padding:0 4px 4px}
+  .sf-line{font-size:10px;line-height:1.7;color:var(--sb-text)}
+  .sf-line b{color:var(--sb-strong);font-weight:600}
+  .theme-btn{margin-top:10px;min-height:30px;border-radius:3px;border:1px solid var(--sb-btn-border);background:var(--sb-btn-bg);color:var(--sb-btn-fg);font-size:11px;font-weight:500}
+  .theme-btn:hover{background:var(--sb-btn-hover)}
 
   /* 상단 헤더 — 보고서 매스트헤드 (네이비 3px 룰 · 골드 아이브로우 · 세리프 제목) */
   .topbar{padding:12px 30px 11px;background:var(--topbar-bg);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid var(--line);box-shadow:inset 0 3px 0 #132238}
@@ -839,9 +851,9 @@
     .cf-in,.cf-sel{height:30px;font-size:11.5px}
     .mapbase button{min-height:34px}
     .mapctrl button{width:36px;height:36px}
-    .sidebar.open .tab{background:rgba(255,255,255,.05);border:1px solid var(--sb-line);border-radius:3px;color:#C9D3E0}
-    .sidebar.open .tab[aria-selected="true"]{background:var(--sb-active-bg);border-color:rgba(201,164,92,.55);color:#FFFFFF}
-    .sidebar.open .nav-label{color:#8C9DB5}
+    .sidebar.open .tab{background:var(--sb-drawer-tab-bg);border:1px solid var(--sb-line);border-radius:3px;color:var(--sb-text)}
+    .sidebar.open .tab[aria-selected="true"]{background:var(--sb-active-bg);border-color:var(--sb-active-border);color:var(--sb-active-fg)}
+    .sidebar.open .nav-label{color:var(--sb-drawer-label)}
   }
 
 
