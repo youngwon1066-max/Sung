@@ -1454,6 +1454,8 @@ const sites = plants.map((p, idx) => {
 });
 
 /* 프리셋 이동 범위 [west, east, north, south] (경위도) */
+/* 기본(전체) 뷰 — 아시아 중심 세계지도: 경도 360°를 화면 폭에 꼭 맞추고 중심을 아시아(115°E · 26°N)로 */
+const MAP_WORLD_CENTER = {lng: 115, lat: 26};
 const MAP_VIEWS = {
   world: [-180, 180, 84, -58],
   easia: [100, 146, 48, 16],
@@ -1547,6 +1549,13 @@ function mapBoundsOf(list){
   return {w: w, e: e, s: s, n: n};
 }
 function mapViewTarget(viewName){
+  if (viewName === 'world'){
+    /* 아시아 중심 전체 뷰: 경도 한 바퀴(360°)가 화면 폭에 정확히 들어오도록 맞추고 중심을 아시아로 */
+    const w = mapParts.w, h = mapParts.h;
+    const k = w / 1000;
+    const c = mapGeoWorld(MAP_WORLD_CENTER.lng, MAP_WORLD_CENTER.lat);
+    return {k: k, tx: w / 2 - k * c.x, ty: h / 2 - k * c.y};
+  }
   if (viewName === 'filter'){
     const list = mapPlaceFiltered();
     if (!list.length || (mapState.region === 'All' && mapState.country === 'All')) return mapViewTarget('world');
@@ -1611,8 +1620,13 @@ function mapInitDom(){
   let gd = '';
   for (let lon = -180; lon <= 180; lon += 30){ const x = (lon + 180) / 360 * 1000; gd += 'M' + x.toFixed(1) + ' 0L' + x.toFixed(1) + ' 500'; }
   for (let lat = -60; lat <= 60; lat += 30){ const y = (90 - lat) / 180 * 500; gd += 'M0 ' + y.toFixed(1) + 'L1000 ' + y.toFixed(1); }
-  svgEl('path', {d: gd, 'class': 'mapgrat'}, gGrat);
-  svgEl('path', {d: WORLDMAP_PATH, 'class': 'mapland'}, gLand);
+  /* 경도 되감기(±1000 복사본): 아시아 중심 뷰에서 좌우 끝이 끊기지 않게 같은 지도를 한 바퀴 반복해 그린다 */
+  [-1000, 0, 1000].forEach(dx => {
+    const gt = svgEl('g', {transform: 'translate(' + dx + ' 0)'}, gGrat);
+    svgEl('path', {d: gd, 'class': 'mapgrat'}, gt);
+    const ld = svgEl('g', {transform: 'translate(' + dx + ' 0)'}, gLand);
+    svgEl('path', {d: WORLDMAP_PATH, 'class': 'mapland'}, ld);
+  });
   /* 핀은 두 지도 모드가 함께 쓰는 투명 오버레이 SVG에 그린다(화면 좌표) */
   mapOverlay.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
   mapOverlay.innerHTML = '';
@@ -1646,7 +1660,16 @@ function mapDrawPins(){
   const g = mapParts.gPins;
   g.innerHTML = '';
   const vis = mapFiltered();
-  const pts = vis.map(s => { const wp = mapSiteWorld(s); return {s: s, x: mapState.tx + mapState.k * wp.x, y: mapState.ty + mapState.k * wp.y}; });
+  const pts = [];
+  const wrapStep = mapState.k * 1000;   // 경도 한 바퀴 = 세계 좌표 1000
+  vis.forEach(s => {
+    const wp = mapSiteWorld(s);
+    const bx = mapState.tx + mapState.k * wp.x, by = mapState.ty + mapState.k * wp.y;
+    [-wrapStep, 0, wrapStep].forEach(dx => {
+      const x = bx + dx;
+      if (x >= -26 && x <= mapParts.w + 26) pts.push({s: s, x: x, y: by});
+    });
+  });
   const TH = 30;
   const clusters = [];
   pts.forEach(p => {
