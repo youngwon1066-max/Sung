@@ -262,6 +262,8 @@
   .mdline{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;padding:6px 8px;border-radius:10px;background:var(--fill)}
   .mdline b{font-weight:800}
   .mdline .mdr{color:var(--quiet);margin-left:auto;text-align:right}
+  .mdbtn{appearance:none;border:0;font:inherit;color:inherit;text-align:left;width:100%;cursor:pointer}
+  .mdbtn:active{transform:scale(.99)}
   .mdhist{margin-top:12px;border-top:1px solid var(--grid);padding-top:10px}
   .mdh{font-size:12.5px;font-weight:800;color:var(--quiet);margin-bottom:8px}
 
@@ -944,11 +946,11 @@ const MAP_VIEWS = {
   easia: [100, 146, 48, 16],
   china: [96, 128, 45, 17],
   korea: [124.0, 132.0, 40.8, 32.8],
-  japan: [128.5, 146.5, 46.5, 29.5],
+  japan: [131.2, 142.2, 37.6, 32.6],
   europe: [-12, 46, 62, 34],
   namerica: [-108, -66, 50, 23]
 };
-const mapState = {region: 'All', country: 'All', status: 'All', view: 'world', k: 1, tx: 0, ty: 0, sel: null};
+const mapState = {region: 'All', country: 'All', status: 'All', view: 'world', k: 1, tx: 0, ty: 0, sel: null, clusterItems: null};
 const mapSvg = $('mapSvg');
 let mapParts = null;
 let mapDrag0 = null, mapPinch0 = null, mapMoved = false;
@@ -1032,7 +1034,9 @@ function mapDrawPins(){
   const rects = [];
   clusters.filter(c => c.n > 1).forEach(c => {
     const r = Math.max(13, 10 + Math.sqrt(c.n) * 3);
-    const cg = svgEl('g', {'class': 'pin cluster', transform: 'translate(' + c.x.toFixed(1) + ',' + c.y.toFixed(1) + ')'}, g);
+    const hasSel = mapState.sel !== null && c.items.some(p => p.s.idx === mapState.sel);
+    const cg = svgEl('g', {'class': 'pin cluster' + (hasSel ? ' selected' : ''), transform: 'translate(' + c.x.toFixed(1) + ',' + c.y.toFixed(1) + ')'}, g);
+    svgEl('circle', {'class': 'ring', r: (r + 4.5).toFixed(1)}, cg);
     svgEl('circle', {'class': 'bub', r: r.toFixed(1)}, cg);
     const t = svgEl('text', {'class': 'cnt', x: 0, y: 0.5}, cg);
     t.textContent = String(c.n);
@@ -1085,33 +1089,55 @@ function mapZoomCluster(c){
   mapState.tx = w / 2 - mapState.k * wx;
   mapState.ty = h / 2 - mapState.k * wy;
   mapState.view = 'free';
+  mapState.sel = null;
+  mapState.clusterItems = c.items.map(p => p.s.idx);
   document.querySelectorAll('#mapPreset button').forEach(b => b.setAttribute('aria-pressed', 'false'));
   mapApplyTransform();
+  renderMapDetail();
 }
 function mapSelect(idx){
   mapState.sel = idx;
+  mapState.clusterItems = null;
   mapDrawPins();
   renderMapDetail();
 }
 function renderMapDetail(){
   const host = $('mapDetail');
-  if (mapState.sel === null || !sites[mapState.sel]){ host.innerHTML = ''; return; }
-  const s = sites[mapState.sel];
-  let h = '<div class="mdhead"><div><div class="mdname">' + esc(s.company) + ' · ' + esc(s.site) + ' ' + badge(s.status) + '</div>' +
-    '<div class="mdsub">' + esc(s.country) + ' · ' + esc(s.region) + ' · ' + fmt(s.capa) + ' KT · ' + esc(s.lat) + ', ' + esc(s.lng) + '</div></div>' +
-    '<button type="button" class="btn reset" id="mapSelClose">닫기</button></div>';
-  h += '<div class="mdlines">';
-  s.lines.forEach(l => {
-    const o = l.latest;
-    h += '<div class="mdline"><b>' + esc(l.line) + '</b>' + (o ? badge(o.status) : '') +
-      '<span>' + (o ? '가동률 ' + fmt(o.op) + '% · ' + esc(o.date) : '이력 없음') + '</span>' +
-      (o && o.remarks ? '<span class="mdr">' + esc(o.remarks) + '</span>' : '') + '</div>';
-  });
-  h += '</div>';
-  const hist = opsDesc.filter(o => o.company === s.company && o.site === s.site).slice(0, 6);
-  h += '<div class="mdhist"><div class="mdh">최근 이력 (' + hist.length + '건)</div><div class="list">' + hist.map(opItem).join('') + '</div></div>';
-  host.innerHTML = h;
-  $('mapSelClose').addEventListener('click', () => { mapState.sel = null; mapDrawPins(); renderMapDetail(); });
+  if (mapState.sel !== null && sites[mapState.sel]){
+    const s = sites[mapState.sel];
+    let h = '<div class="mdhead"><div><div class="mdname">' + esc(s.company) + ' · ' + esc(s.site) + ' ' + badge(s.status) + '</div>' +
+      '<div class="mdsub">' + esc(s.country) + ' · ' + esc(s.region) + ' · ' + fmt(s.capa) + ' KT · ' + esc(s.lat) + ', ' + esc(s.lng) + '</div></div>' +
+      '<button type="button" class="btn reset" id="mapSelClose">닫기</button></div>';
+    h += '<div class="mdlines">';
+    s.lines.forEach(l => {
+      const o = l.latest;
+      h += '<div class="mdline"><b>' + esc(l.line) + '</b>' + (o ? badge(o.status) : '') +
+        '<span>' + (o ? '가동률 ' + fmt(o.op) + '% · ' + esc(o.date) : '이력 없음') + '</span>' +
+        (o && o.remarks ? '<span class="mdr">' + esc(o.remarks) + '</span>' : '') + '</div>';
+    });
+    h += '</div>';
+    const hist = opsDesc.filter(o => o.company === s.company && o.site === s.site).slice(0, 6);
+    h += '<div class="mdhist"><div class="mdh">최근 이력 (' + hist.length + '건)</div><div class="list">' + hist.map(opItem).join('') + '</div></div>';
+    host.innerHTML = h;
+    $('mapSelClose').addEventListener('click', () => { mapState.sel = null; mapDrawPins(); renderMapDetail(); });
+    return;
+  }
+  if (mapState.clusterItems && mapState.clusterItems.length){
+    const items = mapState.clusterItems.map(i => sites[i]).filter(Boolean);
+    let h = '<div class="mdhead"><div><div class="mdname">묶인 사이트 ' + items.length + '곳</div>' +
+      '<div class="mdsub">사이트를 누르면 상세를 보여 줍니다 · 핀을 더 확대하려면 지도를 계속 눌러 주세요</div></div>' +
+      '<button type="button" class="btn reset" id="mapSelClose">닫기</button></div><div class="mdlines">';
+    items.forEach(s => {
+      h += '<button type="button" class="mdline mdbtn" data-site="' + s.idx + '"><b>' + esc(s.company) + '</b>' + badge(s.status) +
+        '<span>' + esc(s.site) + ' · ' + fmt(s.capa) + ' KT</span><span class="mdr">' + esc(s.country) + '</span></button>';
+    });
+    h += '</div>';
+    host.innerHTML = h;
+    host.querySelectorAll('.mdbtn').forEach(b => b.addEventListener('click', () => mapSelect(parseInt(b.dataset.site, 10))));
+    $('mapSelClose').addEventListener('click', () => { mapState.clusterItems = null; renderMapDetail(); });
+    return;
+  }
+  host.innerHTML = '';
 }
 function renderMapLegend(){
   const vis = mapFiltered();
@@ -1186,19 +1212,19 @@ $('plantQ').addEventListener('input', e => { state.plantQ = e.target.value; rend
 
 /* ---------- map events ---------- */
 document.querySelectorAll('#mapPreset button').forEach(b => b.addEventListener('click', () => {
-  mapFit(b.dataset.view); mapApplyTransform();
+  mapFit(b.dataset.view); mapState.clusterItems = null; mapApplyTransform(); renderMapDetail();
 }));
 $('mapRegion').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
-  mapState.region = b.dataset.val; mapState.country = 'All'; mapState.sel = null; mapRenderAll();
+  mapState.region = b.dataset.val; mapState.country = 'All'; mapState.sel = null; mapState.clusterItems = null; mapRenderAll();
 });
 $('mapCountry').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
-  mapState.country = b.dataset.val; mapState.sel = null; mapRenderAll();
+  mapState.country = b.dataset.val; mapState.sel = null; mapState.clusterItems = null; mapRenderAll();
 });
 $('mapStatus').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
-  mapState.status = b.dataset.val; mapState.sel = null; mapRenderAll();
+  mapState.status = b.dataset.val; mapState.sel = null; mapState.clusterItems = null; mapRenderAll();
 });
 $('mapZoomIn').addEventListener('click', () => { if (mapParts) mapZoomAt(mapParts.w / 2, mapParts.h / 2, 1.5); });
 $('mapZoomOut').addEventListener('click', () => { if (mapParts) mapZoomAt(mapParts.w / 2, mapParts.h / 2, 1 / 1.5); });
