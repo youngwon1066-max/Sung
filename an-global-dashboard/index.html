@@ -1058,13 +1058,13 @@ function mapDrawPins(){
     singles.slice().sort((a, b) => b.items[0].s.capa - a.items[0].s.capa).forEach(c => {
       const s = c.items[0].s;
       const label = s.company;
-      const tw = label.length * 6.3 + 4;
-      const rc = {x0: c.x + 9.5, y0: c.y - 7.5, x1: c.x + 9.5 + tw, y1: c.y + 7.5};
+      const tw = label.length * 6.3 + 8;
+      const rc = {x0: c.x + 13.5, y0: c.y - 7.5, x1: c.x + 13.5 + tw, y1: c.y + 7.5};
       if (rc.x0 < 0 || rc.x1 > mapParts.w - 2) return;
       if (rects.some(r => !(rc.x1 < r.x0 || rc.x0 > r.x1 || rc.y1 < r.y0 || rc.y0 > r.y1))) return;
       rects.push(rc);
       const tg = svgEl('g', {'class': 'pin', transform: 'translate(' + c.x.toFixed(1) + ',' + c.y.toFixed(1) + ')'}, g);
-      const tt = svgEl('text', {x: 10, y: 3.5}, tg);
+      const tt = svgEl('text', {x: 14.5, y: 3.5}, tg);
       tt.textContent = label;
       tg.addEventListener('click', ev => { ev.stopPropagation(); mapSelect(s.idx); });
     });
