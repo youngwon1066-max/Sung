@@ -230,14 +230,29 @@
   /* ---- 지도 탭 ---- */
   :root{--map-sea:#E8EEF5;--map-land:#D5DCE4;--map-edge:#BCC6D1;--map-grat:rgb(15 23 42 / .07)}
   @media (prefers-color-scheme: dark){:root{--map-sea:#0D141C;--map-land:#252E39;--map-edge:#3A4757;--map-grat:rgb(255 255 255 / .07)}}
-  .mapwrap{position:relative;margin-top:10px;border-radius:16px;overflow:hidden;border:1px solid var(--grid);background:var(--map-sea)}
-  #mapSvg{display:block;width:100%;height:clamp(300px,60vw,540px);touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
-  #mapSvg.grabbing{cursor:grabbing}
+  .mapwrap{position:relative;margin-top:10px;border-radius:16px;overflow:hidden;border:1px solid var(--grid);background:var(--map-sea);touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+  .mapwrap.grabbing{cursor:grabbing}
+  .mapwrap.sat{background:#0a1420}
+  #mapSvg{display:block;position:relative;z-index:1;width:100%;height:clamp(300px,60vw,540px)}
+  .mapwrap.sat #mapSvg{visibility:hidden}
+  #mapSat{position:absolute;inset:0;z-index:0;overflow:hidden;background:#0a1420;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .25s ease}
+  .mapwrap.sat #mapSat{visibility:visible;opacity:1}
+  .sattiles{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0;will-change:transform}
+  .sattiles img{position:absolute;display:block;width:256px;height:256px;max-width:none;border:0;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+  #mapSatLabels{opacity:.92}
+  #mapOverlay{position:absolute;inset:0;z-index:3;width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
+  #mapOverlay .pin{pointer-events:auto}
   .mapgrat{fill:none;stroke:var(--map-grat);stroke-width:1}
   .mapland{fill:var(--map-land);stroke:var(--map-edge);stroke-width:.5;vector-effect:non-scaling-stroke}
-  .mapctrl{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+  .mapbase{position:absolute;right:8px;top:8px;z-index:6;display:flex;gap:2px;padding:3px;border-radius:12px;border:1px solid var(--grid);background:var(--card);box-shadow:0 1px 4px rgb(0 0 0 / .12)}
+  .mapbase button{appearance:none;border:0;background:transparent;min-height:40px;padding:0 10px;border-radius:9px;font-size:12px;font-weight:800;line-height:1;color:var(--quiet);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+  .mapbase button[aria-pressed="true"]{background:var(--key);color:var(--on-key)}
+  .mapbase button:active{transform:scale(.96)}
+  .mapctrl{position:absolute;right:8px;top:60px;z-index:6;display:flex;flex-direction:column;gap:6px}
   .mapctrl button{appearance:none;width:40px;height:40px;border-radius:12px;border:1px solid var(--grid);background:var(--card);color:var(--text);font-size:18px;font-weight:800;line-height:1;cursor:pointer;box-shadow:0 1px 4px rgb(0 0 0 / .12)}
   .mapctrl button:active{transform:scale(.95)}
+  .mapattr{position:absolute;left:6px;bottom:6px;z-index:4;max-width:calc(100% - 70px);padding:2px 7px;border-radius:6px;background:rgb(0 0 0 / .5);color:#fff;font-size:10px;line-height:1.35;pointer-events:none}
+  .mapattr:empty{display:none}
   .pin{cursor:pointer}
   .pin circle.dot{stroke:var(--card);stroke-width:1.8}
   .pin.st-ok circle.dot{fill:var(--ok)}
@@ -463,15 +478,22 @@
           <div class="frow"><span class="flabel">상태</span><div class="chips" id="mapStatus"></div></div>
         </div>
         <div class="mapwrap" id="mapWrap">
+          <div id="mapSat" aria-hidden="true"><div class="sattiles" id="mapSatTiles"></div><div class="sattiles" id="mapSatLabels"></div></div>
           <svg id="mapSvg" role="img" aria-label="AN 글로벌 플랜트 가동현황 지도"></svg>
+          <svg id="mapOverlay" aria-label="사이트 핀"></svg>
+          <div class="mapbase" role="group" aria-label="지도 배경">
+            <button type="button" id="mapBaseSat" aria-pressed="true">🛰 위성</button>
+            <button type="button" id="mapBaseSvg" aria-pressed="false">기본</button>
+          </div>
           <div class="mapctrl">
             <button type="button" id="mapZoomIn" aria-label="확대">＋</button>
             <button type="button" id="mapZoomOut" aria-label="축소">−</button>
           </div>
+          <div class="mapattr" id="mapAttr" aria-live="polite"></div>
         </div>
         <div class="maplegend" id="mapLegend"></div>
         <div id="mapDetail" class="mapdetail"></div>
-        <p class="cap note">Plant_AN 37개 사이트 좌표(Latitude/Longitude)와 Operation_AN 최신 상태(64라인)를 연결한 오프라인 내장 지도입니다. 핀 색상 = 최신 상태(사이트 내 가장 나쁜 상태 기준) · 핀을 눌러 상세 확인 · 지도를 끌어 이동(데스크톱은 Ctrl+휠 확대).</p>
+        <p class="cap note">Plant_AN 37개 사이트 좌표(Latitude/Longitude)와 Operation_AN 최신 상태(64라인)를 위성지도(Esri World Imagery)에 표시합니다. 상단 권역·국가 칩을 누르면 해당 지역으로 지도가 자동 이동·확대되고, 외부 지도 연결이 안 되면 오프라인 내장 지도로 자동 전환됩니다. 핀 색상 = 최신 상태(사이트 내 가장 나쁜 상태 기준) · 핀을 눌러 상세 확인 · 지도를 끌어 이동(데스크톱은 Ctrl+휠 확대).</p>
       </div>
     </section>
   </main>
@@ -918,9 +940,16 @@ function renderSchedLines(){
   }).join('');
 }
 
-/* ---------- 7. 지도 (오프라인 내장 SVG) ---------- */
+/* ---------- 7. 지도 (위성지도 Esri World Imagery + 오프라인 내장 SVG 폴백) ---------- */
 const SEV = {Normal: 0, Reduced: 1, Maintenance: 2, Shutdown: 3};
 const STATUS_COLOR = {Normal: 'var(--ok)', Reduced: 'var(--red)', Maintenance: 'var(--maint)', Shutdown: 'var(--down)'};
+const MERC_MAXLAT = 85.05112878;
+const mercY = lat => {
+  const c = Math.max(-MERC_MAXLAT, Math.min(MERC_MAXLAT, Number(lat) || 0));
+  const s = Math.sin(c * Math.PI / 180);
+  return 0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI);
+};
+const mercLat = y => 180 / Math.PI * Math.atan(Math.sinh(Math.PI * (1 - 2 * y)));
 const siteLinesMap = new Map();
 capas.forEach(c => {
   const k = [c.region, c.country, c.company, c.site].join('|');
@@ -938,9 +967,11 @@ const sites = plants.map((p, idx) => {
   const st = Object.keys(SEV).find(s => SEV[s] === worst) || 'Normal';
   return {idx: idx, region: p.region, country: p.country, company: p.company, site: p.site, process: p.process,
           capa: p.capa, lat: p.lat, lng: p.lng, lines: ls, status: st,
-          wx: (p.lng + 180) / 360 * 1000, wy: (90 - p.lat) / 180 * 500};
+          wx: (p.lng + 180) / 360 * 1000, wy: (90 - p.lat) / 180 * 500,
+          mx: (p.lng + 180) / 360 * 1000, my: mercY(p.lat) * 1000};
 });
 
+/* 프리셋 이동 범위 [west, east, north, south] (경위도) */
 const MAP_VIEWS = {
   world: [-180, 180, 84, -58],
   easia: [100, 146, 48, 16],
@@ -950,29 +981,133 @@ const MAP_VIEWS = {
   europe: [-12, 46, 62, 34],
   namerica: [-108, -66, 50, 23]
 };
-const mapState = {region: 'All', country: 'All', status: 'All', view: 'world', k: 1, tx: 0, ty: 0, sel: null, clusterItems: null};
+/* 칩 선택 자동 이동 최대 줌(≈줌 레벨 6.5) — 단일 사이트 국가가 과도하게 확대되지 않게 */
+const MAP_FIT_MAX_ZOOM = 6.5;
+const MAP_FIT_MAX_K = Math.pow(2, MAP_FIT_MAX_ZOOM) * 256 / 1000;
+const SAT_IMAGERY = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/';
+const SAT_LABELS = 'https://server.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/';
+const SAT_MAX_Z = 18;
+const SAT_TIMEOUT_MS = 3200;
+const mapState = {region: 'All', country: 'All', status: 'All', view: 'world', k: 1, tx: 0, ty: 0, sel: null, clusterItems: null,
+  mode: 'svg', pref: 'sat', satOk: false, satTrying: false, satFail: false};
+try { const mb = localStorage.getItem('agd.mapBase'); if (mb === 'svg' || mb === 'sat') mapState.pref = mb; } catch(e){}
 const mapSvg = $('mapSvg');
+const mapOverlay = $('mapOverlay');
+const mapWrapEl = $('mapWrap');
+const mapSatEl = $('mapSat');
+const satImgLayer = $('mapSatTiles');
+const satLblLayer = $('mapSatLabels');
+const mapAttrEl = $('mapAttr');
 let mapParts = null;
 let mapDrag0 = null, mapPinch0 = null, mapMoved = false;
 const mapPtrs = new Map();
+let mapAnim = null;
+const satLayers = [
+  {kind: 'img', el: satImgLayer, imgs: new Map()},
+  {kind: 'lbl', el: satLblLayer, imgs: new Map()}
+];
+const satStat = {ok: 0, err: 0};
+const rafFn = cb => (typeof requestAnimationFrame === 'function' ? requestAnimationFrame(cb) : setTimeout(cb, 16));
+const cafFn = id => { if (typeof cancelAnimationFrame === 'function') cancelAnimationFrame(id); else clearTimeout(id); };
 
+function mapIsSat(){ return mapState.mode === 'sat'; }
+function mapWorldY(){ return mapIsSat() ? 1000 : 500; }
+function mapSiteWorld(s){ return mapIsSat() ? {x: s.mx, y: s.my} : {x: s.wx, y: s.wy}; }
+function mapGeoWorld(lng, lat){
+  if (mapIsSat()) return {x: (lng + 180) / 360 * 1000, y: mercY(lat) * 1000};
+  return {x: (lng + 180) / 360 * 1000, y: (90 - lat) / 180 * 500};
+}
+function mapWorldGeo(x, y){
+  return {lng: x / 1000 * 360 - 180, lat: mapIsSat() ? mercLat(y / 1000) : 90 - y / 500 * 180};
+}
+function mapWorldFitK(){
+  return Math.min(mapParts.w / 1000, mapParts.h / mapWorldY()) * 0.94;
+}
+function mapKMin(){ return mapWorldFitK(); }
+function mapKMax(){ return mapIsSat() ? 40000 : 120; }
+function mapComputeFit(b, o){
+  o = o || {};
+  const W = mapParts.w, H = mapParts.h;
+  const padFrac = o.padFrac != null ? o.padFrac : 0.06;
+  const padX = (b.e - b.w) * padFrac + (o.padDeg || 0);
+  const padY = (b.n - b.s) * padFrac + (o.padDeg || 0);
+  const latMax = mapIsSat() ? MERC_MAXLAT : 88;
+  const w = Math.max(-180, b.w - padX), e = Math.min(180, b.e + padX);
+  const n = Math.min(latMax, b.n + padY), s = Math.max(-latMax, b.s - padY);
+  const p0 = mapGeoWorld(w, n), p1 = mapGeoWorld(e, s);
+  const x0 = Math.min(p0.x, p1.x), x1 = Math.max(p0.x, p1.x);
+  const y0 = Math.min(p0.y, p1.y), y1 = Math.max(p0.y, p1.y);
+  let k = Math.min(W / Math.max(x1 - x0, 1e-6), H / Math.max(y1 - y0, 1e-6)) * (o.zoomOut || 0.94);
+  if (o.maxK && k > o.maxK) k = o.maxK;
+  const kMin = mapWorldFitK();
+  if (k < kMin) k = kMin;
+  return {k: k, tx: W / 2 - k * (x0 + x1) / 2, ty: H / 2 - k * (y0 + y1) / 2};
+}
+function mapSetTransform(t){ mapState.k = t.k; mapState.tx = t.tx; mapState.ty = t.ty; }
+function mapSetPresetActive(viewName){
+  document.querySelectorAll('#mapPreset button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === viewName ? 'true' : 'false'));
+}
 function mapFiltered(){
   return sites.filter(s =>
     (mapState.region === 'All' || s.region === mapState.region) &&
     (mapState.country === 'All' || s.country === mapState.country) &&
     (mapState.status === 'All' || s.status === mapState.status));
 }
-function mapFit(viewName){
+/* 상태 필터를 뺀 권역·국가 필터 결과(지도 이동의 기준) */
+function mapPlaceFiltered(){
+  return sites.filter(s =>
+    (mapState.region === 'All' || s.region === mapState.region) &&
+    (mapState.country === 'All' || s.country === mapState.country));
+}
+function mapBoundsOf(list){
+  let w = 180, e = -180, s = 90, n = -90;
+  list.forEach(p => { if (p.lng < w) w = p.lng; if (p.lng > e) e = p.lng; if (p.lat < s) s = p.lat; if (p.lat > n) n = p.lat; });
+  return {w: w, e: e, s: s, n: n};
+}
+function mapViewTarget(viewName){
+  if (viewName === 'filter'){
+    const list = mapPlaceFiltered();
+    if (!list.length || (mapState.region === 'All' && mapState.country === 'All')) return mapViewTarget('world');
+    const b = mapBoundsOf(list);
+    const t = mapComputeFit(b, {padFrac: 0.08, padDeg: 0.6, maxK: MAP_FIT_MAX_K, zoomOut: 0.92});
+    if (list.length === 1){
+      const p = list[0], wp = mapGeoWorld(p.lng, p.lat);
+      t.tx = mapParts.w / 2 - t.k * wp.x;
+      t.ty = mapParts.h / 2 - t.k * wp.y;
+    }
+    return t;
+  }
   const v = MAP_VIEWS[viewName] || MAP_VIEWS.world;
-  const w = mapParts.w, h = mapParts.h;
-  const x0 = (v[0] + 180) / 360 * 1000, x1 = (v[1] + 180) / 360 * 1000;
-  const y0 = (90 - v[2]) / 180 * 500, y1 = (90 - v[3]) / 180 * 500;
-  const k = Math.min(w / (x1 - x0), h / (y1 - y0)) * 0.94;
-  mapState.k = k;
-  mapState.tx = w / 2 - k * (x0 + x1) / 2;
-  mapState.ty = h / 2 - k * (y0 + y1) / 2;
+  return mapComputeFit({w: v[0], e: v[1], n: v[2], s: v[3]}, {padFrac: 0, zoomOut: 0.94});
+}
+function mapFit(viewName){
+  mapSetTransform(mapViewTarget(viewName));
   mapState.view = viewName;
-  document.querySelectorAll('#mapPreset button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === viewName ? 'true' : 'false'));
+  mapSetPresetActive(viewName === 'filter' ? '' : viewName);
+}
+function mapFlyTo(target, dur){
+  if (mapAnim){ cafFn(mapAnim); mapAnim = null; }
+  const reduce = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduce || !dur || typeof requestAnimationFrame !== 'function'){
+    mapSetTransform(target); mapApplyTransform(); return;
+  }
+  const W = mapParts.w, H = mapParts.h;
+  const k0 = mapState.k, k1 = target.k;
+  const c0x = (W / 2 - mapState.tx) / k0, c0y = (H / 2 - mapState.ty) / k0;
+  const c1x = (W / 2 - target.tx) / k1, c1y = (H / 2 - target.ty) / k1;
+  const t0 = (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+  function step(now){
+    const p = Math.min(1, Math.max(0, (now - t0) / dur));
+    const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+    const k = k0 * Math.pow(k1 / k0, e);
+    const cx = c0x + (c1x - c0x) * e, cy = c0y + (c1y - c0y) * e;
+    mapState.k = k;
+    mapState.tx = W / 2 - k * cx;
+    mapState.ty = H / 2 - k * cy;
+    mapApplyTransform();
+    if (p < 1) mapAnim = rafFn(step); else mapAnim = null;
+  }
+  mapAnim = rafFn(step);
 }
 function mapUpdateLand(){
   const t = 'translate(' + mapState.tx.toFixed(2) + ',' + mapState.ty.toFixed(2) + ') scale(' + mapState.k.toFixed(4) + ')';
@@ -980,7 +1115,8 @@ function mapUpdateLand(){
   mapParts.gLand.setAttribute('transform', t);
 }
 function mapApplyTransform(){
-  mapUpdateLand();
+  if (!mapParts) return;
+  if (mapIsSat()) satUpdate(); else mapUpdateLand();
   mapParts.gPins.removeAttribute('transform');
   mapDrawPins();
 }
@@ -990,14 +1126,18 @@ function mapInitDom(){
   mapSvg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
   const gGrat = svgEl('g', {}, mapSvg);
   const gLand = svgEl('g', {}, mapSvg);
-  const gPins = svgEl('g', {}, mapSvg);
   let gd = '';
   for (let lon = -180; lon <= 180; lon += 30){ const x = (lon + 180) / 360 * 1000; gd += 'M' + x.toFixed(1) + ' 0L' + x.toFixed(1) + ' 500'; }
   for (let lat = -60; lat <= 60; lat += 30){ const y = (90 - lat) / 180 * 500; gd += 'M0 ' + y.toFixed(1) + 'L1000 ' + y.toFixed(1); }
   svgEl('path', {d: gd, 'class': 'mapgrat'}, gGrat);
   svgEl('path', {d: WORLDMAP_PATH, 'class': 'mapland'}, gLand);
+  /* 핀은 두 지도 모드가 함께 쓰는 투명 오버레이 SVG에 그린다(화면 좌표) */
+  mapOverlay.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+  mapOverlay.innerHTML = '';
+  const gPins = svgEl('g', {}, mapOverlay);
   mapParts = {gGrat: gGrat, gLand: gLand, gPins: gPins, w: w, h: h};
   mapFit(mapState.view);
+  setMapBaseUI();
 }
 function mapResize(){
   if (!mapParts) return;
@@ -1006,12 +1146,14 @@ function mapResize(){
   if (mapState.view !== 'free'){
     mapParts.w = w; mapParts.h = h;
     mapSvg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
-    mapFit(mapState.view);
+    mapOverlay.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    mapSetTransform(mapViewTarget(mapState.view));
   } else {
     const ocx = (mapParts.w / 2 - mapState.tx) / mapState.k;
     const ocy = (mapParts.h / 2 - mapState.ty) / mapState.k;
     mapParts.w = w; mapParts.h = h;
     mapSvg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    mapOverlay.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
     mapState.tx = w / 2 - mapState.k * ocx;
     mapState.ty = h / 2 - mapState.k * ocy;
   }
@@ -1022,7 +1164,7 @@ function mapDrawPins(){
   const g = mapParts.gPins;
   g.innerHTML = '';
   const vis = mapFiltered();
-  const pts = vis.map(s => ({s: s, x: mapState.tx + mapState.k * s.wx, y: mapState.ty + mapState.k * s.wy}));
+  const pts = vis.map(s => { const wp = mapSiteWorld(s); return {s: s, x: mapState.tx + mapState.k * wp.x, y: mapState.ty + mapState.k * wp.y}; });
   const TH = 30;
   const clusters = [];
   pts.forEach(p => {
@@ -1072,26 +1214,28 @@ function mapDrawPins(){
 }
 function mapZoomAt(px, py, factor){
   if (!mapParts) return;
+  if (mapAnim){ cafFn(mapAnim); mapAnim = null; }
   const k0 = mapState.k;
-  const k1 = Math.max(0.6, Math.min(120, k0 * factor));
+  const k1 = Math.max(mapKMin(), Math.min(mapKMax(), k0 * factor));
   if (Math.abs(k1 - k0) < 1e-6) return;
   mapState.tx = px - (px - mapState.tx) * (k1 / k0);
   mapState.ty = py - (py - mapState.ty) * (k1 / k0);
   mapState.k = k1;
   mapState.view = 'free';
-  document.querySelectorAll('#mapPreset button').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  mapSetPresetActive('');
   mapApplyTransform();
 }
 function mapZoomCluster(c){
+  if (mapAnim){ cafFn(mapAnim); mapAnim = null; }
   const wx = (c.x - mapState.tx) / mapState.k, wy = (c.y - mapState.ty) / mapState.k;
   const w = mapParts.w, h = mapParts.h;
-  mapState.k = Math.min(120, mapState.k * 2.4);
+  mapState.k = Math.min(mapKMax(), mapState.k * 2.4);
   mapState.tx = w / 2 - mapState.k * wx;
   mapState.ty = h / 2 - mapState.k * wy;
   mapState.view = 'free';
   mapState.sel = null;
   mapState.clusterItems = c.items.map(p => p.s.idx);
-  document.querySelectorAll('#mapPreset button').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  mapSetPresetActive('');
   mapApplyTransform();
   renderMapDetail();
 }
@@ -1167,11 +1311,175 @@ function renderMapFilters(){
     .map(([st, n]) => chipHtml(st, mapState.status === st, n)).join('');
 }
 function mapRenderAll(){ renderMapFilters(); mapDrawPins(); renderMapLegend(); renderMapDetail(); }
+
+/* ---- 위성지도 타일 (Esri World Imagery + World_Boundaries_and_Places 라벨) ---- */
+function satTileUrl(kind, z, x, y){
+  return (kind === 'lbl' ? SAT_LABELS : SAT_IMAGERY) + z + '/' + y + '/' + x;
+}
+function satClearAll(){
+  satLayers.forEach(layer => {
+    layer.imgs.forEach(img => { if (img.parentNode) img.parentNode.removeChild(img); });
+    layer.imgs.clear();
+  });
+  satStat.ok = 0; satStat.err = 0;
+}
+function satCheckFallback(){
+  if (mapState.mode !== 'sat') return;
+  if (satStat.err >= 3 && satStat.ok === 0 && !mapState.satFail){
+    mapState.satFail = true;
+    mapState.satOk = false;
+    mapSetMode('svg');
+    satClearAll();
+  }
+}
+function satSyncLayer(layer, z, x0, x1, y0, y1, n){
+  if (typeof document.createElement !== 'function') return;
+  const need = new Set();
+  for (let x = x0; x <= x1; x++){
+    const cx = ((x % n) + n) % n;
+    for (let y = y0; y <= y1; y++){
+      const key = z + '/' + x + '/' + y;
+      need.add(key);
+      if (!layer.imgs.has(key)){
+        const img = document.createElement('img');
+        img.alt = '';
+        img.decoding = 'async';
+        img.draggable = false;
+        img.style.left = (x * 256) + 'px';
+        img.style.top = (y * 256) + 'px';
+        img.onload = function(){ satStat.ok++; };
+        img.onerror = function(){ satStat.err++; satCheckFallback(); };
+        img.src = satTileUrl(layer.kind, z, cx, y);
+        layer.el.appendChild(img);
+        layer.imgs.set(key, img);
+      }
+    }
+  }
+  layer.imgs.forEach((img, key) => {
+    if (!need.has(key)){
+      if (img.parentNode) img.parentNode.removeChild(img);
+      layer.imgs.delete(key);
+    }
+  });
+}
+function satUpdate(){
+  if (!mapParts || mapState.mode !== 'sat' || !mapState.satOk) return;
+  const W = mapParts.w, H = mapParts.h, k = mapState.k, tx = mapState.tx, ty = mapState.ty;
+  const worldPx = k * 1000;
+  let z = Math.round(Math.log2(worldPx / 256));
+  z = Math.max(0, Math.min(SAT_MAX_Z, z));
+  const n = Math.pow(2, z);
+  const scale = worldPx / (256 * n);
+  const tf = 'translate(' + tx.toFixed(2) + 'px,' + ty.toFixed(2) + 'px) scale(' + scale.toFixed(6) + ')';
+  satImgLayer.style.transform = tf;
+  satLblLayer.style.transform = tf;
+  const tilePx = worldPx / n;
+  const x0 = Math.floor(-tx / tilePx), x1 = Math.floor((W - tx) / tilePx);
+  const y0 = Math.max(0, Math.floor(-ty / tilePx)), y1 = Math.min(n - 1, Math.floor((H - ty) / tilePx));
+  if (x1 < x0 || y1 < y0) return;
+  satLayers.forEach(layer => satSyncLayer(layer, z, x0, x1, y0, y1, n));
+}
+function satProbe(cb){
+  const fail = () => cb(false);
+  if (typeof Image === 'undefined' || typeof setTimeout === 'undefined'){ fail(); return; }
+  if (typeof navigator !== 'undefined' && navigator.onLine === false){ fail(); return; }
+  let done = false;
+  const img = new Image();
+  const finish = ok => {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    img.onload = null; img.onerror = null;
+    cb(ok);
+  };
+  const timer = setTimeout(() => finish(false), SAT_TIMEOUT_MS);
+  img.onload = () => finish(true);
+  img.onerror = () => finish(false);
+  img.referrerPolicy = 'no-referrer';
+  img.src = SAT_IMAGERY + '0/0/0';
+}
+function setMapBaseUI(){
+  const sat = mapState.mode === 'sat';
+  const bSat = $('mapBaseSat'), bSvg = $('mapBaseSvg');
+  if (bSat) bSat.setAttribute('aria-pressed', sat ? 'true' : 'false');
+  if (bSvg) bSvg.setAttribute('aria-pressed', sat ? 'false' : 'true');
+  if (mapWrapEl && mapWrapEl.classList){
+    if (mapWrapEl.classList.toggle) mapWrapEl.classList.toggle('sat', sat);
+    else if (sat){ mapWrapEl.classList.add('sat'); } else { mapWrapEl.classList.remove('sat'); }
+  }
+  if (mapSatEl && mapSatEl.classList){
+    if (mapSatEl.classList.toggle) mapSatEl.classList.toggle('on', sat);
+    else if (sat){ mapSatEl.classList.add('on'); } else { mapSatEl.classList.remove('on'); }
+  }
+  if (mapAttrEl){
+    if (sat) mapAttrEl.textContent = '위성 © Esri, Maxar, Earthstar Geographics · 경계·지명 © Esri';
+    else if (mapState.satTrying) mapAttrEl.textContent = '위성지도 연결 확인 중…';
+    else if (mapState.satFail) mapAttrEl.textContent = '위성지도 연결 불가 — 오프라인 기본 지도 표시';
+    else mapAttrEl.textContent = '오프라인 내장 지도';
+  }
+}
+function mapCurrentGeoBounds(){
+  const W = mapParts.w, H = mapParts.h, k = mapState.k;
+  const a = mapWorldGeo((0 - mapState.tx) / k, (0 - mapState.ty) / k);
+  const b = mapWorldGeo((W - mapState.tx) / k, (H - mapState.ty) / k);
+  return {w: Math.min(a.lng, b.lng), e: Math.max(a.lng, b.lng), s: Math.min(a.lat, b.lat), n: Math.max(a.lat, b.lat)};
+}
+function mapSetMode(mode){
+  if (mode === mapState.mode){ setMapBaseUI(); return; }
+  if (!mapParts){ mapState.mode = mode; setMapBaseUI(); return; }
+  if (mapAnim){ cafFn(mapAnim); mapAnim = null; }
+  const prevView = mapState.view;
+  const keep = prevView === 'free' ? mapCurrentGeoBounds() : null;
+  mapState.mode = mode;
+  if (keep) mapSetTransform(mapComputeFit(keep, {padFrac: 0, zoomOut: 1}));
+  else if (prevView === 'filter') mapSetTransform(mapViewTarget('filter'));
+  else mapSetTransform(mapViewTarget(prevView));
+  if (mode !== 'sat') satClearAll();
+  setMapBaseUI();
+  mapApplyTransform();
+}
+function mapSetPref(p){
+  mapState.pref = p;
+  try { localStorage.setItem('agd.mapBase', p); } catch(e){}
+}
+function mapEnableSat(auto){
+  if (mapState.satTrying) return;
+  if (mapState.satOk && mapState.mode !== 'sat'){ mapSetMode('sat'); return; }
+  if (mapState.mode === 'sat') return;
+  mapState.satTrying = true;
+  if (mapAttrEl && mapState.mode !== 'sat') mapAttrEl.textContent = '위성지도 연결 확인 중…';
+  satProbe(ok => {
+    mapState.satTrying = false;
+    if (ok){
+      mapState.satOk = true; mapState.satFail = false;
+      satStat.ok = 0; satStat.err = 0;
+      if (mapState.pref === 'sat') mapSetMode('sat'); else setMapBaseUI();
+    } else {
+      mapState.satFail = true;
+      setMapBaseUI();
+    }
+  });
+}
+/* 권역·국가 칩 선택 → 해당 사이트 경계로 자동 이동 */
+function mapFocusFilter(){
+  if (!mapParts) return;
+  const isAll = mapState.region === 'All' && mapState.country === 'All';
+  const name = isAll ? 'world' : 'filter';
+  mapState.view = name;
+  mapSetPresetActive(isAll ? 'world' : '');
+  mapFlyTo(mapViewTarget(name), 650);
+}
+
 function mapShow(){
   if (!mapParts){ mapInitDom(); }
   else { mapResize(); }
   mapApplyTransform();
   mapRenderAll();
+  if (mapState.pref === 'sat' && mapState.mode !== 'sat' && !mapState.satOk && !mapState.satTrying && !mapState.satFail){
+    mapEnableSat(true);
+  } else {
+    setMapBaseUI();
+  }
 }
 
 /* ---------- tabs & events ---------- */
@@ -1212,54 +1520,70 @@ $('plantQ').addEventListener('input', e => { state.plantQ = e.target.value; rend
 
 /* ---------- map events ---------- */
 document.querySelectorAll('#mapPreset button').forEach(b => b.addEventListener('click', () => {
-  mapFit(b.dataset.view); mapState.clusterItems = null; mapApplyTransform(); renderMapDetail();
+  mapState.view = b.dataset.view;
+  mapState.clusterItems = null;
+  mapSetPresetActive(mapState.view);
+  mapFlyTo(mapViewTarget(mapState.view), 420);
+  renderMapDetail();
 }));
 $('mapRegion').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
-  mapState.region = b.dataset.val; mapState.country = 'All'; mapState.sel = null; mapState.clusterItems = null; mapRenderAll();
+  mapState.region = b.dataset.val; mapState.country = 'All'; mapState.sel = null; mapState.clusterItems = null;
+  mapRenderAll();
+  mapFocusFilter();
 });
 $('mapCountry').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
-  mapState.country = b.dataset.val; mapState.sel = null; mapState.clusterItems = null; mapRenderAll();
+  mapState.country = b.dataset.val; mapState.sel = null; mapState.clusterItems = null;
+  mapRenderAll();
+  mapFocusFilter();
 });
 $('mapStatus').addEventListener('click', e => {
   const b = e.target.closest('.chip'); if (!b) return;
   mapState.status = b.dataset.val; mapState.sel = null; mapState.clusterItems = null; mapRenderAll();
 });
+$('mapBaseSat').addEventListener('click', () => {
+  mapSetPref('sat');
+  if (mapState.mode !== 'sat') mapEnableSat(false);
+});
+$('mapBaseSvg').addEventListener('click', () => {
+  mapSetPref('svg');
+  mapSetMode('svg');
+});
 $('mapZoomIn').addEventListener('click', () => { if (mapParts) mapZoomAt(mapParts.w / 2, mapParts.h / 2, 1.5); });
 $('mapZoomOut').addEventListener('click', () => { if (mapParts) mapZoomAt(mapParts.w / 2, mapParts.h / 2, 1 / 1.5); });
-mapSvg.addEventListener('wheel', e => {
+mapWrapEl.addEventListener('wheel', e => {
   if (!mapParts) return;
   /* Ctrl/⌘ + 휠일 때만 확대·축소 — 일반 휠은 페이지 스크롤을 그대로 둔다 */
   if (!e.ctrlKey && !e.metaKey) return;
   e.preventDefault();
-  const r = mapSvg.getBoundingClientRect();
+  const r = mapWrapEl.getBoundingClientRect();
   mapZoomAt(e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.2 : 1 / 1.2);
 }, {passive: false});
-mapSvg.addEventListener('pointerdown', e => {
+mapWrapEl.addEventListener('pointerdown', e => {
   if (!mapParts) return;
-  if (e.target.closest && e.target.closest('.pin')) return;
+  if (e.target && e.target.closest && e.target.closest('.pin, .mapctrl, .mapbase, .mapattr')) return;
   mapPtrs.set(e.pointerId, {x: e.clientX, y: e.clientY});
-  try { mapSvg.setPointerCapture(e.pointerId); } catch(_){}
+  try { mapWrapEl.setPointerCapture(e.pointerId); } catch(_){}
   mapMoved = false;
   if (mapPtrs.size === 1){
     mapDrag0 = {x: e.clientX, y: e.clientY, tx: mapState.tx, ty: mapState.ty};
-    mapSvg.classList.add('grabbing');
+    if (mapWrapEl.classList) mapWrapEl.classList.add('grabbing');
   } else if (mapPtrs.size === 2){
     const ps = [...mapPtrs.values()];
     mapPinch0 = {d: Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y), k: mapState.k};
     mapDrag0 = null;
   }
 });
-mapSvg.addEventListener('pointermove', e => {
+mapWrapEl.addEventListener('pointermove', e => {
   if (!mapPtrs.has(e.pointerId)) return;
   const p = mapPtrs.get(e.pointerId); p.x = e.clientX; p.y = e.clientY;
   if (mapPtrs.size === 2 && mapPinch0){
     const ps = [...mapPtrs.values()];
     const d = Math.hypot(ps[0].x - ps[1].x, ps[0].y - ps[1].y);
     if (!mapPinch0.d) return;
-    const targetK = Math.max(0.6, Math.min(120, mapPinch0.k * d / mapPinch0.d));
-    const r = mapSvg.getBoundingClientRect();
+    const targetK = Math.max(mapKMin(), Math.min(mapKMax(), mapPinch0.k * d / mapPinch0.d));
+    const r = mapWrapEl.getBoundingClientRect();
     mapZoomAt((ps[0].x + ps[1].x) / 2 - r.left, (ps[0].y + ps[1].y) / 2 - r.top, targetK / mapState.k);
     return;
   }
@@ -1267,7 +1591,7 @@ mapSvg.addEventListener('pointermove', e => {
     const dx = e.clientX - mapDrag0.x, dy = e.clientY - mapDrag0.y;
     if (Math.abs(dx) + Math.abs(dy) > 3) mapMoved = true;
     mapState.tx = mapDrag0.tx + dx; mapState.ty = mapDrag0.ty + dy;
-    mapUpdateLand();
+    if (mapIsSat()) satUpdate(); else mapUpdateLand();
     mapParts.gPins.setAttribute('transform', 'translate(' + dx.toFixed(1) + ',' + dy.toFixed(1) + ')');
   }
 });
@@ -1282,15 +1606,15 @@ function mapPointerEnd(e){
   }
   if (mapPtrs.size === 0){
     mapDrag0 = null; mapPinch0 = null;
-    mapSvg.classList.remove('grabbing');
-    if (mapParts){ mapParts.gPins.removeAttribute('transform'); mapDrawPins(); }
+    if (mapWrapEl.classList) mapWrapEl.classList.remove('grabbing');
+    if (mapParts) mapApplyTransform();
   }
 }
-mapSvg.addEventListener('pointerup', mapPointerEnd);
-mapSvg.addEventListener('pointercancel', mapPointerEnd);
-mapSvg.addEventListener('click', e => {
+mapWrapEl.addEventListener('pointerup', mapPointerEnd);
+mapWrapEl.addEventListener('pointercancel', mapPointerEnd);
+mapWrapEl.addEventListener('click', e => {
   if (mapMoved) return;
-  if (e.target.closest && e.target.closest('.pin')) return;
+  if (e.target && e.target.closest && e.target.closest('.pin, .mapctrl, .mapbase, .mapattr')) return;
   if (mapState.sel !== null){ mapState.sel = null; mapDrawPins(); renderMapDetail(); }
 });
 window.addEventListener('resize', () => { if (state.tab === 'map' && mapParts) mapResize(); });
