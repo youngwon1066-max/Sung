@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-28T20:06:48+09:00",
-  "updatedBy": "keoyoung-dream-1-76th-track",
+  "updatedAt": "2026-12-29T01:24:43+09:00",
+  "updatedBy": "워니 (22차 유란 호 추적)",
   "fleet": [
     {
       "id": "du-juan",
@@ -240,14 +240,14 @@
       "imo": "9342023",
       "mmsi": "413378960",
       "flag": "중국",
-      "lat": 40.4095,
-      "lon": 121.8276,
+      "lat": 39.567,
+      "lon": 120.9653,
       "zoom": 9,
-      "speed": 9.3,
-      "course": 239.2,
+      "speed": 11.3,
+      "course": 216.1,
       "draught": 6.0,
       "cargo": "2,000 MT ACN (3,452 DWT, Laycan 2027-01-03~07)",
-      "observedAt": "2026-12-28T19:23:32+09:00",
+      "observedAt": "2026-12-29T01:23:31+09:00",
       "origin": {
         "name": "여수 중흥부두 3번석 (JH-3)",
         "lat": 34.8428,
@@ -259,11 +259,11 @@
         "lat": 34.8428,
         "lon": 127.6747,
         "eta": "12/28 판진 만재 출항(흘수 6.0m) → 여수 ETA 12/31 07:00 (기존 12/28~30 대비 약 1일 지연)",
-        "etaShort": "여수행 9.3 kn · ETA 12/31 07:00"
+        "etaShort": "여수행 11.3 kn · ETA 12/31 07:00"
       },
       "pilotRule": "12/20 21:26 여수 출항 → 판진(12/23~28, 만재 6.0m 출항) → 여수(ETA 12/31 07:00) → 롄윈강(1/1~4) → 여수(1/6~8) · 2,000 MT ACN (Laycan 2027-01-03~07)",
       "yeosuInbound": true,
-      "yeosuPlan": "<b>[판진 만재 출항 · 여수행 항진 중]</b> 12/27 19:18 판진항 접안 후 작업을 마치고 12/28 <b>흘수 6.0m(기존 4.6m → 만재)</b>로 출항했습니다. 19:23 KST 현재 <b>9.3 kn</b> 남서진 중이며(40.4095°N, 121.8276°E), <b>여수(YEOSU, KR) AIS ETA는 12/31 07:00</b>(기존 12/28~30 대비 약 1일 지연)입니다.",
+      "yeosuPlan": "<b>[판진 만재 출항 · 보하이해 남서진 순항]</b> 12/28 16:38 KST 판진항을 <b>흘수 6.0m(만재)</b>로 출항해 여수로 항진 중입니다. 12/29 01:23 KST 현재 <b>11.3 kn</b>(39.5670°N, 120.9653°E, 다롄 북서 약 92 km) 순항 중이며, <b>여수(YEOSU, KR) AIS ETA는 12/31 07:00</b>(기존 12/28~30 대비 약 1일 지연)입니다.",
       "status": "tracking",
       "pastRoute": [
         [
@@ -613,6 +613,10 @@
         [
           40.4095,
           121.8276
+        ],
+        [
+          39.567,
+          120.9653
         ]
       ],
       "futureRoute": [
@@ -770,7 +774,7 @@
         },
         {
           "tag": "📦 3. 화물 및 흘수 상태",
-          "time": "정박 중 · 공선",
+          "time": "항진 중 · 만재",
           "text": "흘수는 <span class='highlight-amber'>{draught}</span>이며, 선박 정보는 <b>{cargo}</b>입니다."
         },
         {
@@ -784,20 +788,20 @@
           "text": "<span class='highlight-amber'>{pilotRule}</span> 일정으로 진행 중입니다. 중간 기항지 일정이 반나절 이상 밀리거나 체선이 생기면 바로 알려드릴게요!"
         }
       ],
-      "sog": 8.3,
-      "cog": 123.8,
-      "hdg": 304.0,
-      "lastAisAt": "2026-12-28T07:18:09+09:00",
-      "lastLocation": "중국 판진항(Panjin Port) 부두 접안 (Moored)",
-      "lng": 121.9921,
-      "draft": "4.6 m",
-      "updatedAt": "2026-12-28T13:21:11+09:00",
-      "statusText": "판진항 부두 접안 지속 (약 12시간째)",
-      "aisStatus": "Moored",
-      "heading": 304.0,
-      "navStatus": "Moored",
-      "locationText": "중국 랴오닝성 판진항 부두 (접안 18시간째)",
-      "eta": "2026-12-23 08:00 (구 ETA)"
+      "sog": 11.3,
+      "cog": 216.1,
+      "hdg": 219.0,
+      "lastAisAt": "2026-12-29T01:23:31+09:00",
+      "lastLocation": "보하이해 (다롄 북서 약 92 km) 남서진",
+      "lng": 120.9653,
+      "draft": "6.0 m",
+      "updatedAt": "2026-12-29T01:23:31+09:00",
+      "statusText": "보하이해 남서진 순항 중 (11.3 kn)",
+      "aisStatus": "Under way using engine",
+      "heading": 219.0,
+      "navStatus": "Under way using engine",
+      "locationText": "보하이해 (다롄 북서 약 92 km)",
+      "eta": "2026-12-31 07:00"
     },
     {
       "id": "mi-lan",
