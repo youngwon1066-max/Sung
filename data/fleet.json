@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28T08:19:28+09:00",
+  "updatedAt": "2026-12-28T13:21:11+09:00",
   "updatedBy": "keoyoung-dream-1-69th-track",
   "fleet": [
     {
@@ -240,11 +240,11 @@
       "imo": "9342023",
       "mmsi": "413378960",
       "flag": "중국",
-      "lat": 40.7389,
+      "lat": 40.7388,
       "lon": 121.9921,
       "zoom": 9,
       "speed": 0.0,
-      "course": "판진항 방면 북상 중 (침로 12.9° · 선수 14.0° · 8.3 kn)",
+      "course": 123.8,
       "draught": 4.6,
       "cargo": "2,000 MT ACN (3,452 DWT, Laycan 2027-01-03~07)",
       "observedAt": "2026-12-28T07:18:09+09:00",
@@ -787,9 +787,13 @@
       "lastLocation": "중국 판진항(Panjin Port) 부두 접안 (Moored)",
       "lng": 121.9921,
       "draft": "4.6 m",
-      "updatedAt": "2026-12-28T07:18:09+09:00",
+      "updatedAt": "2026-12-28T13:21:11+09:00",
       "statusText": "판진항 부두 접안 지속 (약 12시간째)",
-      "aisStatus": "Moored"
+      "aisStatus": "Moored",
+      "heading": 304.0,
+      "navStatus": "Moored",
+      "locationText": "중국 랴오닝성 판진항 부두 (접안 18시간째)",
+      "eta": "2026-12-23 08:00 (구 ETA)"
     },
     {
       "id": "mi-lan",
