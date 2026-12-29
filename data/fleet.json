@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T14:26:22+09:00",
+  "updatedAt": "2026-12-29T19:24:37+09:00",
   "updatedBy": "워니 (22차 유란 호 추적)",
   "fleet": [
     {
@@ -240,11 +240,11 @@
       "imo": "9342023",
       "mmsi": "413378960",
       "flag": "중국",
-      "lat": 38.1475,
-      "lon": 121.7418,
+      "lat": 37.5351,
+      "lon": 123.0782,
       "zoom": 9,
-      "speed": 11.0,
-      "course": 123.0,
+      "speed": 12.0,
+      "course": 121.5,
       "draught": 6.0,
       "cargo": "2,000 MT ACN (3,452 DWT, Laycan 2027-01-03~07)",
       "observedAt": "2026-12-29T07:24:00+09:00",
@@ -621,6 +621,10 @@
         [
           38.1475,
           121.7418
+        ],
+        [
+          37.5351,
+          123.0782
         ]
       ],
       "futureRoute": [
@@ -798,15 +802,17 @@
       "lastAisAt": "2026-12-29T07:24:00+09:00",
       "lastLocation": "보하이 해협 서쪽 (뤼순 서쪽 약 30 km) 남하",
       "lng": 120.8241,
-      "draft": "6.0 m",
-      "updatedAt": "2026-12-29T13:24:23+09:00",
+      "draft": 6.0,
+      "updatedAt": "2026-12-29T19:24:00+09:00",
       "statusText": "보하이 해협 남하 순항 중 (8.8 kn)",
       "aisStatus": "Under way using engine",
-      "heading": 199.0,
+      "heading": 120.0,
       "navStatus": "Under way using engine",
       "locationText": "보하이 해협 서쪽 (뤼순 서쪽 약 30 km)",
       "eta": "2026-12-31 07:00",
-      "destination": "YEOSU, KR"
+      "destination": "YEOSU, KR",
+      "positionText": "산둥반도 동단 룽옌 동쪽 43 km (황해 중부)",
+      "lastObserved": "2026-12-29 18:37 KST"
     },
     {
       "id": "mi-lan",
