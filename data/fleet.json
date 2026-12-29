@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T13:24:23+09:00",
+  "updatedAt": "2026-12-29T14:26:22+09:00",
   "updatedBy": "워니 (22차 유란 호 추적)",
   "fleet": [
     {
@@ -1389,11 +1389,11 @@
       "imo": "9764192",
       "mmsi": "351688000",
       "flag": "파나마",
-      "lat": 38.8344,
-      "lon": 118.5488,
+      "lat": 38.9536,
+      "lon": 117.7398,
       "zoom": 9,
-      "speed": 11.7,
-      "course": 273.6,
+      "speed": 0.0,
+      "course": 241.2,
       "draught": 5.1,
       "cargo": "AN 2,500 MT (5% MOLCO · 3,496 DWT 케미컬 탱커, 거영해운 · CP 2026-12-10 · Laycan 1/15~20)",
       "observedAt": "2026-12-29T08:25:28+09:00",
@@ -1586,6 +1586,10 @@
         [
           38.8344,
           118.5488
+        ],
+        [
+          38.9536,
+          117.7398
         ]
       ],
       "futureRoute": [
@@ -1632,17 +1636,18 @@
       "sog": 12.8,
       "cog": 272.8,
       "hdg": 272.0,
-      "navStatus": "Under way using engine",
+      "navStatus": "Moored",
       "aisDest": "TIANJIN, CN",
       "aisEta": "12-29 11:30 KST",
       "lastAisAt": "2026-12-29T08:25:28+09:00",
       "lastLocation": "보하이해 서진 · 중국 랴오둥반도 서쪽 해상 (톈진 접근)",
       "lng": 120.1885,
-      "updatedAt": "2026-12-29T02:20:28+09:00",
+      "updatedAt": "2026-12-29T14:26:22+09:00",
       "aisStatus": "Under way using engine",
-      "eta": "2026-12-29 10:30 KST",
+      "eta": "2026-12-29 12:34 (접안)",
       "heading": 272.0,
-      "locationText": "보하이해 서진 (랴오둥반도 서쪽 해상)"
+      "locationText": "보하이해 서진 (랴오둥반도 서쪽 해상)",
+      "destination": "TIANJIN, CN"
     }
   ]
 }
