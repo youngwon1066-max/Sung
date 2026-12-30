@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-31T07:24:15+09:00",
+  "updatedAt": "2026-12-31T08:25:45+09:00",
   "updatedBy": "워니 (22차 유란 호 추적)",
   "fleet": [
     {
@@ -1419,14 +1419,14 @@
       "imo": "9764192",
       "mmsi": "351688000",
       "flag": "파나마",
-      "lat": 38.3605,
-      "lon": 121.3972,
+      "lat": 37.9937,
+      "lon": 122.5446,
       "zoom": 9,
-      "speed": 12.8,
-      "course": 113.2,
+      "speed": 13.0,
+      "course": 114.4,
       "draught": 4.3,
       "cargo": "AN 2,500 MT (5% MOLCO · 3,496 DWT 케미컬 탱커, 거영해운 · CP 2026-12-10 · Laycan 1/15~20)",
-      "observedAt": "2026-12-31T02:25:33+09:00",
+      "observedAt": "2026-12-31 07:10 KST",
       "origin": {
         "name": "요코하마항 (Yokohama)",
         "lat": 35.38806,
@@ -1443,7 +1443,7 @@
       "pilotRule": "12/22 17:57 요코하마 출항 → 미즈시마(12/24 오전) → 톈진(12/28~30) → 울산(12/31~1/2) → 사쿠라지마(1/4~5) → 미즈시마(1/6~7) → 타이중(1/11~13) → 안핑(1/14~15) AN 2,500 MT 선적 → 여수 양하(1/17) (Laycan 1/15~20, 선적 ANPING·양하 YOSU, 대리점 HANSEN INTERNATIONAL AGENCY)",
       "yeosuInbound": true,
       "yeosuPlan": "<b>[톈진 신강 접안 · 울산행 출항 대기]</b> 12/29 12:34 KST 톈진 신강 부두에 접안해 하역을 마치고 흘수가 <b>5.1m → 4.3m</b>로 낮아졌습니다. AIS 목적지가 <b>울산(ULSAN, KR · ETA 1/1 15:00)</b>으로 갱신돼 예정 일정(12/31~1/2) 안 정상 진행 중입니다. 이후 <b>사쿠라지마 → 미즈시마 → 타이중</b>을 거쳐 <b>1/14~15 안핑에서 AN 2,500 MT 선적 → 1/17 여수 양하</b> 예정입니다.",
-      "status": "항해 중 (톈진 출항 → 울산향)",
+      "status": "Under way using engine",
       "pastRoute": [
         [
           37.0141,
@@ -1632,12 +1632,16 @@
         [
           38.3605,
           121.3972
+        ],
+        [
+          37.9937,
+          122.5446
         ]
       ],
       "futureRoute": [
         [
-          34.409,
-          137.8705
+          37.9937,
+          122.5446
         ],
         [
           22.98,
@@ -1675,20 +1679,20 @@
           "text": "현재는 <b>미즈시마 → 톈진</b> 구간 항해 중입니다. 선적항이 <b>안핑(ANPING)</b>으로 변경되어(대리점 HANSEN 동일) 안핑 선적과 여수 입항 전 선석배정표가 나오면 바로 확인해 알려드릴게요! (Laycan 1/15~20 · Laytime 64h FAP SHINC · Demurrage $7,000/일)"
         }
       ],
-      "sog": 12.8,
-      "cog": 113.2,
+      "sog": 13.0,
+      "cog": 114.4,
       "hdg": 110.0,
       "navStatus": "Under way using engine",
       "aisDest": "ULSAN, KR",
       "aisEta": "01-01 15:00",
-      "lastAisAt": "2026-12-31T02:25:33+09:00",
-      "lastLocation": "중국 뤼순 남동쪽 37 km 해상 동남동진",
-      "lng": 121.3972,
-      "updatedAt": "2026-12-31T02:26:00+09:00",
-      "aisStatus": "Moored",
-      "eta": "01-01 15:00 (울산 ETA)",
+      "lastAisAt": "2026-12-31T07:10:34+09:00",
+      "lastLocation": "중국 룽옌곶 북쪽 64 km 해상 (황해 진입)",
+      "lng": 122.5446,
+      "updatedAt": "2026-12-31T08:25:45+09:00",
+      "aisStatus": "Under way using engine",
+      "eta": "2027-01-01 15:00 KST",
       "heading": 110.0,
-      "locationText": "뤼순 남동쪽 37 km 해상 (황해 진입)",
+      "locationText": "중국 룽옌곶 북쪽 64 km 해상 (황해 동남진)",
       "destination": "ULSAN, KR"
     }
   ]
