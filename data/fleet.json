@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-01T08:25:39+09:00",
+  "updatedAt": "2027-01-01T13:23:56+09:00",
   "updatedBy": "워니 (22차 유란 호 추적)",
   "fleet": [
     {
@@ -240,10 +240,10 @@
       "imo": "9342023",
       "mmsi": "413378960",
       "flag": "중국",
-      "lat": 34.2319,
-      "lon": 127.5861,
+      "lat": 34.0864,
+      "lon": 126.5,
       "zoom": 9,
-      "speed": 9.5,
+      "speed": 9.3,
       "course": 236.7,
       "draught": 5.2,
       "cargo": "2,000 MT ACN (3,452 DWT, Laycan 2027-01-03~07)",
@@ -660,6 +660,10 @@
         [
           34.2319,
           127.5861
+        ],
+        [
+          34.0864,
+          126.5
         ]
       ],
       "futureRoute": [
@@ -838,7 +842,7 @@
       "lastLocation": "여수항 외항 동진 (34.8659° N, 127.7188° E)",
       "lng": 127.7188,
       "draft": 5.2,
-      "updatedAt": "2027-01-01T07:24:39+09:00",
+      "updatedAt": "2027-01-01T13:23:56+09:00",
       "statusText": "거문도 북동 해상 · 롄윈강(Lianyungang)행 순항 중",
       "aisStatus": "Under way using engine",
       "heading": 245.0,
@@ -846,7 +850,7 @@
       "locationText": "여수항 외항 동진 (롄윈강행 출항 직후)",
       "eta": "2027-01-03 05:00",
       "destination": "LIANYUNGANG, CN",
-      "positionText": "34.8659° N, 127.7188° E",
+      "positionText": "완도 남서·제주 북쪽 해역 (034°05'11\"N, 126°30'00\"E)",
       "lastObserved": "2027-01-01T01:23:40+09:00"
     },
     {
