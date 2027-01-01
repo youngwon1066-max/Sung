@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-02T07:24:01+09:00",
+  "updatedAt": "2027-01-02T08:25:38+09:00",
   "updatedBy": "워니 (22차 유란 호 추적)",
   "fleet": [
     {
@@ -1449,14 +1449,14 @@
       "imo": "9764192",
       "mmsi": "351688000",
       "flag": "파나마",
-      "lat": 35.5264,
-      "lon": 129.374,
+      "lat": 35.4823,
+      "lon": 129.3895,
       "zoom": 9,
-      "speed": 0.0,
-      "course": 337.1,
+      "speed": 4.1,
+      "course": 3.0,
       "draught": 4.3,
       "cargo": "AN 2,500 MT (5% MOLCO · 3,496 DWT 케미컬 탱커, 거영해운 · CP 2026-12-10 · Laycan 1/15~20)",
-      "observedAt": "2027-01-02T01:56:00+09:00",
+      "observedAt": "2027-01-02T07:25:00+09:00",
       "origin": {
         "name": "요코하마항 (Yokohama)",
         "lat": 35.38806,
@@ -1467,7 +1467,7 @@
       "pilotRule": "12/22 17:57 요코하마 출항 → 미즈시마(12/24 오전) → 톈진(12/28~30) → 울산(12/31~1/2) → 사쿠라지마(1/4~5) → 미즈시마(1/6~7) → 타이중(1/11~13) → 안핑(1/14~15) AN 2,500 MT 선적 → 여수 양하(1/17) (Laycan 1/15~20, 선적 ANPING·양하 YOSU, 대리점 HANSEN INTERNATIONAL AGENCY)",
       "yeosuInbound": true,
       "yeosuPlan": "<b>[톈진 신강 접안 · 울산행 출항 대기]</b> 12/29 12:34 KST 톈진 신강 부두에 접안해 하역을 마치고 흘수가 <b>5.1m → 4.3m</b>로 낮아졌습니다. AIS 목적지가 <b>울산(ULSAN, KR · ETA 1/1 15:00)</b>으로 갱신돼 예정 일정(12/31~1/2) 안 정상 진행 중입니다. 이후 <b>사쿠라지마 → 미즈시마 → 타이중</b>을 거쳐 <b>1/14~15 안핑에서 AN 2,500 MT 선적 → 1/17 여수 양하</b> 예정입니다.",
-      "status": "Moored",
+      "status": "Under way using engine",
       "pastRoute": [
         [
           37.0141,
@@ -1688,6 +1688,10 @@
         [
           35.5264,
           129.374
+        ],
+        [
+          35.4823,
+          129.3895
         ]
       ],
       "futureRoute": [
@@ -1731,28 +1735,28 @@
           "text": "현재는 <b>미즈시마 → 톈진</b> 구간 항해 중입니다. 선적항이 <b>안핑(ANPING)</b>으로 변경되어(대리점 HANSEN 동일) 안핑 선적과 여수 입항 전 선석배정표가 나오면 바로 확인해 알려드릴게요! (Laycan 1/15~20 · Laytime 64h FAP SHINC · Demurrage $7,000/일)"
         }
       ],
-      "sog": 0.0,
-      "cog": 337.1,
-      "hdg": 21.0,
-      "navStatus": "Moored",
+      "sog": 4.1,
+      "cog": 3.0,
+      "hdg": 357.0,
+      "navStatus": "Under way using engine",
       "aisDest": "ULSAN, KR",
       "aisEta": "01-01 15:00",
-      "lastAisAt": "2027-01-02T01:56:00+09:00",
-      "lastLocation": "울산항 부두 접안 (35.5264° N, 129.3740° E)",
-      "lng": 129.374,
-      "updatedAt": "2027-01-02T02:25:00+09:00",
-      "aisStatus": "Moored",
-      "eta": "울산 입항·접안 완료 (2027-01-02 01:50 KST)",
-      "heading": 21.0,
-      "locationText": "울산항 부두 (Moored)",
+      "lastAisAt": "2027-01-02T07:25:00+09:00",
+      "lastLocation": "울산항 내 항진 (35.4823° N, 129.3895° E)",
+      "lng": 129.3895,
+      "updatedAt": "2027-01-02T08:26:00+09:00",
+      "aisStatus": "Under way using engine",
+      "eta": "울산 체류 중 (다음 1/4~5 사쿠라지마)",
+      "heading": 357.0,
+      "locationText": "울산항 내 항진 (4.1 kn, 침로 3°)",
       "destination": "ULSAN, KR",
       "draft": 4.3,
-      "statusText": "2027-01-02 01:50~01:56 KST(MyShipTracking) 울산항 입항·부두 접안 완료(35.5264°N, 129.3740°E, 0 kn, 흘수 4.3 m). 전체 일정(12/31~1/2 울산) 범위 안 정상 진행 중입니다.",
-      "lastObserved": "2027-01-02T01:56:00+09:00",
-      "positionText": "울산항 부두 (35°31'35\"N, 129°22'26\"E)",
-      "etaLabel": "울산 접안 완료",
-      "location": "울산항 부두 접안",
-      "lastObs": "2027-01-02T02:23:00+09:00"
+      "statusText": "2027-01-02 07:25 KST(ShipFinder) 울산항 내에서 35.4823°N, 129.3895°E, 4.1 kn, 침로 3.0°·선수 357.0°로 항진 중(흘수 4.3 m, 접안지에서 남쪽 약 5 km). 전체 일정(12/31~1/2 울산) 범위 안 정상 진행 중입니다.",
+      "lastObserved": "2027-01-02T07:25:00+09:00",
+      "positionText": "울산항 내 (35°28'56\"N, 129°23'22\"E)",
+      "etaLabel": "울산 체류 중",
+      "location": "울산항 내 항진",
+      "lastObs": "2027-01-02T08:26:00+09:00"
     }
   ]
 }
